@@ -24,7 +24,7 @@ class AppSettings(BaseModel):
 
     # ADB Settings
     adb_serial: str = (
-        None  # e.g. "123456789A123456" or "localhost:16384" or "127.0.0.1:16384", 16384 is default MuMu Player 12 port
+        "127.0.0.1:16384"  # e.g. "123456789A123456" or "localhost:16384" or "127.0.0.1:16384", 16384 is default MuMu Player 12 port
     )
     adb_retries: int = 3  # Retries the connection up to retries times (default 3).
 

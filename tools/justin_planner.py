@@ -30,43 +30,76 @@ class JustinPlannerProcessor:
         "WeaponExpGrowthZ": "Needle",
     }
 
-    DEFAULT_TEMPLATE: ClassVar[dict[str, Any]] = {
-        "exportVersion": 2,
-        "characters": [],
-        "character_order": [],
-        "disabled_characters": [],
-        "owned_materials": {},
-        "groups": {
-            "Binah": [],
-            "Chesed": [],
-            "Hod": [],
-            "ShiroKuro": [],
-            "Perorodzilla": [],
-            "Goz": [],
-            "Hieronymous": [],
-            "Kaiten": [],
-        },
-        "language": "EN",
-        "level_cap": 90,
-        "server": "Global",
-        "site_version": "1.4.22",
+    CURRENCY_NAME_MAP: ClassVar[dict[str, str]] = {
+        "1": "Credit",
+        "2": "Pyroxene",
+    }
+    SUPPORTED_CURRENCY_NAMES: ClassVar[frozenset[str]] = frozenset(
+        CURRENCY_NAME_MAP.values()
+    )
+
+    EQUIPMENT_CATEGORIES: ClassVar[frozenset[str]] = frozenset(
+        {
+            "Hat",
+            "Gloves",
+            "Shoes",
+            "Bag",
+            "Badge",
+            "Hairpin",
+            "Charm",
+            "Watch",
+            "Necklace",
+        }
+    )
+
+    SPECIAL_ITEM_MAP: ClassVar[dict[int, str]] = {
+        7: "ArenaCoin",
+        8: "RaidToken",
+        9: "RareRaidToken",
+        60: "JECoin",
+        61: "BountyCoin",
+        70: "EliminationRaidToken",
+        71: "RareEliminationRaidToken",
+    }
+    """
+    | 7 (Total Assault Coin)
+    | 8 (Tactical Challenge Coin)
+    | 9 (Advanced Total Assault Coin)
+    | 60 (Joint Firing Drill Coin)
+    | 61 (Bounty Coins)
+    | 70 (Grand Assault Coin)
+    | 71 (Advanced Grand Assault Coin).
+    """
+
+    MAX_STATS: ClassVar[dict[str, Any]] = {
+        "level": "90",
+        "ue_level": "60",
+        "bond": "100",
+        "ex": "5",
+        "basic": "10",
+        "passive": "10",
+        "sub": "10",
+        "gear1": "10",
+        "gear2": "10",
+        "gear3": "10",
+        "book_hp": "25",
+        "book_atk": "25",
+        "book_heal": "25",
+        "star": 5,
+        "ue": 4,
     }
 
-    DEFAULT_ELEPH: ClassVar[dict[str, Any]] = {
-        "owned": "0",
-        "unlocked": True,
-        "cost": "1",
-        "purchasable": "20",
-        "farm_nodes": "0",
-        "node_refresh": False,
-        "use_eligma": False,
-        "use_shop": False,
+    DEFAULT_TEMPLATE: ClassVar[dict[str, Any]] = {
+        "import_type": "partial",
+        "characters": [],
+        "owned_materials": {},
     }
 
     def __init__(self):
         self.equipment_file = Path_Config.final_equipment
         self.items_file = Path_Config.final_items
         self.students_file = Path_Config.final_students
+        self.currency_file = Path_Config.final_currencies
         self.input_file = Path_Config.justin_planner_data
         self.output_file = Path_Config.justin_planner_merged_output
 
@@ -74,17 +107,56 @@ class JustinPlannerProcessor:
         self, grouped_data: dict[str, dict[str, Any]]
     ) -> dict[str, Any]:
         """Transforms equipment and growth material keys to Justin Planner format."""
-        transformed = {}
+        transformed: dict[str, Any] = {}
         for category, items in grouped_data.items():
             if not isinstance(items, dict):
                 continue
             transformed_category = self.CATEGORY_NAME_MAP.get(category, category)
+            is_equipment = category in self.EQUIPMENT_CATEGORIES
             for key, value in items.items():
                 if category == "Exp":
                     new_key = f"GXP_{key}"
+                elif is_equipment and key == "0":
+                    new_key = f"G_{category}"
                 else:
                     new_key = f"T{key}_{transformed_category}"
                 transformed[new_key] = value
+        return transformed
+
+    def _transform_items(self, item_data: dict[str, Any]) -> dict[str, Any]:
+        """Transforms special item IDs into Justin Planner currency keys."""
+        transformed = dict(item_data)
+
+        for item_id, planner_key in self.SPECIAL_ITEM_MAP.items():
+            # Support both integer and string JSON keys.
+            for candidate in (str(item_id), item_id):
+                if candidate in transformed:
+                    transformed[planner_key] = transformed.pop(candidate)
+                    break
+
+        return transformed
+
+    def _transform_currencies(self, currencies: dict[str, Any]) -> dict[str, int]:
+        """Transforms scanned currency counts into Justin Planner format."""
+        transformed: dict[str, int] = {}
+
+        for key, value in currencies.items():
+            key_str = str(key)
+            planner_key = self.CURRENCY_NAME_MAP.get(key_str)
+            if planner_key is None and key_str in self.SUPPORTED_CURRENCY_NAMES:
+                planner_key = key_str
+
+            # Ignore unsupported currencies, including AP
+            if planner_key is None:
+                continue
+
+            try:
+                transformed[planner_key] = int(str(value).replace(",", ""))
+            except (TypeError, ValueError):
+                console.print(
+                    f"[yellow]Skipping invalid currency count: {key}={value!r}[/yellow]"
+                )
+
         return transformed
 
     def _get_target_stats(
@@ -94,29 +166,60 @@ class JustinPlannerProcessor:
         has_bond_gear: bool = False,
     ) -> dict[str, Any]:
         """Generates target stats (MAX stats or matching current stats)."""
-        target = dict(current_stats)
-        if set_max_target:
-            target.update(
-                {
-                    "level": "90",
-                    "ue_level": "60",
-                    "bond": "100",
-                    "ex": "5",
-                    "basic": "10",
-                    "passive": "10",
-                    "sub": "10",
-                    "gear1": "10",
-                    "gear2": "10",
-                    "gear3": "10",
-                    "bond_gear": "2" if has_bond_gear else "0",
-                    "book_hp": "25",
-                    "book_atk": "25",
-                    "book_heal": "25",
-                    "star": 5,
-                    "ue": 4,
-                }
-            )
-        return target
+        if not set_max_target:
+            return dict(current_stats)
+
+        return {
+            **current_stats,
+            **self.MAX_STATS,
+            "bond_gear": "2" if has_bond_gear else "0",
+        }
+
+    @staticmethod
+    def _resolve_character_id(
+        char: dict[str, Any],
+        meta: dict[str, Any],
+        base_id: Any,
+    ) -> str:
+        """Canonical id: resolved base form -> name-match id -> raw passthrough."""
+        if base_id is not None:
+            return str(base_id)
+        if isinstance(meta.get("id"), int):
+            return str(meta["id"])
+        return str(char.get("id", ""))
+
+    def _merge_character(
+        self,
+        char: dict[str, Any],
+        by_id: dict,
+        by_name: dict,
+        existing_chars_map: dict[str, dict[str, Any]],
+        set_max_target: bool,
+    ) -> bool:
+        """Merge one scanned character into existing_chars_map. Returns True if remapped."""
+        meta, base_id = match_meta(char, by_id, by_name)
+        char_id = self._resolve_character_id(char, meta, base_id)
+        remapped = str(char.get("id", "")) != char_id
+
+        current_stats = normalize_stats(char.get("current", {}))
+        has_bond_gear = bool(meta.get("hasBondGear", False))
+
+        existing = existing_chars_map.get(char_id)
+        if existing is not None:
+            # Preserve user's custom target/settings; refresh current + metadata.
+            existing["current"] = current_stats
+            existing["hasBondGear"] = has_bond_gear
+        else:
+            existing_chars_map[char_id] = {
+                "id": char_id,
+                "name": meta.get("name") or char.get("name", ""),
+                "current": current_stats,
+                "target": self._get_target_stats(
+                    current_stats, set_max_target, has_bond_gear
+                ),
+                "hasBondGear": has_bond_gear,
+            }
+        return remapped
 
     def process(
         self,
@@ -134,6 +237,7 @@ class JustinPlannerProcessor:
 
         equipment_raw = read_json(self.equipment_file)
         items_raw = read_json(self.items_file)
+        currencies_raw = read_json(self.currency_file)
         students_raw = read_json(self.students_file)
 
         # Shared lookups: dual-style scans resolve to their base form
@@ -141,8 +245,13 @@ class JustinPlannerProcessor:
 
         # Transform materials
         transformed_equipment = self._transform_equipment(equipment_raw)
-        transformed_items = dict(items_raw)
-        new_materials = {**transformed_equipment, **transformed_items}
+        transformed_items = self._transform_items(items_raw)
+        transformed_currencies = self._transform_currencies(currencies_raw)
+        new_materials = {
+            **transformed_equipment,
+            **transformed_items,
+            **transformed_currencies,
+        }
 
         # Load base/existing Planner file or default template
         base_path = base_file_path or self.input_file
@@ -151,64 +260,34 @@ class JustinPlannerProcessor:
             planner_data = dict(self.DEFAULT_TEMPLATE)
 
         # Merge Owned Materials
-        owned_materials = planner_data.get("owned_materials", {})
-        planner_data["owned_materials"] = {**owned_materials, **new_materials}
-
-        # Merge Character Stats
-        existing_chars_map = {
-            c["id"]: c
-            for c in planner_data.get("characters", [])
-            if isinstance(c, dict) and "id" in c
+        planner_data["owned_materials"] = {
+            **planner_data.get("owned_materials", {}),
+            **new_materials,
         }
 
-        updated_characters: list[dict[str, Any]] = []
-        scanned_characters = students_raw.get("characters", [])
-        remapped = 0
-
-        for char in scanned_characters:
+        existing_chars_map: dict[str, dict[str, Any]] = {}
+        for char in planner_data.get("characters", []):
+            if not isinstance(char, dict) or "id" not in char:
+                continue
             meta, base_id = match_meta(char, by_id, by_name)
+            char_id = self._resolve_character_id(char, meta, base_id)
+            if char_id in existing_chars_map:
+                console.print(
+                    f"[yellow]Duplicate character id {char_id} in base file;"
+                    " keeping first occurrence.[/yellow]"
+                )
+                continue
+            # Preserve the original dict so user targets/settings survive.
+            existing_chars_map[char_id] = char
 
-            # Canonical id: resolved base form -> name-match id -> raw passthrough
-            if base_id is not None:
-                char_id = str(base_id)
-            elif isinstance(meta.get("id"), int):
-                char_id = str(meta["id"])
-            else:
-                char_id = str(char.get("id", ""))
-
-            if str(char.get("id", "")) != char_id:
+        remapped = 0
+        for char in students_raw.get("characters", []):
+            if self._merge_character(
+                char, by_id, by_name, existing_chars_map, set_max_target
+            ):
                 remapped += 1
 
-            display_name = meta.get("name") or char.get("name", "")
-            # Look up StarGrade and hasBondGear metadata from students_processed.json
-            has_bond_gear = bool(meta.get("hasBondGear", False))
-
-            current_stats = normalize_stats(char.get("current", {}))
-
-            if char_id in existing_chars_map:
-                # Update existing character stats while preserving user's custom targets/settings
-                existing_char = existing_chars_map[char_id]
-                existing_char["current"] = current_stats
-                existing_char["hasBondGear"] = has_bond_gear
-                updated_characters.append(existing_char)
-            else:
-                # Add new character
-                new_char = {
-                    "id": char_id,
-                    "name": display_name,
-                    "current": current_stats,
-                    "target": self._get_target_stats(
-                        current_stats=current_stats,
-                        set_max_target=set_max_target,
-                        has_bond_gear=has_bond_gear,
-                    ),
-                    "eleph": dict(self.DEFAULT_ELEPH),
-                    "enabled": True,
-                    "hasBondGear": has_bond_gear,
-                }
-                updated_characters.append(new_char)
-
-        planner_data["characters"] = updated_characters
+        planner_data["characters"] = list(existing_chars_map.values())
 
         write_json(self.output_file, planner_data)
         if remapped:
@@ -250,8 +329,8 @@ def main():
     if args.online:
         try:
             DataSyncManager().update_from_online()
-        except Exception:  # noqa: BLE001, S110
-            pass
+        except Exception as exc:  # noqa: BLE001
+            console.print(f"[yellow]Online update skipped: {exc}[/yellow]")
 
     processor = JustinPlannerProcessor()
     processor.process(set_max_target=args.max_target, base_file_path=args.file)
