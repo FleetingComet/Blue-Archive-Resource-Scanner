@@ -11,5 +11,13 @@ class ItemProcessor(BaseProcessor):
         self.output_file = Path_Config.final_items
 
     def map_data(self, items: list[Item], name_map: dict) -> dict:
-        # return {item.id: name_map.get(item.name, 0) for item in items}
-        return {item.id: self.get_closest_value(item.name, name_map) for item in items}
+        available_names = set(name_map)
+
+        return {
+            item.id: self.get_closest_value(
+                item.name,
+                name_map,
+                available_names=available_names,
+            )
+            for item in items
+        }

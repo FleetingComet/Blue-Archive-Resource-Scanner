@@ -14,11 +14,16 @@ class EquipmentProcessor(BaseProcessor):
 
     def map_data(self, equipment_list: list[Equipment], name_map: dict) -> dict:
         grouped = defaultdict(dict)
+        available_names = set(name_map)
         for item in equipment_list:
             category = item.category
             key = item.id if category == "Exp" else item.tier
-            # value = name_map.get(item.name, 0)
-            value = self.get_closest_value(item.name, name_map)
+
+            value = self.get_closest_value(
+                item.name,
+                name_map,
+                available_names=available_names,
+            )
 
             if "WeaponExpGrowth" in category:
                 icon_key = int(item.icon.split("_")[-1]) + 1

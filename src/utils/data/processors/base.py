@@ -41,13 +41,25 @@ class BaseProcessor:
         write_json(self.output_file, result)
 
     def get_closest_value(
-        self, name: str, name_map: dict[str, Any], threshold: float = 0.8
+        self,
+        name: str,
+        name_map: dict[str, Any],
+        threshold: float = 0.8,
+        available_names: set[str] | None = None,
     ) -> Any:
         """Helper to match a name against dictionary keys using fuzzy matching."""
         if not isinstance(name_map, dict) or not name_map:
             return 0
-        matched = find_closest(name, name_map.keys(), threshold)
-        return name_map.get(matched, 0) if matched else 0
+
+        candidates = available_names if available_names is not None else name_map.keys()
+        matched = find_closest(name, candidates, threshold)
+        if not matched:
+            return 0
+
+        if available_names is not None:
+            available_names.remove(matched)
+
+        return name_map.get(matched, 0)
 
     def map_data(self, processed_items: list[Any], owned_data: dict) -> Any:
         raise NotImplementedError
