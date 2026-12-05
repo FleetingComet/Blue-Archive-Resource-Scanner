@@ -71,6 +71,13 @@ class JustinPlannerProcessor:
     | 71 (Advanced Grand Assault Coin).
     """
 
+    EXP_ITEM_MAP: ClassVar[dict[int, str]] = {
+        10: "XP_1",  # Novice Activity Report
+        11: "XP_2",  # Normal Activity Report
+        12: "XP_3",  # Advanced Activity Report
+        13: "XP_4",  # Superior Activity Report
+    }
+
     MAX_STATS: ClassVar[dict[str, Any]] = {
         "level": "90",
         "ue_level": "60",
@@ -127,13 +134,13 @@ class JustinPlannerProcessor:
         """Transforms special item IDs into Justin Planner currency keys."""
         transformed = dict(item_data)
 
-        for item_id, planner_key in self.SPECIAL_ITEM_MAP.items():
-            # Support both integer and string JSON keys.
-            for candidate in (str(item_id), item_id):
-                if candidate in transformed:
-                    transformed[planner_key] = transformed.pop(candidate)
-                    break
-
+        for mapping in (self.SPECIAL_ITEM_MAP, self.EXP_ITEM_MAP):
+            for item_id, planner_key in mapping.items():
+                # Support both integer and string JSON keys.
+                for candidate in (str(item_id), item_id):
+                    if candidate in transformed:
+                        transformed[planner_key] = transformed.pop(candidate)
+                        break
         return transformed
 
     def _transform_currencies(self, currencies: dict[str, Any]) -> dict[str, int]:
