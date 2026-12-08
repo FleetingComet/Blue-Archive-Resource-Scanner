@@ -16,7 +16,7 @@ from rich.progress import (
 )
 from tenacity import retry, stop_after_attempt, wait_fixed
 
-from src.constant import Screen
+from src.constant import SCREEN_GRAPH, Screen, child_screens, with_child_screens
 from src.core.config import Config
 from src.core.navigator import ScreenNavigator
 from src.core.paths import Path_Config
@@ -109,13 +109,10 @@ class ScreenState:
             name: info for name, info in screens.items() if info.get("enabled", False)
         }
 
-        # AUTO-INJECT Student config if Students is enabled
-        # This ensures chaining works even if "Student" is disabled in JSON
-        if Screen.STUDENTS in enabled_screens and Screen.STUDENT in screens:
-            enabled_screens[Screen.STUDENT] = {
-                **screens[Screen.STUDENT],
-                "enabled": True,
-            }
+        # Enabling a screen also enables its sub-screens (e.g. Students -> Student)
+        for name in with_child_screens(enabled_screens):
+            if name not in enabled_screens and name in screens:
+                enabled_screens[name] = {**screens[name], "enabled": True}
 
         return enabled_screens
 
@@ -156,17 +153,12 @@ class ScreenState:
         if screen_name == Screen.CURRENCIES:
             get_currencies(self.navigator.device, self.space)
 
-        if screen_name in (Screen.EQUIPMENT, Screen.ITEMS):
+        elif screen_name in (Screen.EQUIPMENT, Screen.ITEMS):
             item_grid(
                 self.navigator.device,
                 self.space,
                 grid_type=cfg["grid_type"],
             )
-
-        elif screen_name == Screen.STUDENTS:
-            # Tap first student to enter detail view
-            self.logger.info("Reached Students list, entering individual stat page...")
-            self.visited.add(screen_name)
 
         elif screen_name == Screen.STUDENT:
             get_student_info(self.navigator.device, self.space)
@@ -280,22 +272,27 @@ class ScreenState:
                 description=f"[bold yellow]Processing[/bold yellow] {self.target_screen}",
             )
 
-            if self.target_screen == Screen.STUDENTS:
-                # Tap first student to enter the stat view
-                self.logger.info(
-                    "[bold blue]Reached Students List.[/bold blue] Entering detail view..."
-                )
-                self.navigator.navigate_to_target("first_student", in_menu_tab=False)
-                wait(2, nav=True)
+            children = [
+                c for c in child_screens(self.target_screen) if c in self.config
+            ]
 
+            if children:
+                # Nothing to read on the list screen itself: enter the sub-screen.
+                self.logger.info(
+                    f"[bold blue]Reached {self.target_screen} List.[/bold blue] Entering detail view..."
+                )
+                self.navigator.navigate_to_target(
+                    SCREEN_GRAPH[children[0]].menu_location, in_menu_tab=False
+                )
+                wait(2, nav=True)
             else:
                 self._execute_process(self.target_screen, cfg)
 
             self.visited.add(self.target_screen)
             progress.advance(task_id)
-            if self.target_screen == Screen.STUDENTS:
-                # We are forcing the target screen to Student to avoid getting derailed
-                self.target_screen = Screen.STUDENT
+            if children:
+                # Force the sub-screen as target so the scan cannot get derailed.
+                self.target_screen = children[0]
                 return NavState.NAVIGATING
             return NavState.CHECKING_CONTEXT
 

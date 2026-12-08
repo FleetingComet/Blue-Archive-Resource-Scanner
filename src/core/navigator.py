@@ -1,7 +1,7 @@
 import logging
 from dataclasses import dataclass
 
-from src.constant import MENU_TAB_KEYWORDS, TEMPLATE_BUTTONS, Screen
+from src.constant import KNOWN_SCREENS, MENU_TAB_KEYWORDS, TEMPLATE_BUTTONS
 from src.core.area import Location, Region
 from src.core.config import Config
 from src.core.paths import Path_Config
@@ -39,12 +39,7 @@ class ScreenNavigator:
             "menu": space.locations.EntryPointButtons.MENU_TAB,
         }
 
-        self.KNOWN_SCREENS = [
-            Screen.ITEMS,
-            Screen.EQUIPMENT,
-            Screen.STUDENTS,
-            Screen.STUDENT,
-        ]
+        self.KNOWN_SCREENS = KNOWN_SCREENS
 
     def _get_screenshot(self):
         """Get screenshot from DeviceController"""

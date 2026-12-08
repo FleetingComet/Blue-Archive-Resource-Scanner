@@ -1,3 +1,5 @@
+from collections.abc import Iterable
+from dataclasses import dataclass
 from enum import StrEnum
 from pathlib import Path
 
@@ -20,45 +22,88 @@ class Screen(StrEnum):
     STUDENT = "Student"  # sub-screen of STUDENTS
 
 
-# Screen Config
-# Screens the user explicitly toggles in the wizard.
-# Screen.STUDENT is excluded - it is a sub-screen of Screen.STUDENTS and is
-# enabled/disabled automatically alongside it.
-SCREEN_DEFAULTS = {
-    Screen.CURRENCIES: {
-        "menu_location": "currencies",
-        "grid_type": "currencies",
-        "uses_menu_tab": False,
-    },
-    Screen.EQUIPMENT: {
-        "menu_location": "menu_equipment",
-        "grid_type": Screen.EQUIPMENT,
-        "uses_menu_tab": True,
-    },
-    Screen.ITEMS: {
-        "menu_location": "menu_items",
-        "grid_type": Screen.ITEMS,
-        "uses_menu_tab": True,
-    },
-    Screen.STUDENTS: {
-        "menu_location": "menu_students",
-        "grid_type": Screen.STUDENTS,
-        "uses_menu_tab": False,
-        "skip_if_visited": [Screen.STUDENT],
-    },
-    Screen.STUDENT: {
-        "menu_location": "first_student",
-        "grid_type": Screen.STUDENT,
-        "uses_menu_tab": False,
-    },
+@dataclass(frozen=True)
+class ScreenSpec:
+    """One node of the screen graph.
+
+    ``parent`` is the single fact behind sub-screen behaviour: a screen with a
+    parent is not user-facing, is enabled alongside its parent, is skipped once
+    visited, and is entered from its parent rather than the menu.
+    """
+
+    screen: Screen
+    menu_location: str
+    grid_type: str
+    uses_menu_tab: bool = False
+    parent: Screen | None = None
+    known_to_navigator: bool = True
+
+    @property
+    def user_facing(self) -> bool:
+        return self.parent is None
+
+    @property
+    def skip_if_visited(self) -> list[Screen]:
+        """Skip this screen once any of its sub-screens has been visited."""
+        return child_screens(self.screen)
+
+
+SCREEN_GRAPH: dict[Screen, ScreenSpec] = {
+    spec.screen: spec
+    for spec in (
+        ScreenSpec(Screen.CURRENCIES, "currencies", "currencies"),
+        ScreenSpec(
+            Screen.EQUIPMENT,
+            "menu_equipment",
+            Screen.EQUIPMENT,
+            uses_menu_tab=True,
+        ),
+        ScreenSpec(Screen.ITEMS, "menu_items", Screen.ITEMS, uses_menu_tab=True),
+        ScreenSpec(Screen.STUDENTS, "menu_students", Screen.STUDENTS),
+        ScreenSpec(
+            Screen.STUDENT,
+            "first_student",
+            Screen.STUDENT,
+            parent=Screen.STUDENTS,
+        ),
+    )
 }
 
-USER_FACING_SCREENS = [
-    Screen.EQUIPMENT,
-    Screen.ITEMS,
-    Screen.STUDENTS,
-    Screen.CURRENCIES,
+
+def child_screens(screen: Screen) -> list[Screen]:
+    """Sub-screens entered through ``screen``."""
+    screen = Screen(screen)  # JSON-loaded configs use plain strings
+    return [s for s, spec in SCREEN_GRAPH.items() if spec.parent is screen]
+
+
+def with_child_screens(screens: Iterable[Screen]) -> list[Screen]:
+    """Every enabled screen also enables its sub-screens."""
+    result = list(dict.fromkeys(Screen(s) for s in screens))
+    for name in list(result):
+        for child in child_screens(name):
+            if child not in result:
+                result.append(child)
+    return result
+
+
+# Screens the user explicitly toggles; sub-screens follow their parent.
+USER_FACING_SCREENS: list[Screen] = [
+    s for s, spec in SCREEN_GRAPH.items() if spec.user_facing
 ]
+# Screens that can appear as a page title the navigator identifies.
+KNOWN_SCREENS: list[Screen] = [
+    s for s, spec in SCREEN_GRAPH.items() if spec.known_to_navigator
+]
+# Default config entries for config/screen_config.json, derived from the graph.
+SCREEN_DEFAULTS: dict[Screen, dict] = {
+    s: {
+        "menu_location": spec.menu_location,
+        "grid_type": spec.grid_type,
+        "uses_menu_tab": spec.uses_menu_tab,
+        **({"skip_if_visited": children} if (children := spec.skip_if_visited) else {}),
+    }
+    for s, spec in SCREEN_GRAPH.items()
+}
 SCRIPT_SIZE: Size = Size(1280, 720)
 
 TEMPLATE_BUTTONS = {

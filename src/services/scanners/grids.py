@@ -1,5 +1,5 @@
-import concurrent
 import logging
+from functools import partial
 
 import cv2
 import numpy as np
@@ -10,7 +10,7 @@ from src.core.config import Config
 from src.core.paths import Path_Config
 from src.core.script_transform import ScriptTransform
 from src.locations.space import ScriptSpace
-from src.services.workers import item_ocr_worker
+from src.services.workers import item_ocr_worker, run_ocr_batch
 from src.utils.data.io import read_json, write_json
 from src.utils.device.interfaces import DeviceController
 from src.utils.device.swipe_utils import swipe_from_slots
@@ -216,39 +216,29 @@ def process_ocr_results(
     captured_images: list, grid_type: str, ocr_workers: int, space: ScriptSpace
 ) -> dict:
     """
-    Processes captured images using a ThreadPoolExecutor for OCR.
+    OCRs the captured detail screenshots into a ``{name: count}`` mapping.
+
+    Malformed counts are logged and skipped; duplicate names keep the first
+    result, since the batch returns results in submission order.
     """
+    worker = partial(item_ocr_worker, grid_type=grid_type, space=space)
+
     results = {}
-    if not captured_images:
-        return results
+    for result in run_ocr_batch(captured_images, worker, ocr_workers):
+        name, count = result["name"], result["count"]
 
-    logger.info(
-        f"\nProcessing {len(captured_images)} images with {ocr_workers} OCR workers..."
-    )
+        if not (name and count):
+            continue
 
-    with concurrent.futures.ThreadPoolExecutor(max_workers=ocr_workers) as executor:
-        futures = {
-            executor.submit(item_ocr_worker, img, grid_type, space): idx
-            for idx, img in enumerate(captured_images)
-        }
+        parsed = normalize_value(count, default=None)
 
-        for future in concurrent.futures.as_completed(futures):
-            try:
-                result = future.result()
-                name, count = result["name"], result["count"]
+        if parsed is None:
+            logger.info(
+                f"[Scanner] result -> name={name!r}, count={count!r}, parsed={parsed!r}"
+            )
+            # Skip malformed counts
+            continue
 
-                if name and count:
-                    parsed = normalize_value(count, default=None)
-
-                    if parsed is None:
-                        logger.info(
-                            f"[Scanner] result -> name={name!r}, count={count!r}, parsed={parsed!r}"
-                        )
-                        # Skip malformed counts
-                        continue
-
-                    results[name] = parsed
-            except Exception as e:  # noqa: BLE001
-                logger.error(f"OCR worker failed: {e}")
+        results.setdefault(name, parsed)
 
     return results

@@ -1,5 +1,5 @@
-import concurrent.futures
 import logging
+from functools import partial
 
 import numpy as np
 from rich.markup import escape
@@ -8,7 +8,7 @@ from src.core.config import Config
 from src.core.paths import Path_Config
 from src.enums.ExtractionMode import ExtractionMode
 from src.locations.space import ScriptSpace
-from src.services.workers import student_ocr_worker
+from src.services.workers import run_ocr_batch, student_ocr_worker
 from src.utils.data.io import write_json
 from src.utils.data.student_skill_helper import map_student_data_to_character
 from src.utils.device.interfaces import DeviceController
@@ -67,6 +67,10 @@ def get_student_info(
 
     results = process_ocr_results(captured_images, ocr_workers, space)
 
+    if not results:
+        logger.warning("⚠️ No student records extracted; keeping previous data.")
+        return False
+
     logger.info(
         f"[bold yellow]Extracted[/bold yellow] {len(results)} student records. Formatting & saving..."
     )
@@ -95,23 +99,15 @@ def get_student_info(
 
 def process_ocr_results(
     captured_images: list, ocr_workers: int, space: ScriptSpace
-) -> dict:
-    if not captured_images:
-        logger.warning("⚠️ No students captured.")
-        return False
+) -> list[dict]:
+    """OCR the captured screenshots, keeping only records with a name.
 
-    logger.info(
-        f"[bold yellow]Processing[/bold yellow] {len(captured_images)} screenshots with {ocr_workers} OCR workers..."
-    )
-
-    results = []
-    with concurrent.futures.ThreadPoolExecutor(max_workers=ocr_workers) as executor:
-        futures = {
-            executor.submit(student_ocr_worker, p, space): p for p in captured_images
-        }
-        for future in concurrent.futures.as_completed(futures):
-            data = future.result()
-            if data and data.get("Name"):
-                results.append(data)
-
-    return results
+    Always returns a list: an empty capture yields ``[]`` so callers decide
+    what to do instead of crashing on a falsy non-list.
+    """
+    worker = partial(student_ocr_worker, space=space)
+    return [
+        data
+        for data in run_ocr_batch(captured_images, worker, ocr_workers)
+        if data.get("Name")
+    ]

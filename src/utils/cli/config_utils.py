@@ -1,6 +1,6 @@
 from rich.console import Console
 
-from src.constant import SCREEN_DEFAULTS, USER_FACING_SCREENS, Screen
+from src.constant import SCREEN_DEFAULTS, USER_FACING_SCREENS, with_child_screens
 from src.core.paths import Path_Config
 from src.utils.data.io import read_json, write_json
 
@@ -38,10 +38,7 @@ def write_screen_config(enabled_screens: list[str]) -> None:
     This means the file is never left with missing keys, and values the user
     or a developer edited by hand are never silently clobbered.
     """
-    enabled_screens = [*enabled_screens]
-
-    if Screen.STUDENTS in enabled_screens and Screen.STUDENT not in enabled_screens:
-        enabled_screens.append(Screen.STUDENT)
+    enabled_screens = with_child_screens(enabled_screens)
 
     # Start from code-level defaults
     screens: dict = {
