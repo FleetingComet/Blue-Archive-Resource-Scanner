@@ -11,16 +11,13 @@ from rich.console import Console
 
 from src.constant import ARMOR_COLORS, ATTACK_COLORS
 from src.core.paths import Path_Config
-from src.utils.data.io import read_json
+from src.utils.data.roster import read_scanned_students
 from src.utils.data.stat_normalization import (
     GEAR_LEVEL_CAP,
     TALENT_LEVEL_CAP,
     format_skill,
-    format_student_line,
-    normalize_stats,
     sanitize_level,
 )
-from src.utils.data.student_matching import effective_order, index_students, match_meta
 from src.utils.sync.data_sync_manager import DataSyncManager
 from tools.utils.grouping import GROUP_FIELDS, parse_group_arg, sort_key, walk_hierarchy
 
@@ -59,7 +56,6 @@ class HtmlExporter:
     BOND_GEAR_BASE = "https://schaledb.com/images/gear/icon/"
 
     def __init__(self):
-        self.students_file = Path_Config.final_students
         self.output_file = Path_Config.OUTPUT_DIR / "students.html"
 
     def _chip(self, label: str, colors: dict[str, str], type: str) -> str:
@@ -173,30 +169,24 @@ class HtmlExporter:
         console.print("[bold yellow]Exporting students to HTML...[/bold yellow]")
 
         group_aliases = group_by or []
-        characters = read_json(self.students_file).get("characters", [])
-        by_id, by_name = index_students()
 
         records: list[dict[str, Any]] = []
         remapped = 0
-        for char in characters:
-            meta, base_id = match_meta(char, by_id, by_name)
-            display_name = meta.get("name") or char.get("name", "")
-            char_id = str(base_id) if base_id is not None else str(char.get("id", ""))
-            remapped += str(char.get("id")) != char_id
+        for student in read_scanned_students():
+            remapped += student.remapped
 
-            stats = normalize_stats(char.get("current", {}))
             record: dict[str, Any] = {
-                "id": char_id,
-                "name": display_name,
-                "line": format_student_line(display_name, stats),
-                "stats": stats,
-                "school": str(meta.get("School", "")),
-                "attack": str(meta.get("BulletType", "")),
-                "armor": str(meta.get("ArmorType", "")),
-                "_order": effective_order(meta),
+                "id": student.id,
+                "name": student.name,
+                "line": student.line,
+                "stats": student.stats,
+                "school": str(student.meta.get("School", "")),
+                "attack": str(student.meta.get("BulletType", "")),
+                "armor": str(student.meta.get("ArmorType", "")),
+                "_order": student.order,
             }
             for alias in group_aliases:
-                record[alias] = str(meta.get(GROUP_FIELDS[alias], "Unknown"))
+                record[alias] = str(student.meta.get(GROUP_FIELDS[alias], "Unknown"))
             records.append(record)
 
         if remapped:

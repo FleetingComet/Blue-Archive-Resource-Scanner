@@ -13,8 +13,8 @@ from rich.panel import Panel
 
 from src.core.paths import Path_Config
 from src.utils.data.io import read_json, write_json
-from src.utils.data.stat_normalization import normalize_stats
-from src.utils.data.student_matching import index_students, match_meta
+from src.utils.data.roster import read_scanned_students
+from src.utils.data.stat_normalization import MAX_BOND_GEAR, MAX_STATS
 from src.utils.sync.data_sync_manager import DataSyncManager
 
 console = Console()
@@ -49,7 +49,6 @@ class YuzuTrendsExporter:
     def __init__(self, output_filename: str = "yuzu_trends_planner.json"):
         self.equipment_file = Path_Config.final_equipment
         self.items_file = Path_Config.final_items
-        self.students_file = Path_Config.final_students
         self.equipment_processed_file = Path_Config.equipment_processed
         self.output_file = Path_Config.OUTPUT_DIR / output_filename
 
@@ -188,18 +187,26 @@ class YuzuTrendsExporter:
 
     def _max_target(self, has_bond_gear: bool) -> dict[str, Any]:
         return {
-            "level": 90,
-            "star": 5,
-            "uw": 4,
-            "uwLevel": 60,
-            "ex": 5,
-            "normal": 10,
-            "passive": 10,
-            "sub": 10,
-            "affection": 100,
-            "equipment": [10, 10, 10],
-            "gear": 2 if has_bond_gear else 0,
-            "potential": {"hp": 25, "atk": 25, "heal": 25},
+            "level": int(MAX_STATS["level"]),
+            "star": MAX_STATS["star"],
+            "uw": MAX_STATS["ue"],
+            "uwLevel": int(MAX_STATS["ue_level"]),
+            "ex": int(MAX_STATS["ex"]),
+            "normal": int(MAX_STATS["basic"]),
+            "passive": int(MAX_STATS["passive"]),
+            "sub": int(MAX_STATS["sub"]),
+            "affection": int(MAX_STATS["bond"]),
+            "equipment": [
+                int(MAX_STATS["gear1"]),
+                int(MAX_STATS["gear2"]),
+                int(MAX_STATS["gear3"]),
+            ],
+            "gear": MAX_BOND_GEAR if has_bond_gear else 0,
+            "potential": {
+                "hp": int(MAX_STATS["book_hp"]),
+                "atk": int(MAX_STATS["book_atk"]),
+                "heal": int(MAX_STATS["book_heal"]),
+            },
         }
 
     @staticmethod
@@ -224,34 +231,21 @@ class YuzuTrendsExporter:
 
         equipment_raw = read_json(self.equipment_file)
         items_raw = read_json(self.items_file)
-        students_raw = read_json(self.students_file)
-
-        by_id, by_name = index_students()
 
         materials, unresolved = self._equipment_to_materials(equipment_raw)
         item_materials, gifts = self._items_to_inventory(items_raw)
         materials.update(item_materials)
 
         global_plans: list[dict[str, Any]] = []
-        scanned_characters = students_raw.get("characters", [])
         remapped = 0
 
-        for char in scanned_characters:
-            meta, base_id = match_meta(char, by_id, by_name)
-
-            if base_id is not None:
-                char_id = str(base_id)
-            elif isinstance(meta.get("id"), int):
-                char_id = str(meta["id"])
-            else:
-                char_id = str(char.get("id", ""))
-
-            if str(char.get("id", "")) != char_id:
+        for record in read_scanned_students():
+            char_id = record.id
+            if record.remapped:
                 remapped += 1
 
-            has_bond_gear = bool(meta.get("hasBondGear", False))
-            stats = normalize_stats(char.get("current", {}))
-            current = self._to_current(stats)
+            has_bond_gear = record.has_bond_gear
+            current = self._to_current(record.stats)
 
             target = (
                 self._max_target(has_bond_gear)

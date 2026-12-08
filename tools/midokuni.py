@@ -10,8 +10,8 @@ from urllib.parse import urlencode
 from rich.console import Console
 
 from src.core.paths import Path_Config
-from src.utils.data.io import read_json, write_json
-from src.utils.data.student_matching import index_students, resolve_base_id
+from src.utils.data.io import write_json
+from src.utils.data.roster import read_scanned_students
 from src.utils.sync.data_sync_manager import DataSyncManager
 
 console = Console()
@@ -45,9 +45,7 @@ class MidokuniRosterExporter:
             char: idx for idx, char in enumerate(self.BASE66_ALPHABET)
         }
 
-        self.input_file = Path_Config.final_students
         self.output_file = Path_Config.OUTPUT_DIR / output_filename
-
     def to_base66(self, n: int) -> str:
         """Encodes a non-negative integer into a Base66 string."""
         if n == 0:
@@ -183,26 +181,15 @@ class MidokuniRosterExporter:
         """
         target_state = self.STATE_MAP.get(state_name, State.SELECTED)
 
-        scanned_data = read_json(self.input_file)
-        characters = scanned_data.get("characters", [])
-
-        by_id, _by_name = index_students()
-
         # Assign selected state to all scanned students
         student_states: dict[str, str] = {}
         remapped = 0
-        for char in characters:
-            raw_id = str(char.get("id", ""))
-            if not raw_id or raw_id == "N/A":
+        for record in read_scanned_students():
+            if not record.raw_id or record.raw_id == "N/A":
                 continue
-            base_id = resolve_base_id(raw_id, by_id)
-            if base_id is None:
-                char_id = raw_id  # unknown student: passthrough
-            else:
-                char_id = str(base_id)
-                if char_id != raw_id:
-                    remapped += 1
-            student_states[char_id] = target_state.value
+            if record.remapped:
+                remapped += 1
+            student_states[record.id] = target_state.value
 
         roster_params = self.build_roster_params(student_states)
         query_string = urlencode(roster_params)

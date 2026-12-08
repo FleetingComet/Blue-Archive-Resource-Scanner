@@ -11,8 +11,8 @@ from typing import Any
 from rich.console import Console
 
 from src.core.paths import Path_Config
-from src.utils.data.io import read_json, write_text
-from src.utils.data.stat_normalization import normalize_stats
+from src.utils.data.io import write_text
+from src.utils.data.roster import read_scanned_students
 from src.utils.data.student_matching import index_students, iter_style_ids
 from src.utils.sync.data_sync_manager import DataSyncManager
 
@@ -25,7 +25,6 @@ class SchaleDBExporter:
     """
 
     def __init__(self, output_filename: str = "SchaleDB_import.txt"):
-        self.input_file = Path_Config.final_students
         self.output_file = Path_Config.OUTPUT_DIR / output_filename
 
     def _safe_int(self, value: Any, default: int = 0) -> int:
@@ -63,24 +62,18 @@ class SchaleDBExporter:
         """Processes final_students.json and exports to the Base64 Schale import format."""
         console.print("[bold yellow]Processing SchaleDB Export...[/bold yellow]")
 
-        scanned_data = read_json(self.input_file)
-        characters = scanned_data.get("characters", [])
-
         by_id, _by_name = index_students()
 
         output_data: dict[str, dict[str, Any]] = {}
         expanded = 0
 
-        for char in characters:
-            raw_id = str(char.get("id", ""))
-            if not raw_id or raw_id == "N/A":
+        for record in read_scanned_students():
+            if not record.raw_id or record.raw_id == "N/A":
                 continue
 
-            transformed_stats = self.transform_character(
-                normalize_stats(char.get("current", {})), lock=lock
-            )
-            # Every id belonging to this student; [raw_id] for unknown ones
-            style_ids = iter_style_ids(raw_id, by_id) or [raw_id]
+            transformed_stats = self.transform_character(record.stats, lock=lock)
+            # Every id belonging to this student; [canonical id] for unknown ones
+            style_ids = iter_style_ids(record.id, by_id) or [record.id]
             if len(style_ids) > 1:
                 expanded += 1
 

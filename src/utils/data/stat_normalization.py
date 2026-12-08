@@ -7,6 +7,27 @@ from typing import Any
 GEAR_LEVEL_CAP = 10
 TALENT_LEVEL_CAP = 25
 
+# Maximum reachable stat values per field: the single source for planners that
+# offer a "set target to MAX" option. String values match normalized stats.
+MAX_STATS: dict[str, Any] = {
+    "level": "90",
+    "ue_level": "60",
+    "bond": "100",
+    "ex": "5",
+    "basic": "10",
+    "passive": "10",
+    "sub": "10",
+    "gear1": "10",
+    "gear2": "10",
+    "gear3": "10",
+    "book_hp": "25",
+    "book_atk": "25",
+    "book_heal": "25",
+    "star": 5,
+    "ue": 4,
+}
+MAX_BOND_GEAR = 2
+
 
 def sanitize_level(value: str | int, cap: int) -> str:
     """

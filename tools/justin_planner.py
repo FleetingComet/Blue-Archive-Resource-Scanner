@@ -10,7 +10,8 @@ from rich.console import Console
 
 from src.core.paths import Path_Config
 from src.utils.data.io import read_json, write_json
-from src.utils.data.stat_normalization import normalize_stats
+from src.utils.data.roster import ScannedStudent, read_scanned_students
+from src.utils.data.stat_normalization import MAX_BOND_GEAR, MAX_STATS
 from src.utils.data.student_matching import index_students, match_meta
 from src.utils.sync.data_sync_manager import DataSyncManager
 
@@ -78,24 +79,6 @@ class JustinPlannerProcessor:
         13: "XP_4",  # Superior Activity Report
     }
 
-    MAX_STATS: ClassVar[dict[str, Any]] = {
-        "level": "90",
-        "ue_level": "60",
-        "bond": "100",
-        "ex": "5",
-        "basic": "10",
-        "passive": "10",
-        "sub": "10",
-        "gear1": "10",
-        "gear2": "10",
-        "gear3": "10",
-        "book_hp": "25",
-        "book_atk": "25",
-        "book_heal": "25",
-        "star": 5,
-        "ue": 4,
-    }
-
     DEFAULT_TEMPLATE: ClassVar[dict[str, Any]] = {
         "import_type": "partial",
         "characters": [],
@@ -105,7 +88,6 @@ class JustinPlannerProcessor:
     def __init__(self):
         self.equipment_file = Path_Config.final_equipment
         self.items_file = Path_Config.final_items
-        self.students_file = Path_Config.final_students
         self.currency_file = Path_Config.final_currencies
         self.input_file = Path_Config.justin_planner_data
         self.output_file = Path_Config.justin_planner_merged_output
@@ -178,8 +160,8 @@ class JustinPlannerProcessor:
 
         return {
             **current_stats,
-            **self.MAX_STATS,
-            "bond_gear": "2" if has_bond_gear else "0",
+            **MAX_STATS,
+            "bond_gear": str(MAX_BOND_GEAR) if has_bond_gear else "0",
         }
 
     @staticmethod
@@ -197,36 +179,27 @@ class JustinPlannerProcessor:
 
     def _merge_character(
         self,
-        char: dict[str, Any],
-        by_id: dict,
-        by_name: dict,
+        record: "ScannedStudent",
         existing_chars_map: dict[str, dict[str, Any]],
         set_max_target: bool,
     ) -> bool:
-        """Merge one scanned character into existing_chars_map. Returns True if remapped."""
-        meta, base_id = match_meta(char, by_id, by_name)
-        char_id = self._resolve_character_id(char, meta, base_id)
-        remapped = str(char.get("id", "")) != char_id
-
-        current_stats = normalize_stats(char.get("current", {}))
-        has_bond_gear = bool(meta.get("hasBondGear", False))
-
-        existing = existing_chars_map.get(char_id)
+        """Merge one scanned record into existing_chars_map. Returns True if remapped."""
+        existing = existing_chars_map.get(record.id)
         if existing is not None:
             # Preserve user's custom target/settings; refresh current + metadata.
-            existing["current"] = current_stats
-            existing["hasBondGear"] = has_bond_gear
+            existing["current"] = record.stats
+            existing["hasBondGear"] = record.has_bond_gear
         else:
-            existing_chars_map[char_id] = {
-                "id": char_id,
-                "name": meta.get("name") or char.get("name", ""),
-                "current": current_stats,
+            existing_chars_map[record.id] = {
+                "id": record.id,
+                "name": record.name,
+                "current": record.stats,
                 "target": self._get_target_stats(
-                    current_stats, set_max_target, has_bond_gear
+                    record.stats, set_max_target, record.has_bond_gear
                 ),
-                "hasBondGear": has_bond_gear,
+                "hasBondGear": record.has_bond_gear,
             }
-        return remapped
+        return record.remapped
 
     def process(
         self,
@@ -245,7 +218,6 @@ class JustinPlannerProcessor:
         equipment_raw = read_json(self.equipment_file)
         items_raw = read_json(self.items_file)
         currencies_raw = read_json(self.currency_file)
-        students_raw = read_json(self.students_file)
 
         # Shared lookups: dual-style scans resolve to their base form
         by_id, by_name = index_students()
@@ -288,10 +260,8 @@ class JustinPlannerProcessor:
             existing_chars_map[char_id] = char
 
         remapped = 0
-        for char in students_raw.get("characters", []):
-            if self._merge_character(
-                char, by_id, by_name, existing_chars_map, set_max_target
-            ):
+        for record in read_scanned_students():
+            if self._merge_character(record, existing_chars_map, set_max_target):
                 remapped += 1
 
         planner_data["characters"] = list(existing_chars_map.values())
