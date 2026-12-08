@@ -1,33 +1,41 @@
 from dataclasses import dataclass
 
-from src.constant import SCRIPT_SIZE
-from src.core.area import Location, Region
+from src.core.area import Location, Region, Size
 from src.core.game_area import GameAreaManager
 
 
-@dataclass
+@dataclass(frozen=True)
 class ScriptTransform:
     """
-    Transforms coordinates relative to the dynamic game area (center, right, bottom).
+    Maps the 720p script coordinate space onto one device screen.
+
+    Every ``Region`` / ``Location`` in this codebase is expressed in script
+    space (1280x720 design coordinates). This value converts them to / from
+    device pixels for a single connected screen, accounting for scale and
+    pillarbox bars.
+
+    It is a value owned by the scan session - never a process global.
     """
 
-    _manager: GameAreaManager | None = None
-    default_size = SCRIPT_SIZE
+    manager: GameAreaManager
 
-    def set_manager(self, manager) -> None:
-        self._manager = manager
+    @classmethod
+    def for_screen(cls, screen_size: Size) -> "ScriptTransform":
+        return cls(GameAreaManager(screen_size))
+
+    @property
+    def scale(self) -> float:
+        """Device pixels per script pixel."""
+        return self.manager.scale
 
     @property
     def is_wide(self) -> bool:
-        return self._manager.is_wide if self._manager else False
+        return self.manager.is_wide
 
     @property
     def wide_factor(self) -> float:
-        return self._manager.wide_factor if self._manager else 0.0
-
-    # @property
-    # def is_ultra_wide(self) -> bool:
-    #     return self._manager.is_ultra_wide if self._manager else False
+        """0.0 at 16:9, 1.0 at the widest supported aspect ratio."""
+        return self.manager.wide_factor
 
     @property
     def script_width(self) -> float:
@@ -36,9 +44,7 @@ class ScriptTransform:
         Use this for aspect-ratio decisions and UI interpolation.
         Use `game_width` (game-area based) for image cropping / game-area math.
         """
-        if self._manager is not None:
-            return self._manager.screen_size.width / self._manager.scale
-        return self.default_size.width
+        return self.manager.screen_size.width / self.manager.scale
 
     @property
     def script_height(self) -> float:
@@ -47,21 +53,15 @@ class ScriptTransform:
         Use this for aspect-ratio decisions and UI interpolation.
         Use `game_height` (game-area based) for image cropping / game-area math.
         """
-        if self._manager is not None:
-            return self._manager.screen_size.height / self._manager.scale
-        return self.default_size.height
+        return self.manager.screen_size.height / self.manager.scale
 
     @property
     def game_width(self) -> float:
-        if self._manager is not None:
-            return self._manager.game_area.width / self._manager.scale
-        return self.default_size.width
+        return self.manager.game_area.width / self.manager.scale
 
     @property
     def game_height(self) -> float:
-        if self._manager is not None:
-            return self._manager.game_area.height / self._manager.scale
-        return self.default_size.height
+        return self.manager.game_area.height / self.manager.scale
 
     @property
     def center(self) -> Location:
@@ -100,5 +100,20 @@ class ScriptTransform:
     def region_y_from_bottom(self, region: Region) -> Region:
         return region + Location(0, self.bottom)
 
+    # Script space <-> device space
+    def to_device(self, x: float, y: float) -> tuple[int, int]:
+        return self.manager.script_to_device(x, y)
 
-SCRIPT = ScriptTransform()
+    def to_script(self, x: float, y: float) -> tuple[int, int]:
+        return self.manager.device_to_script(x, y)
+
+    def to_device_region(self, region: Region) -> Region:
+        x1, y1 = self.to_device(region.x, region.y)
+        x2, y2 = self.to_device(region.right, region.bottom)
+        return Region(x1, y1, x2 - x1, y2 - y1)
+
+    def to_device_length(self, length: float) -> float:
+        return length * self.manager.scale
+
+    def to_script_length(self, length: float) -> float:
+        return length / self.manager.scale

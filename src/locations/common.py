@@ -3,9 +3,11 @@ Helper shortcuts
 """
 
 from collections.abc import Callable
+from contextlib import contextmanager
+from contextvars import ContextVar
 
 from src.core.area import Location, Region
-from src.core.script_transform import SCRIPT
+from src.core.script_transform import ScriptTransform
 from src.utils.math.lerp import lerp_object
 
 TargetType = Location | Region | Callable[[], Location | Region]
@@ -13,33 +15,61 @@ TargetType = Location | Region | Callable[[], Location | Region]
 # (2.0 - 16/9) / ((2348/1080) - 16/9) = 60 / 107 ≈ 0.56075
 T_18 = (2.0 - (16 / 9)) / ((2348 / 1080) - (16 / 9))
 
+_resolving_transform: ContextVar[ScriptTransform | None] = ContextVar(
+    "locations_resolving_transform", default=None
+)
+
+
+def resolving_transform() -> ScriptTransform:
+    """The transform bound while a ScriptSpace resolves its locations."""
+    transform = _resolving_transform.get()
+    if transform is None:
+        raise RuntimeError(
+            "Locations can only resolve inside ScriptSpace.resolve(): "
+            "no script transform is bound."
+        )
+    return transform
+
+
+@contextmanager
+def bound_transform(transform: ScriptTransform):
+    token = _resolving_transform.set(transform)
+    try:
+        yield
+    finally:
+        _resolving_transform.reset(token)
+
 
 def cx(value: Location | Region) -> Location | Region:
+    transform = resolving_transform()
     if isinstance(value, Location):
-        return SCRIPT.x_from_center(value)
+        return transform.x_from_center(value)
 
-    return SCRIPT.region_x_from_center(value)
+    return transform.region_x_from_center(value)
 
 
 def cy(value: Location | Region) -> Location | Region:
+    transform = resolving_transform()
     if isinstance(value, Location):
-        return SCRIPT.y_from_center(value)
+        return transform.y_from_center(value)
 
-    return SCRIPT.region_y_from_center(value)
+    return transform.region_y_from_center(value)
 
 
 def rx(value: Location | Region) -> Location | Region:
+    transform = resolving_transform()
     if isinstance(value, Location):
-        return SCRIPT.x_from_right(value)
+        return transform.x_from_right(value)
 
-    return SCRIPT.region_x_from_right(value)
+    return transform.region_x_from_right(value)
 
 
 def by(value: Location | Region) -> Location | Region:
+    transform = resolving_transform()
     if isinstance(value, Location):
-        return SCRIPT.y_from_bottom(value)
+        return transform.y_from_bottom(value)
 
-    return SCRIPT.region_y_from_bottom(value)
+    return transform.region_y_from_bottom(value)
 
 
 def cxy(value: Location | Region) -> Location | Region:
@@ -63,11 +93,12 @@ class AspectTarget:
         self._wide_18_9 = wide_18_9
 
     def resolve(self) -> Location | Region:
+        transform = resolving_transform()
         std = self._standard() if callable(self._standard) else self._standard
         if self._max_wide is None:
             return std
 
-        t = SCRIPT.wide_factor
+        t = transform.wide_factor
         if t <= 0.0:
             return std
 
@@ -86,6 +117,9 @@ class AspectTarget:
 
     # Forward attributes and methods (e.g. .random_point(), .contains_point())
     def __getattr__(self, name: str):
+        # Never resolve for dunder probes (e.g. Enum checking __get__ at class creation)
+        if name.startswith("__") and name.endswith("__"):
+            raise AttributeError(name)
         return getattr(self.resolve(), name)
 
     # Provide explicit properties for IDE autocomplete and type hints

@@ -3,9 +3,8 @@ from pathlib import Path
 import pytest
 
 from src.core.area import Size
-from src.core.game_area import GameAreaManager
 from src.core.paths import Path_Config
-from src.core.script_transform import SCRIPT
+from src.locations.space import ScriptSpace
 
 
 @pytest.fixture
@@ -31,17 +30,15 @@ def path_config(tmp_path, monkeypatch):
 
 
 @pytest.fixture
-def set_game_area(monkeypatch):
-    """Point the global ``SCRIPT`` transform at a given device resolution.
+def set_game_area():
+    """Resolve a ``ScriptSpace`` for a given device resolution.
 
-    Region lookups are in 1280x720 script space and only resolve correctly
-    once ``SCRIPT`` knows the device size, so screenshot tests call this with
-    the width/height of the image under test. Restored automatically.
+    Region lookups are in 1280x720 script space, so screenshot tests call this
+    with the width/height of the image under test and pass the result to the
+    worker.
     """
 
-    def _set(width: int, height: int) -> GameAreaManager:
-        manager = GameAreaManager(Size(width, height))
-        monkeypatch.setattr(SCRIPT, "_manager", manager)
-        return manager
+    def _set(width: int, height: int) -> ScriptSpace:
+        return ScriptSpace.for_screen(Size(width, height))
 
     return _set

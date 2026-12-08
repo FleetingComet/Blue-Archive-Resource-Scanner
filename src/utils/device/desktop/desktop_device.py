@@ -1,8 +1,7 @@
 import pyautogui
 
 from src.core.area import Size
-from src.core.game_area import GameAreaManager
-from src.core.script_transform import SCRIPT
+from src.core.script_transform import ScriptTransform
 from src.utils.device.desktop.window_manager import WindowManager
 from src.utils.device.interfaces import DeviceController
 
@@ -12,25 +11,27 @@ pyautogui.FAILSAFE = True
 class DesktopDevice(DeviceController):
     def __init__(self, window_name="Blue Archive"):
         self.wm = WindowManager(window_name)
-        self._manager = None
+        self._transform: ScriptTransform | None = None
+
+    @property
+    def transform(self) -> ScriptTransform:
+        if self._transform is None:
+            raise RuntimeError("DesktopDevice is not connected: call connect() first")
+        return self._transform
 
     def connect(self, _retries=0):
         """Desktop doesn't need this so we return True"""
         client = self.wm.get_client_region()
-        self._manager = GameAreaManager(
-            screen_size=Size(client.width, client.height),
+        self._transform = ScriptTransform.for_screen(
+            Size(client.width, client.height),
         )
-        SCRIPT.set_manager(self._manager)
         return True
 
     def capture_screenshot(self):
         return self.wm.get_screenshot()
 
     def tap(self, x, y, _duration_ms=100):
-        if self._manager is None:
-            return False
-
-        dx, dy = self._manager.script_to_device(x, y)
+        dx, dy = self.transform.to_device(x, y)
 
         # Add window position on monitor
         client = self.wm.get_client_region()
@@ -41,11 +42,8 @@ class DesktopDevice(DeviceController):
         return True
 
     def swipe(self, x1, y1, x2, y2, duration_ms=500):
-        if self._manager is None:
-            return False
-
-        dx1, dy1 = self._manager.script_to_device(x1, y1)
-        dx2, dy2 = self._manager.script_to_device(x2, y2)
+        dx1, dy1 = self.transform.to_device(x1, y1)
+        dx2, dy2 = self.transform.to_device(x2, y2)
 
         # Add window position on monitor
         client = self.wm.get_client_region()

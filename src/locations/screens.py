@@ -27,8 +27,8 @@ class StudentList(Enum):
 
 
 class Home:
-    MENU_REGION = rx(Region(-270, 0, 270, 70))
+    MENU_REGION = AspectRegion(standard=lambda: rx(Region(-270, 0, 270, 70)))
 
 
 class Page:
-    MENU_REGION = rx(Region(-270, 0, 270, 70))
+    MENU_REGION = AspectRegion(standard=lambda: rx(Region(-270, 0, 270, 70)))

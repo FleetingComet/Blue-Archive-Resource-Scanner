@@ -20,6 +20,7 @@ from src.constant import Screen
 from src.core.config import Config
 from src.core.navigator import ScreenNavigator
 from src.core.paths import Path_Config
+from src.locations.space import ScriptSpace
 from src.services.scanners.currencies import get_currencies
 from src.services.scanners.grids import item_grid
 from src.services.scanners.students import get_student_info
@@ -43,8 +44,14 @@ class ScreenState:
     data collection/matching processes for each defined screen.
     """
 
-    def __init__(self, navigator: ScreenNavigator, config_path: str | None = None):
+    def __init__(
+        self,
+        navigator: ScreenNavigator,
+        space: ScriptSpace,
+        config_path: str | None = None,
+    ):
         self.navigator = navigator
+        self.space = space
         self.console = Console()
         self.config = self._load_config(
             config_path or os.path.join("config", "screen_config.json")
@@ -147,11 +154,12 @@ class ScreenState:
         self.logger.info(f"[bold yellow]Scanning[/bold yellow] {screen_name}...")
 
         if screen_name == Screen.CURRENCIES:
-            get_currencies(self.navigator.device)
+            get_currencies(self.navigator.device, self.space)
 
         if screen_name in (Screen.EQUIPMENT, Screen.ITEMS):
             item_grid(
                 self.navigator.device,
+                self.space,
                 grid_type=cfg["grid_type"],
             )
 
@@ -161,7 +169,7 @@ class ScreenState:
             self.visited.add(screen_name)
 
         elif screen_name == Screen.STUDENT:
-            get_student_info(self.navigator.device)
+            get_student_info(self.navigator.device, self.space)
 
     def _transition(self, progress: Progress, task_id: TaskID) -> NavState:
         """

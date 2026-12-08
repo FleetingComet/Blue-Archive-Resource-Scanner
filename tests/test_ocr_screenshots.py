@@ -6,9 +6,10 @@ Layout (see ``tests/screenshots/README.md``):
     tests/screenshots/<WxH>/expected.json
 
 Each resolution folder is auto-discovered, and every ``*.png`` inside it
-becomes a parametrised case. The screenshot's own pixel size picks the
-``GameAreaManager``, so the same UI region is cropped correctly whether the
-device is 1280x720, 1920x1080, an ultra-wide 2400x1080, etc.
+becomes a parametrised case. The screenshot's own pixel size resolves the
+``ScriptSpace`` (transform + locations), so the same UI region is cropped
+correctly whether the device is 1280x720, 1920x1080, an ultra-wide
+2400x1080, etc.
 
 The filename prefix selects the worker:
 
@@ -71,15 +72,15 @@ def _discover_cases() -> list:
 
 
 # Worker dispatch + comparison
-def _run_worker(image, filename: str):
+def _run_worker(image, filename: str, space):
     """Run the extraction worker implied by the screenshot's filename."""
     stem = filename.lower()
     if stem.startswith("student"):
-        return student_ocr_worker(image)
+        return student_ocr_worker(image, space)
     if stem.startswith("equipment"):
-        return item_ocr_worker(image, Screen.EQUIPMENT)
+        return item_ocr_worker(image, Screen.EQUIPMENT, space)
     if stem.startswith("item"):
-        return item_ocr_worker(image, Screen.ITEMS)
+        return item_ocr_worker(image, Screen.ITEMS, space)
     raise ValueError(
         f"Unrecognised screenshot name {filename!r}: prefix it with "
         "'student', 'equipment' or 'item'."
@@ -141,8 +142,8 @@ def test_screenshot_extraction(image_path: Path, set_game_area, monkeypatch):
         f"tests/screenshots/{res_dir.name}/ claims {folder_resolution[0]}x"
         f"{folder_resolution[1]} but {image_path.name} is {width}x{height}"
     )
-    set_game_area(width, height)
-    result = _run_worker(image, image_path.name)
+    space = set_game_area(width, height)
+    result = _run_worker(image, image_path.name, space)
 
     if image_path.name == "student_info.png":
         name, current_data = map_student_data_to_character(result)
@@ -174,13 +175,15 @@ def test_resolution_parser():
         _parse_resolution("not-a-resolution")
 
 
-def test_worker_dispatch_known_prefixes():
+def test_worker_dispatch_known_prefixes(set_game_area):
+    space = set_game_area(1280, 720)
     # A None image short-circuits inside each worker, so this needs no OCR.
-    assert _run_worker(None, "student_info.png") is None
-    assert _run_worker(None, "equipment_grid.png") is None
-    assert _run_worker(None, "items.png") is None
+    assert _run_worker(None, "student_info.png", space) is None
+    assert _run_worker(None, "equipment_grid.png", space) is None
+    assert _run_worker(None, "items.png", space) is None
 
 
-def test_worker_dispatch_unknown_prefix():
+def test_worker_dispatch_unknown_prefix(set_game_area):
+    space = set_game_area(1280, 720)
     with pytest.raises(ValueError):
-        _run_worker(None, "mystery.png")
+        _run_worker(None, "mystery.png", space)

@@ -7,6 +7,7 @@ from src.core.config import Config
 from src.core.navigator import ScreenNavigator
 from src.core.paths import Path_Config
 from src.core.state import ScreenState
+from src.locations.space import ScriptSpace
 from src.utils.data.processors.currency import CurrencyProcessor
 from src.utils.data.processors.equipment import EquipmentProcessor
 from src.utils.data.processors.item import ItemProcessor
@@ -67,10 +68,11 @@ def main():
         logger.error("❌ Failed to connect to ADB.")
         sys.exit(1)
 
-    mainpage(device)
+    space = ScriptSpace.resolve(device.transform)
+    mainpage(device, space)
 
 
-def mainpage(device: DeviceController):
+def mainpage(device: DeviceController, space: ScriptSpace):
     """
     Handles navigation and starts the matching process.
     Logic:
@@ -82,8 +84,8 @@ def mainpage(device: DeviceController):
         For "Students" and "Student", these are accessed without using the Menu Tab.
       - If navigation is successful, call the matching process (or get info).
     """
-    navigator = ScreenNavigator(device)
-    state = ScreenState(navigator)
+    navigator = ScreenNavigator(device, space)
+    state = ScreenState(navigator, space)
 
     if state.run():
         run_post_processing(state.visited)

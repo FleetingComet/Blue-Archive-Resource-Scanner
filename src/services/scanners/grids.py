@@ -8,8 +8,8 @@ from src.constant import Screen
 from src.core.area import Region
 from src.core.config import Config
 from src.core.paths import Path_Config
-from src.core.script_transform import SCRIPT
-from src.locations.search import SearchPattern
+from src.core.script_transform import ScriptTransform
+from src.locations.space import ScriptSpace
 from src.services.workers import item_ocr_worker
 from src.utils.data.io import read_json, write_json
 from src.utils.device.interfaces import DeviceController
@@ -24,6 +24,7 @@ logger = logging.getLogger("BA-Scanner")
 
 def item_grid(
     device: DeviceController,
+    space: ScriptSpace,
     grid_type: str = Screen.EQUIPMENT,
     ocr_workers: int = 2,
 ) -> bool:
@@ -57,9 +58,9 @@ def item_grid(
     """
 
     grid_region = (
-        SearchPattern.EQUIPMENT.GRID.value
+        space.locations.SearchPattern.EQUIPMENT.GRID
         if grid_type == Screen.EQUIPMENT
-        else SearchPattern.ITEM.GRID.value
+        else space.locations.SearchPattern.ITEM.GRID
     )
 
     captured_images: list[np.ndarray] = []
@@ -74,9 +75,10 @@ def item_grid(
         grid = crop_image(
             screenshot,
             grid_region,
+            space.transform,
         )
 
-        slots = process_grid(grid, grid_region)
+        slots = process_grid(grid, grid_region, space.transform)
 
         logger.debug(f"[dim]item_grid: found {len(slots)} slots[/dim]")
 
@@ -97,13 +99,13 @@ def item_grid(
             if detail_img is not None:
                 captured_images.append(detail_img)
         # Swipe
-        if not swipe_from_slots(device, grid_region, slots):
+        if not swipe_from_slots(device, grid_region, slots, space.transform):
             logger.info("Reached the bottom of the inventory. Done!")
             break
 
         wait(1.5)
 
-    results = process_ocr_results(captured_images, grid_type, ocr_workers)
+    results = process_ocr_results(captured_images, grid_type, ocr_workers, space)
 
     if results:
         logger.info(
@@ -117,21 +119,23 @@ def item_grid(
     return True
 
 
-def process_grid(image: np.ndarray, grid_region) -> list[tuple[Region, Region]]:
+def process_grid(
+    image: np.ndarray, grid_region: Region, transform: ScriptTransform
+) -> list[tuple[Region, Region]]:
     """
     Detects slot boxes in image.
     Returns list of (local_region, global_region) tuples.
 
     Args:
-        image (np.ndarray): cropped grid image
-        grid_region (blablaba): grid's region from either equipment or item
+        image (np.ndarray): cropped grid image (device pixels)
+        grid_region (Region): grid's region in script space
+        transform (ScriptTransform): script <-> device mapping for this screen
 
     Returns:
-        local_region: (x, y, w, h) relative to grid.
-        global_region: (full_x, full_y, w, h) relative to image (used for drawing text & tapping).
+        local_region: script-space region relative to grid.
+        global_region: script-space region relative to screen (used for tapping).
     """
-    manager = SCRIPT._manager
-    scale = manager.scale if manager else 1.0
+    # scale = transform.scale
 
     hex_colors = ["c4cfd4"]
     crop_img, _ = retain_colors(image, hex_colors, tolerance=15)
@@ -144,8 +148,8 @@ def process_grid(image: np.ndarray, grid_region) -> list[tuple[Region, Region]]:
 
     contours, _ = cv2.findContours(thresh, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
 
-    min_w = int(80 * scale)
-    min_h = int(70 * scale)
+    min_w = int(transform.to_device_length(80))
+    min_h = int(transform.to_device_length(70))
 
     valid_boxes = []
 
@@ -161,7 +165,7 @@ def process_grid(image: np.ndarray, grid_region) -> list[tuple[Region, Region]]:
     # Group boxes whose Y centers are within half a box height of each other
     valid_boxes.sort(key=lambda b: b[1])  # sort by Y first
     rows: list[list[tuple[int, int, int, int]]] = []
-    row_threshold = int(25 * scale)
+    row_threshold = int(transform.to_device_length(25))
 
     for box in valid_boxes:
         placed = False
@@ -184,30 +188,23 @@ def process_grid(image: np.ndarray, grid_region) -> list[tuple[Region, Region]]:
     logger.debug(
         f"{__name__}: Found {len(sorted_boxes)} item boxes across {len(rows)} rows."
     )
-    if manager is not None:
-        grid_screen_x, grid_screen_y = manager.script_to_device(
-            grid_region.x, grid_region.y
-        )
-    else:
-        grid_screen_x, grid_screen_y = int(grid_region.x), int(grid_region.y)
-
     slots = []
-    padding = int(5 * scale)
+    padding = int(transform.to_device_length(5))
 
     for x, y, w, h in sorted_boxes:
 
         local_reg = Region(
-            x=x + padding,
-            y=y + padding,
-            width=w - (padding * 2),
-            height=h - (padding * 2),
+            x=transform.to_script_length(x + padding),
+            y=transform.to_script_length(y + padding),
+            width=transform.to_script_length(w - (padding * 2)),
+            height=transform.to_script_length(h - (padding * 2)),
         )
 
         global_reg = Region(
-            x=grid_screen_x + x + padding,
-            y=grid_screen_y + y + padding,
-            width=w - (padding * 2),
-            height=h - (padding * 2),
+            x=grid_region.x + local_reg.x,
+            y=grid_region.y + local_reg.y,
+            width=local_reg.width,
+            height=local_reg.height,
         )
 
         slots.append((local_reg, global_reg))
@@ -216,7 +213,7 @@ def process_grid(image: np.ndarray, grid_region) -> list[tuple[Region, Region]]:
 
 
 def process_ocr_results(
-    captured_images: list, grid_type: str, ocr_workers: int
+    captured_images: list, grid_type: str, ocr_workers: int, space: ScriptSpace
 ) -> dict:
     """
     Processes captured images using a ThreadPoolExecutor for OCR.
@@ -231,7 +228,7 @@ def process_ocr_results(
 
     with concurrent.futures.ThreadPoolExecutor(max_workers=ocr_workers) as executor:
         futures = {
-            executor.submit(item_ocr_worker, img, grid_type): idx
+            executor.submit(item_ocr_worker, img, grid_type, space): idx
             for idx, img in enumerate(captured_images)
         }
 

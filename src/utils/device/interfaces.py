@@ -2,6 +2,8 @@ from abc import ABC, abstractmethod
 
 import numpy as np
 
+from src.core.script_transform import ScriptTransform
+
 
 class DeviceController(ABC):
     """Unified interface for Device Interaction (Capture + Input)"""
@@ -9,6 +11,14 @@ class DeviceController(ABC):
     @abstractmethod
     def connect(self, retries: int = 3) -> bool:
         pass
+
+    @property
+    @abstractmethod
+    def transform(self) -> ScriptTransform:
+        """Script-space mapping for the connected screen.
+
+        Only available after a successful ``connect()``.
+        """
 
     @abstractmethod
     def capture_screenshot(self) -> np.ndarray | None:

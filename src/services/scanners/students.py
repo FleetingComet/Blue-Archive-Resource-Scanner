@@ -7,8 +7,7 @@ from rich.markup import escape
 from src.core.config import Config
 from src.core.paths import Path_Config
 from src.enums.ExtractionMode import ExtractionMode
-from src.locations import screens
-from src.locations.search import StudentSearchPattern
+from src.locations.space import ScriptSpace
 from src.services.workers import student_ocr_worker
 from src.utils.data.io import write_json
 from src.utils.data.student_skill_helper import map_student_data_to_character
@@ -20,6 +19,7 @@ logger = logging.getLogger("BA-Scanner")
 
 def get_student_info(
     device: DeviceController,
+    space: ScriptSpace,
     ocr_workers: int = 2,
 ) -> bool:
     first_name = None
@@ -35,7 +35,10 @@ def get_student_info(
 
         # Lightweight name check ONLY for loop termination
         current_name = extract_from_region(
-            image, StudentSearchPattern.STUDENT_NAME.value, mode=ExtractionMode.NAME
+            image,
+            space.locations.StudentSearchPattern.STUDENT_NAME,
+            space.transform,
+            mode=ExtractionMode.NAME,
         )
 
         if first_name is None:
@@ -54,17 +57,15 @@ def get_student_info(
         )
 
         # Tap Next
-        device.tap(
-            int(screens.StudentInfo.BUTTONS.NEXT.value.x),
-            int(screens.StudentInfo.BUTTONS.NEXT.value.y),
-        )
+        next_button = space.locations.StudentInfo.BUTTONS.NEXT
+        device.tap(int(next_button.x), int(next_button.y))
         # wait(0.5) # ?? Do I need this?
 
         if Config.settings.debug and iteration >= 5:
             logger.debug("[dim]get_student_info: debug mode, stopping early[/dim]")
             break
 
-    results = process_ocr_results(captured_images, ocr_workers)
+    results = process_ocr_results(captured_images, ocr_workers, space)
 
     logger.info(
         f"[bold yellow]Extracted[/bold yellow] {len(results)} student records. Formatting & saving..."
@@ -92,7 +93,9 @@ def get_student_info(
     return True
 
 
-def process_ocr_results(captured_images: list, ocr_workers: int) -> dict:
+def process_ocr_results(
+    captured_images: list, ocr_workers: int, space: ScriptSpace
+) -> dict:
     if not captured_images:
         logger.warning("⚠️ No students captured.")
         return False
@@ -103,7 +106,9 @@ def process_ocr_results(captured_images: list, ocr_workers: int) -> dict:
 
     results = []
     with concurrent.futures.ThreadPoolExecutor(max_workers=ocr_workers) as executor:
-        futures = {executor.submit(student_ocr_worker, p): p for p in captured_images}
+        futures = {
+            executor.submit(student_ocr_worker, p, space): p for p in captured_images
+        }
         for future in concurrent.futures.as_completed(futures):
             data = future.result()
             if data and data.get("Name"):

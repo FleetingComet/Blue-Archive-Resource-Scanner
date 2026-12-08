@@ -7,9 +7,9 @@ from src.constant import Screen
 from src.core.area import Region
 from src.core.config import Config
 from src.core.paths import Path_Config
-from src.core.script_transform import SCRIPT
+from src.core.script_transform import ScriptTransform
 from src.enums.ExtractionMode import ExtractionMode
-from src.locations.search import SearchPattern
+from src.locations.space import ScriptSpace
 from src.utils.data.text_matcher import find_closest
 from src.utils.ocr.color_util import (
     retain_colors,
@@ -23,24 +23,13 @@ from src.utils.ocr.text_util import get_tier_level
 logger = logging.getLogger("BA-Scanner")
 
 
-def crop_image(image, region: Region) -> np.ndarray:
-    """Crop the image to the specified region."""
-    manager = SCRIPT._manager
-    if manager is not None:
-        # Convert region -> actual screen pixels (including scale + bars)
-        x1, y1 = manager.script_to_device(region.x, region.y)
-        x2, y2 = manager.script_to_device(region.right, region.bottom)
-    else:
-        x1, y1, x2, y2 = (
-            round(region.x),
-            round(region.y),
-            round(region.right),
-            round(region.bottom),
-        )
+def crop_image(image, region: Region, transform: ScriptTransform) -> np.ndarray:
+    """Crop the image to the specified script-space region."""
+    region = transform.to_device_region(region)
 
     h, w = image.shape[:2]
-    x1, x2 = max(0, min(w, x1)), max(0, min(w, x2))
-    y1, y2 = max(0, min(h, y1)), max(0, min(h, y2))
+    x1, x2 = max(0, min(w, int(region.x))), max(0, min(w, int(region.right)))
+    y1, y2 = max(0, min(h, int(region.y))), max(0, min(h, int(region.bottom)))
 
     return image[y1:y2, x1:x2]
 
@@ -50,7 +39,12 @@ def crop_image_legacy(image, region: Region):
     return image[region.y : region.bottom, region.x : region.right]
 
 
-def extract_from_region(image, region: Region, mode: ExtractionMode = None):
+def extract_from_region(
+    image,
+    region: Region,
+    transform: ScriptTransform,
+    mode: ExtractionMode = None,
+):
     """
     Extract text from a specific region in the screenshot.
 
@@ -76,7 +70,7 @@ def extract_from_region(image, region: Region, mode: ExtractionMode = None):
     """
     # logger.debug(f"[dim]extract_from_region: {mode=}, {region=}[/dim]")
 
-    crop_img = crop_image(image, region)
+    crop_img = crop_image(image, region, transform)
 
     if crop_img is None:
         logger.debug("[yellow]extract_from_region: empty crop, aborting[/yellow]")
@@ -133,35 +127,41 @@ def extract_from_region(image, region: Region, mode: ExtractionMode = None):
     )
 
 
-def extract_item_name(image, grid_type: str = Screen.EQUIPMENT) -> str:
+def extract_item_name(
+    image, space: ScriptSpace, grid_type: str = Screen.EQUIPMENT
+) -> str:
     """
     Extract the item name from a predetermined region in the screenshot.
     """
     pattern = (
-        SearchPattern.EQUIPMENT.NAME.value
+        space.locations.SearchPattern.EQUIPMENT.NAME
         if grid_type == Screen.EQUIPMENT
-        else SearchPattern.ITEM.NAME.value
+        else space.locations.SearchPattern.ITEM.NAME
     )
     return extract_from_region(
         image,
         pattern,
+        space.transform,
         mode=ExtractionMode.MULTI_LINE_NAME,
     )
 
 
-def extract_owned_count(image_path: str, grid_type: str = Screen.EQUIPMENT) -> str:
+def extract_owned_count(
+    image_path: str, space: ScriptSpace, grid_type: str = Screen.EQUIPMENT
+) -> str:
     """
     Extract the owned count from a predetermined region in the screenshot.
     """
     pattern = (
-        SearchPattern.EQUIPMENT.OWNED.value
+        space.locations.SearchPattern.EQUIPMENT.OWNED
         if grid_type == Screen.EQUIPMENT
-        else SearchPattern.ITEM.OWNED.value
+        else space.locations.SearchPattern.ITEM.OWNED
     )
 
     return extract_from_region(
         image_path,
         pattern,
+        space.transform,
     )
 
 

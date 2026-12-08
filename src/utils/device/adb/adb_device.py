@@ -1,6 +1,5 @@
 from src.core.area import Size
-from src.core.game_area import GameAreaManager
-from src.core.script_transform import SCRIPT
+from src.core.script_transform import ScriptTransform
 from src.utils.device.adb.adb_controller import ADBController
 from src.utils.device.interfaces import DeviceController
 
@@ -8,7 +7,13 @@ from src.utils.device.interfaces import DeviceController
 class ADBDevice(DeviceController):
     def __init__(self, serial: str):
         self.adb = ADBController(serial=serial)
-        self._manager = None
+        self._transform: ScriptTransform | None = None
+
+    @property
+    def transform(self) -> ScriptTransform:
+        if self._transform is None:
+            raise RuntimeError("ADBDevice is not connected: call connect() first")
+        return self._transform
 
     def connect(self, retries=3):
         if not self.adb.connect(retries=retries):
@@ -20,25 +25,19 @@ class ADBDevice(DeviceController):
             return False
 
         h, w = img.shape[:2]
-        self._manager = GameAreaManager(screen_size=Size(w, h))
-        SCRIPT.set_manager(self._manager)
+        self._transform = ScriptTransform.for_screen(Size(w, h))
         return True
 
     def capture_screenshot(self):
         return self.adb.capture_screenshot()
 
     def tap(self, x: int, y: int, duration_ms: int = 100):
-        if self._manager is None:
-            return False
-        dx, dy = self._manager.script_to_device(x, y)
+        dx, dy = self.transform.to_device(x, y)
         return self.adb.execute_command(f"shell input tap {int(dx)} {int(dy)}")
 
     def swipe(self, x1, y1, x2, y2, duration_ms=500):
-        if self._manager is None:
-            return False
-
-        dx1, dy1 = self._manager.script_to_device(x1, y1)
-        dx2, dy2 = self._manager.script_to_device(x2, y2)
+        dx1, dy1 = self.transform.to_device(x1, y1)
+        dx2, dy2 = self.transform.to_device(x2, y2)
 
         return self.adb.execute_command(
             f"shell input swipe {dx1} {dy1} {dx2} {dy2} {duration_ms}"
