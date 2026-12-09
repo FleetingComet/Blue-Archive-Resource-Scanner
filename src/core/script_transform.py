@@ -112,6 +112,11 @@ class ScriptTransform:
         x2, y2 = self.to_device(region.right, region.bottom)
         return Region(x1, y1, x2 - x1, y2 - y1)
 
+    def to_script_region(self, region: Region) -> Region:
+        x1, y1 = self.to_script(region.x, region.y)
+        x2, y2 = self.to_script(region.right, region.bottom)
+        return Region(x1, y1, x2 - x1, y2 - y1)
+
     def to_device_length(self, length: float) -> float:
         return length * self.manager.scale
 

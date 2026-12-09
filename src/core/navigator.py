@@ -74,7 +74,12 @@ class ScreenNavigator:
         crop = crop_image(img, region, self.space.transform)
         asset_path = Path_Config.IMAGES_DIR / f"{asset_name}.png"
 
-        return find_template_location(crop, asset_path, threshold)
+        return (
+            find_template_location(
+                crop, asset_path, threshold, scale=self.space.transform.scale
+            )
+            is not None
+        )
 
     def at_home(self) -> bool:
         """
@@ -178,22 +183,18 @@ class ScreenNavigator:
             if image is None:
                 return None
 
-            manager_scale = self.space.transform.scale
             matched = find_template_location(
                 image,
                 Path_Config.PROJECT_ROOT / TEMPLATE_BUTTONS[location],
                 threshold=0.8,
-                scale=manager_scale,
+                scale=self.space.transform.scale,
             )
             if matched is None:
                 return None
 
-            p = matched.random_point()
-            # if manager is not None:
-            #     x, y = manager.device_to_script(p.x, p.y)
-            #     # x, y = manager.script_to_device(p.x, p.y)
-            #     return Location(x, y)
-            return p
+            # The match is measured in device-space screenshot pixels:
+            # convert it back through the session transform before tapping.
+            return self.space.transform.to_script_region(matched).random_point()
 
         button = self.determine_button(location)
         return button.random_point() if button else None

@@ -81,13 +81,22 @@ def find_template_location(
     reference_image_path: Path,
     threshold=0.8,
     grayscale=False,
-    scale: float = 1.0,
+    *,
+    scale: float,
 ) -> Region | None:
     """
     Find the location of a template in the input image.
 
+    ``scale`` is the number of input-image pixels per script pixel (the
+    session transform's scale when matching against a device-space
+    screenshot): templates are authored in script space and are resized by
+    it before matching. It has no default so every caller states its
+    convention.
+
     Returns:
-        Region class or None if not found
+        Region measured on the input image (device space when matching a
+        screenshot); callers convert it back through the session transform
+        before treating it as a tap point.
     """
 
     reference_image = cv2.imread(str(reference_image_path), cv2.IMREAD_UNCHANGED)

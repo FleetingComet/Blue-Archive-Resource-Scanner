@@ -33,6 +33,16 @@ def test_to_device_region_maps_both_corners():
     assert region == Region(0, 0, 1920, 1080)
 
 
+def test_to_script_region_maps_both_corners_back():
+    transform = ScriptTransform.for_screen(Size(1920, 1080))
+    script_region = Region(100, 50, 200, 100)
+
+    device_region = transform.to_device_region(script_region)
+
+    assert device_region == Region(150, 75, 300, 150)
+    assert transform.to_script_region(device_region) == script_region
+
+
 def test_length_conversions_round_trip():
     transform = ScriptTransform.for_screen(Size(2400, 1080))
 

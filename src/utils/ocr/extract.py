@@ -88,7 +88,10 @@ def extract_from_region(
     # * Match Template (image-based)
     if mode == ExtractionMode.SKILL_LEVEL:
         TEMPLATE_PATH = Path_Config.TEMPLATES_DIR / "max.png"
-        if find_template_location(crop_img, TEMPLATE_PATH):
+        matched = find_template_location(
+            crop_img, TEMPLATE_PATH, threshold=0.78, scale=transform.scale
+        )
+        if matched is not None:
             return "MAX"
 
     if mode == ExtractionMode.TALENT:
