@@ -5,13 +5,13 @@ from typing import TypedDict, TypeVar
 
 import numpy as np
 
-from src.enums.ExtractionMode import ExtractionMode
 from src.locations.space import ScriptSpace
 from src.utils.ocr.extract import (
     extract_from_region,
     extract_item_name,
     extract_owned_count,
 )
+from src.utils.ocr.student_fields import STUDENT_FIELDS
 
 logger = logging.getLogger("BA-Scanner")
 
@@ -78,114 +78,19 @@ def item_ocr_worker(
 
 
 def student_ocr_worker(image: np.ndarray, space: ScriptSpace):
-    """Runs full student OCR on a single saved screenshot."""
+    """Runs full student OCR on a single saved screenshot.
+
+    The fields (and therefore the result keys) come from ``STUDENT_FIELDS``,
+    the same table the mapping helper consumes.
+    """
     if image is None:
         return None
 
-    patterns = space.locations.StudentSearchPattern
     transform = space.transform
 
     return {
-        "Name": extract_from_region(
-            image,
-            patterns.STUDENT_NAME,
-            transform,
-            mode=ExtractionMode.NAME,
-        ),
-        "Level": extract_from_region(
-            image,
-            patterns.LEVEL,
-            transform,
-            mode=ExtractionMode.LEVEL,
-        ),
-        "Bond Level": extract_from_region(
-            image,
-            patterns.BOND_LEVEL,
-            transform,
-            mode=ExtractionMode.BOND_LEVEL,
-        ),
-        "Rarity": extract_from_region(
-            image,
-            patterns.STAR_QUANTITY,
-            transform,
-            mode=ExtractionMode.STAR,
-        ),
-        "Gear 1 Tier": extract_from_region(
-            image,
-            patterns.GEAR_SLOT.GEAR_1,
-            transform,
-            mode=ExtractionMode.GEAR,
-        ),
-        "Gear 2 Tier": extract_from_region(
-            image,
-            patterns.GEAR_SLOT.GEAR_2,
-            transform,
-            mode=ExtractionMode.GEAR,
-        ),
-        "Gear 3 Tier": extract_from_region(
-            image,
-            patterns.GEAR_SLOT.GEAR_3,
-            transform,
-            mode=ExtractionMode.GEAR,
-        ),
-        "Gear Bond Tier": extract_from_region(
-            image,
-            patterns.GEAR_SLOT.GEAR_BOND,
-            transform,
-            mode=ExtractionMode.GEAR,
-        ),
-        "Unique Equipment Star Quantity": extract_from_region(
-            image,
-            patterns.UNIQUE_EQUIPMENT_STAR_QUANTITY,
-            transform,
-            mode=ExtractionMode.UE_STAR,
-        ),
-        "Unique Equipment Level": extract_from_region(
-            image,
-            patterns.UNIQUE_EQUIPMENT_LEVEL,
-            transform,
-            mode=ExtractionMode.UE_LEVEL,
-        ),
-        "Skill EX": extract_from_region(
-            image,
-            patterns.SKILL.EX,
-            transform,
-            mode=ExtractionMode.SKILL_LEVEL,
-        ),
-        "Skill Basic": extract_from_region(
-            image,
-            patterns.SKILL.BASIC,
-            transform,
-            mode=ExtractionMode.SKILL_LEVEL,
-        ),
-        "Skill Enhanced": extract_from_region(
-            image,
-            patterns.SKILL.ENHANCED,
-            transform,
-            mode=ExtractionMode.SKILL_LEVEL,
-        ),
-        "Skill Sub": extract_from_region(
-            image,
-            patterns.SKILL.SUB,
-            transform,
-            mode=ExtractionMode.SKILL_LEVEL,
-        ),
-        "Talent_ATK": extract_from_region(
-            image,
-            patterns.TALENT.ATK,
-            transform,
-            mode=ExtractionMode.TALENT,
-        ),
-        "Talent_HP": extract_from_region(
-            image,
-            patterns.TALENT.HP,
-            transform,
-            mode=ExtractionMode.TALENT,
-        ),
-        "Talent_HEALING": extract_from_region(
-            image,
-            patterns.TALENT.HEALING,
-            transform,
-            mode=ExtractionMode.TALENT,
-        ),
+        field.key: extract_from_region(
+            image, field.region(space), transform, mode=field.mode
+        )
+        for field in STUDENT_FIELDS
     }

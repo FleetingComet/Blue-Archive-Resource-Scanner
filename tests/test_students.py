@@ -1,6 +1,9 @@
 import json
 
+import pytest
+
 from src.utils.data.processors.student import StudentProcessor
+from src.utils.data.student_skill_helper import map_student_data_to_character
 
 
 def _student(id: int, name: str, order: int) -> dict:
@@ -70,3 +73,39 @@ def test_student_matching(path_config):
     assert result["characters"][0]["current"]["star"] == 5
     assert result["characters"][0]["current"]["ue"] == 2
     assert isinstance(result["characters"][0]["current"]["level"], str)
+
+
+def test_student_fields_have_one_stored_key_each():
+    from src.utils.ocr.student_fields import CHARACTER_FIELDS, STUDENT_FIELDS
+
+    current_keys = [field.current_key for field in CHARACTER_FIELDS]
+    assert len(current_keys) == len(set(current_keys))
+    # The name is the only field outside the stored "current" data.
+    assert STUDENT_FIELDS[0].current_key is None
+    assert len(STUDENT_FIELDS) == len(CHARACTER_FIELDS) + 1
+
+
+def test_worker_keys_match_mapping_keys(set_game_area, monkeypatch):
+    """The OCR worker and the mapping helper share one field vocabulary.
+
+    Every key the worker emits must be required by the mapping (dropping any
+    one fails loudly), and the mapping must not read a key the worker lacks
+    (the full result maps without a KeyError).
+    """
+    from src.services import workers
+
+    space = set_game_area(1280, 720)
+    monkeypatch.setattr(
+        workers,
+        "extract_from_region",
+        lambda image, region, transform, mode=None: "",
+    )
+
+    result = workers.student_ocr_worker(image=object(), space=space)
+    assert result is not None
+    map_student_data_to_character(result)  # no KeyError
+
+    for key in result:
+        partial_result = {k: v for k, v in result.items() if k != key}
+        with pytest.raises(KeyError):
+            map_student_data_to_character(partial_result)
