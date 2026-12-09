@@ -187,25 +187,25 @@ class YuzuTrendsExporter:
 
     def _max_target(self, has_bond_gear: bool) -> dict[str, Any]:
         return {
-            "level": int(MAX_STATS["level"]),
+            "level": MAX_STATS["level"],
             "star": MAX_STATS["star"],
             "uw": MAX_STATS["ue"],
-            "uwLevel": int(MAX_STATS["ue_level"]),
-            "ex": int(MAX_STATS["ex"]),
-            "normal": int(MAX_STATS["basic"]),
-            "passive": int(MAX_STATS["passive"]),
-            "sub": int(MAX_STATS["sub"]),
-            "affection": int(MAX_STATS["bond"]),
+            "uwLevel": MAX_STATS["ue_level"],
+            "ex": MAX_STATS["ex"],
+            "normal": MAX_STATS["basic"],
+            "passive": MAX_STATS["passive"],
+            "sub": MAX_STATS["sub"],
+            "affection": MAX_STATS["bond"],
             "equipment": [
-                int(MAX_STATS["gear1"]),
-                int(MAX_STATS["gear2"]),
-                int(MAX_STATS["gear3"]),
+                MAX_STATS["gear1"],
+                MAX_STATS["gear2"],
+                MAX_STATS["gear3"],
             ],
             "gear": MAX_BOND_GEAR if has_bond_gear else 0,
             "potential": {
-                "hp": int(MAX_STATS["book_hp"]),
-                "atk": int(MAX_STATS["book_atk"]),
-                "heal": int(MAX_STATS["book_heal"]),
+                "hp": MAX_STATS["book_hp"],
+                "atk": MAX_STATS["book_atk"],
+                "heal": MAX_STATS["book_heal"],
             },
         }
 

@@ -8,25 +8,38 @@ GEAR_LEVEL_CAP = 10
 TALENT_LEVEL_CAP = 25
 
 # Maximum reachable stat values per field: the single source for planners that
-# offer a "set target to MAX" option. String values match normalized stats.
-MAX_STATS: dict[str, Any] = {
-    "level": "90",
-    "ue_level": "60",
-    "bond": "100",
-    "ex": "5",
-    "basic": "10",
-    "passive": "10",
-    "sub": "10",
-    "gear1": "10",
-    "gear2": "10",
-    "gear3": "10",
-    "book_hp": "25",
-    "book_atk": "25",
-    "book_heal": "25",
+# offer a "set target to MAX" option. Numeric; stringify at the output format.
+MAX_STATS: dict[str, int] = {
+    "level": 90,
+    "ue_level": 60,
+    "bond": 100,
+    "ex": 5,
+    "basic": 10,
+    "passive": 10,
+    "sub": 10,
+    "gear1": 10,
+    "gear2": 10,
+    "gear3": 10,
+    "book_hp": 25,
+    "book_atk": 25,
+    "book_heal": 25,
     "star": 5,
     "ue": 4,
 }
 MAX_BOND_GEAR = 2
+
+
+def parse_bond(value: Any) -> int:
+    """Bond level, clamped to the game minimum of 1 for weird readings.
+
+    A newly acquired student starts at bond 1, so a negative, zero or
+    non-numeric reading is treated as 1 instead of being exported as-is.
+    """
+    try:
+        level = int(value)
+    except (TypeError, ValueError):
+        return 1
+    return max(1, level)
 
 
 def sanitize_level(value: str | int, cap: int) -> str:
@@ -63,10 +76,7 @@ def normalize_stats(raw_stats: dict[str, Any]) -> dict[str, Any]:
 
     default_passive = "1" if star_grade >= 2 else "0"
     default_sub = "1" if star_grade >= 3 else "0"
-    bond_level = int(raw_stats.get("bond", 1))
-
-    if bond_level >= 0:  # ? your student doesn't love you?
-        bond_level = 1
+    bond_level = parse_bond(raw_stats.get("bond", 1))
 
     return {
         "level": str(raw_stats.get("level", "1")),
