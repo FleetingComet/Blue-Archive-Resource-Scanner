@@ -14,7 +14,7 @@ except Exception:  # noqa: BLE001 - no X11/Wayland session, or pynput not instal
     keyboard = None
 
 from src.constant import USER_FACING_SCREENS, Screen
-from src.core.config import Config
+from src.core.config import AppSettings, Config, apply_updates
 from src.utils.cli.cli import print_settings
 from src.utils.cli.config_utils import load_screens_from_config, write_screen_config
 from src.utils.cli.wizard import check_dependencies, run_wizard
@@ -26,17 +26,17 @@ MAIN_ENTRY = Path_Config.PROJECT_ROOT / "main.py"
 
 
 # Launch
-def launch(screens: list[Screen]):
+def launch(screens: list[Screen], settings: AppSettings):
     """Launch the scanner with given settings."""
 
     write_screen_config(screens)
 
-    print_settings()
+    print_settings(settings)
 
     console.print("\n[bold green]▶ Starting Scanner...[/bold green]\n")
 
     cmd = [sys.executable, str(MAIN_ENTRY)]
-    if not Config.settings.enable_sync:
+    if not settings.enable_sync:
         cmd.append("--offline")
 
     stop_event = Event()
@@ -100,17 +100,16 @@ def main():
     first_launch = not Path_Config.SETTINGS_FILE.exists()
     previous_settings = Config.settings
 
-    if args.edit:
-        # User explicitly asked to reconfigure
-        console.print("[dim]Edit mode - previous settings loaded as defaults.[/dim]\n")
-        settings, screens = run_wizard(previous=previous_settings)
-        Config.save(settings)
-    elif first_launch:
-        # No saved settings yet - must run wizard
-        console.print("[dim]First launch - let's get you set up.[/dim]\n")
-        check_dependencies()
-        settings, screens = run_wizard(previous=previous_settings)
-        Config.save(settings)
+    if args.edit or first_launch:
+        if args.edit:
+            console.print(
+                "[dim]Edit mode - previous settings loaded as defaults.[/dim]\n"
+            )
+        else:
+            console.print("[dim]First launch - let's get you set up.[/dim]\n")
+            check_dependencies()
+        updates, screens = run_wizard(previous=previous_settings)
+        settings = apply_updates(previous_settings, updates)
     else:
         # Saved settings exist and no --edit flag - use them silently
         console.print("[green]Using saved settings.[/green]\n")
@@ -118,9 +117,10 @@ def main():
         settings = previous_settings
         screens = load_screens_from_config() or USER_FACING_SCREENS
 
-    settings = settings.model_copy(update={"debug": args.debug})
-    Config.save(settings)
-    launch(screens)
+    if args.debug:
+        settings = apply_updates(settings, {"debug": True})
+    Config.save(settings)  # once per launch
+    launch(screens, settings)
 
 
 def _parse_args():

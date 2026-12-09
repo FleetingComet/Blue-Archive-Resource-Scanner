@@ -421,12 +421,16 @@ class SettingsPage(Page):
 
         platform = TargetPlatform(self.platform.get())
         serial = self.serial.get().strip()
-        if platform is not TargetPlatform.DESKTOP and not serial:
-            problems.append(
-                "An ADB serial (host:port) is required for emulator / device mode."
-            )
 
-        retries = number(self.retries, "Connect retries", int, 1)
+        if platform is TargetPlatform.DESKTOP:
+            # ADB is unused: keep the last known values without validating them.
+            retries = Config.settings.adb_retries
+        else:
+            if not serial:
+                problems.append(
+                    "An ADB serial (host:port) is required for emulator / device mode."
+                )
+            retries = number(self.retries, "Connect retries", int, 1)
         wait = number(self.wait, "Wait multiplier", float, 1e-9)
         nav = number(self.nav, "Screen navigation multiplier", float, 1e-9)
         if problems:
@@ -434,7 +438,7 @@ class SettingsPage(Page):
 
         settings = AppSettings(
             target_platform=platform,
-            adb_serial=serial,  # "" rather than None: the validator rejects None
+            adb_serial=serial or None,
             adb_retries=retries,
             wait_multiplier=wait,
             wait_screen_nav_multiplier=nav,

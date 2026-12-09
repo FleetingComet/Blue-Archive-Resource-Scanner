@@ -5,7 +5,7 @@ from rich.table import Table
 from rich.text import Text
 
 from src.constant import USER_FACING_SCREENS
-from src.core.config import Config, TargetPlatform
+from src.core.config import AppSettings, TargetPlatform
 from src.utils.cli.config_utils import load_screens_from_config
 from src.utils.device.adb.adb_controller import (
     DEFAULT_EMULATOR_ADDRESS,
@@ -115,9 +115,8 @@ def ask_for_device(mode: str, previous: str | None = None) -> str:
     return chosen
 
 
-def print_settings() -> None:
-    """Pretty-print the active configuration before launch."""
-    s = Config.settings
+def print_settings(settings: AppSettings) -> None:
+    """Pretty-print the given configuration before launch."""
 
     def _status(enabled: bool) -> str:
         return "[bold green]Enabled[/bold green]" if enabled else "[dim]Disabled[/dim]"
@@ -140,28 +139,28 @@ def print_settings() -> None:
 
     # Platform & connection
     table.add_row("[bold cyan]PLATFORM & CONNECTION[/bold cyan]", "", "")
-    table.add_row("Target Platform", ">", s.target_platform.name)
-    if s.target_platform.name.lower() != "desktop":
-        kind = "TCP" if ":" in s.adb_serial else "USB"
-        table.add_row("ADB Endpoint", ">", f"{s.adb_serial} [dim]({kind})[/dim]")
-        table.add_row("ADB Retries", ">", str(s.adb_retries))
+    table.add_row("Target Platform", ">", settings.target_platform.name)
+    if settings.target_platform.name.lower() != "desktop":
+        kind = "TCP" if ":" in (settings.adb_serial or "") else "USB"
+        table.add_row("ADB Endpoint", ">", f"{settings.adb_serial} [dim]({kind})[/dim]")
+        table.add_row("ADB Retries", ">", str(settings.adb_retries))
 
     # Performance
     table.add_row("[bold cyan]PERFORMANCE[/bold cyan]", "", "")
     table.add_row(
         "Wait Multiplier",
         ">",
-        f"[white]{s.wait_multiplier:.2f}x[/white] [dim]({_speed_hint(s.wait_multiplier)})[/dim]",
+        f"[white]{settings.wait_multiplier:.2f}x[/white] [dim]({_speed_hint(settings.wait_multiplier)})[/dim]",
     )
     table.add_row(
         "Screen Navigation Multiplier",
         ">",
-        f"[white]{s.wait_screen_nav_multiplier:.2f}x[/white] [dim]({_speed_hint(s.wait_screen_nav_multiplier)})[/dim]",
+        f"[white]{settings.wait_screen_nav_multiplier:.2f}x[/white] [dim]({_speed_hint(settings.wait_screen_nav_multiplier)})[/dim]",
     )
 
     # Features
     table.add_row("[bold cyan]FEATURES[/bold cyan]", "", "")
-    table.add_row("Data Sync", ">", _status(s.enable_sync))
+    table.add_row("Data Sync", ">", _status(settings.enable_sync))
 
     # Screens table
     enabled_screens = load_screens_from_config() or list(USER_FACING_SCREENS)

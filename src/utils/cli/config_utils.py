@@ -5,19 +5,16 @@ from src.constant import (
     with_child_screens,
 )
 from src.core.paths import Path_Config
-from src.utils.data.io import read_json, write_json
+from src.utils.data.io import CorruptJSONError, read_json_or, write_json
 
 SCREEN_CONFIG = Path_Config.CONFIG_DIR / "screen_config.json"
 
 
 def load_screens_from_config() -> list[Screen]:
     """Read enabled screens from screen_config.json, as typed screens."""
-    if not SCREEN_CONFIG.exists():
-        return []
-
     try:
-        screens = read_json(SCREEN_CONFIG)
-    except ValueError:
+        screens = read_json_or(SCREEN_CONFIG, {})
+    except (CorruptJSONError, OSError):
         return []
 
     enabled = enabled_screens_from_config(screens)

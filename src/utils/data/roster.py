@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import Any
 
 from src.core.paths import Path_Config
-from src.utils.data.io import read_json
+from src.utils.data.io import read_json_or
 from src.utils.data.stat_normalization import format_student_line, normalize_stats
 from src.utils.data.student_matching import (
     effective_order,
@@ -65,7 +65,7 @@ def scanned_students(path: Path | None = None) -> Iterator[ScannedStudent]:
 
     Reads ``final_students.json`` (or ``path``) and the processed-students DB.
     """
-    payload = read_json(path or Path_Config.final_students) or {}
+    payload = read_json_or(path or Path_Config.final_students, {})
     characters = payload.get("characters", []) if isinstance(payload, dict) else payload
 
     by_id, by_name = index_students()

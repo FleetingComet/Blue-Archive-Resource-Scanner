@@ -1,5 +1,6 @@
 import subprocess
 import sys
+from typing import Any
 
 from rich.prompt import Confirm, FloatPrompt, IntPrompt
 
@@ -26,7 +27,7 @@ def check_dependencies():
             sys.exit(1)
 
 
-def run_wizard(previous: AppSettings) -> tuple[AppSettings, list[Screen]]:
+def run_wizard(previous: AppSettings) -> tuple[dict[str, Any], list[Screen]]:
     header("Step 1 - Setup")
 
     # Desktop mode drives the PC client window via Windows-only APIs, so it is
@@ -114,14 +115,15 @@ def run_wizard(previous: AppSettings) -> tuple[AppSettings, list[Screen]]:
         default=previous.enable_sync,
     )
 
-    settings = AppSettings(
-        target_platform=mode,
-        adb_serial=adb_serial,
-        adb_retries=adb_retries,
-        wait_multiplier=wait_mult,
-        wait_screen_nav_multiplier=wait_screen_nav_multiplier,
-        enable_sync=enable_sync,
-        debug=previous.debug,
-    )
+    # Only what the wizard asked about: the caller merges this change set
+    # onto the previous settings so untouched options survive.
+    updates = {
+        "target_platform": mode,
+        "adb_serial": adb_serial,
+        "adb_retries": adb_retries,
+        "wait_multiplier": wait_mult,
+        "wait_screen_nav_multiplier": wait_screen_nav_multiplier,
+        "enable_sync": enable_sync,
+    }
 
-    return settings, chosen
+    return updates, chosen

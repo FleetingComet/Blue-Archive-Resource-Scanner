@@ -11,7 +11,7 @@ from src.core.paths import Path_Config
 from src.core.script_transform import ScriptTransform
 from src.locations.space import ScriptSpace
 from src.services.workers import item_ocr_worker, run_ocr_batch
-from src.utils.data.io import read_json, write_json
+from src.utils.data.io import read_json_or, write_json
 from src.utils.device.interfaces import DeviceController
 from src.utils.device.swipe_utils import swipe_from_slots
 from src.utils.ocr.color_util import retain_colors
@@ -112,7 +112,7 @@ def item_grid(
             f"Found {len(results)} unique items. Writing to {Path_Config.scanned_counts}..."
         )
 
-        existing = read_json(Path_Config.scanned_counts)
+        existing = read_json_or(Path_Config.scanned_counts, {})
         existing.update(results)
         write_json(Path_Config.scanned_counts, existing)
 

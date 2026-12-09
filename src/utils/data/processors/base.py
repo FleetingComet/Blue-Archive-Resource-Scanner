@@ -3,7 +3,7 @@ from dataclasses import fields
 from pathlib import Path
 from typing import Any
 
-from src.utils.data.io import read_json, write_json
+from src.utils.data.io import read_json, read_json_or, write_json
 from src.utils.data.text_matcher import find_closest
 
 logger = logging.getLogger("BA-Scanner")
@@ -21,7 +21,7 @@ class BaseProcessor:
         return data if isinstance(data, list) else []
 
     def load_owned_data(self) -> dict:
-        return read_json(self.owned_file)
+        return read_json_or(self.owned_file, {})
 
     def process_json(self, raw_data: list[dict]) -> list[Any]:
         if not self.dataclass:

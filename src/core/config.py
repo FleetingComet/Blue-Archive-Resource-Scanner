@@ -1,10 +1,11 @@
 from enum import Enum
+from typing import Any
 
 from pydantic import BaseModel, field_validator, model_validator
 from rich.console import Console
 
 from src.core.paths import Path_Config, PathConfig
-from src.utils.data.io import read_json, write_json
+from src.utils.data.io import CorruptJSONError, read_json_or, write_json
 
 console = Console()
 
@@ -22,8 +23,9 @@ class OCREngine(str, Enum):
 class AppSettings(BaseModel):
     """User-adjustable settings saved in config/settings.json"""
 
-    # ADB Settings
-    adb_serial: str = (
+    # ADB Settings. adb_serial is None when unused (desktop mode) or unset;
+    # the ADB device factory reports a missing serial in ADB mode.
+    adb_serial: str | None = (
         "127.0.0.1:16384"  # e.g. "123456789A123456" or "localhost:16384" or "127.0.0.1:16384", 16384 is default MuMu Player 12 port
     )
     adb_retries: int = 3  # Retries the connection up to retries times (default 3).
@@ -61,6 +63,20 @@ class AppSettings(BaseModel):
         return value.strip() or None
 
 
+def apply_updates(settings: AppSettings, updates: dict[str, Any]) -> AppSettings:
+    """A validated copy of ``settings`` with only ``updates`` changed.
+
+    Applying a wizard's change set this way keeps every option the wizard
+    does not ask about, and unlike ``model_copy(update=...)`` the merged
+    values are validated (unknown keys are rejected, not silently dropped).
+    """
+    unknown = set(updates) - set(AppSettings.model_fields)
+    if unknown:
+        raise ValueError(f"Unknown setting(s): {', '.join(sorted(unknown))}")
+
+    return AppSettings(**{**settings.model_dump(), **updates})
+
+
 class ConfigManager:
     """The project's source of truth for settings."""
 
@@ -78,7 +94,11 @@ class ConfigManager:
         self.OCR_ENGINE = OCREngine.RAPIDOCR.value  # for future
 
     def load(self) -> AppSettings:
-        data = read_json(self._path_config.SETTINGS_FILE)
+        try:
+            data = read_json_or(self._path_config.SETTINGS_FILE, {})
+        except (CorruptJSONError, OSError) as e:
+            console.print(f"[yellow]{e} - using defaults[/yellow]")
+            return AppSettings()
 
         if not data:
             return AppSettings()

@@ -483,7 +483,7 @@ class ControlPanel(ttk.Window):
         codes on a real terminal, so they are stripped before logging."""
         try:
             with cli_module.console.capture() as capture:
-                cli_module.print_settings()
+                cli_module.print_settings(Config.settings)
             self._append_log(
                 ANSI_ESCAPE_RE.sub("", capture.get()).rstrip("\n"), "report"
             )

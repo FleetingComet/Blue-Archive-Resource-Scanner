@@ -4,7 +4,7 @@ from pathlib import Path
 from typing import Any
 
 from src.core.paths import Path_Config
-from src.utils.data.io import read_json
+from src.utils.data.io import read_json_or
 
 UNKNOWN_ORDER = 10**9  # sorts below every known DefaultOrder
 
@@ -13,7 +13,7 @@ def index_students(
     path: Path | None = None,
 ) -> tuple[dict[int, dict[str, Any]], dict[str, dict[str, Any]]]:
     """Index the processed DB by id and by exact name."""
-    rows = read_json(path or Path_Config.students_processed) or []
+    rows = read_json_or(path or Path_Config.students_processed, [])
     by_id: dict[int, dict[str, Any]] = {}
     by_name: dict[str, dict[str, Any]] = {}
     for row in rows:

@@ -12,7 +12,7 @@ from rich.console import Console
 from rich.panel import Panel
 
 from src.core.paths import Path_Config
-from src.utils.data.io import read_json, write_json
+from src.utils.data.io import read_json_or, write_json
 from src.utils.data.roster import read_scanned_students
 from src.utils.data.stat_normalization import MAX_BOND_GEAR, MAX_STATS
 from src.utils.sync.data_sync_manager import DataSyncManager
@@ -57,7 +57,7 @@ class YuzuTrendsExporter:
         self._build_lookups()
 
     def _build_lookups(self) -> None:
-        equipment_processed = read_json(self.equipment_processed_file) or []
+        equipment_processed = read_json_or(self.equipment_processed_file, [])
 
         by_cat: dict[str, list[dict[str, Any]]] = {}
         for entry in equipment_processed:
@@ -229,8 +229,8 @@ class YuzuTrendsExporter:
     def process(self, set_max_target: bool = False) -> Path:
         console.print("[bold yellow]Processing YuzuTrends Export...[/bold yellow]")
 
-        equipment_raw = read_json(self.equipment_file)
-        items_raw = read_json(self.items_file)
+        equipment_raw = read_json_or(self.equipment_file, {})
+        items_raw = read_json_or(self.items_file, {})
 
         materials, unresolved = self._equipment_to_materials(equipment_raw)
         item_materials, gifts = self._items_to_inventory(items_raw)

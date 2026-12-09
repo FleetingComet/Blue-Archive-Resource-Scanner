@@ -2,11 +2,13 @@ import json
 from pathlib import Path
 from typing import Any
 
-from rich.console import Console
 from tenacity import retry, retry_if_exception_type, stop_after_attempt, wait_fixed
 
 PathLike = str | Path
-console = Console()
+
+
+class CorruptJSONError(ValueError):
+    """The file exists but its contents are not readable JSON."""
 
 
 def _to_path(path: PathLike) -> Path:
@@ -14,18 +16,34 @@ def _to_path(path: PathLike) -> Path:
     return Path(path) if isinstance(path, str) else path
 
 
-def read_json(path: PathLike) -> dict:
+def read_json[T](path: PathLike) -> T | None:
+    """Strict JSON read.
+
+    Returns ``None`` when the file is missing and raises
+    ``CorruptJSONError`` when it exists but cannot be decoded, so the two
+    outcomes stay distinguishable. Environment errors (permissions, locked
+    file) propagate as ``OSError``, which is neither outcome. Use
+    ``read_json_or`` for a default.
+    """
     p = _to_path(path)
 
     if not p.exists():
-        return {}
+        return None
 
     try:
         with open(p, "r", encoding="utf-8") as f:
             return json.load(f)
-    except (json.JSONDecodeError, UnicodeDecodeError, OSError) as e:
-        console.print(f"Corrupt or unreadable JSON at {p}: {e}")
-        return {}
+    except (json.JSONDecodeError, UnicodeDecodeError) as e:
+        raise CorruptJSONError(f"Corrupt or unreadable JSON at {p}: {e}") from e
+
+
+def read_json_or[T](path: PathLike, default: T) -> T:
+    """Read JSON, returning ``default`` when the file is missing.
+
+    Corruption still raises: a default is a policy for absence, not damage.
+    """
+    data = read_json(path)
+    return default if data is None else data
 
 
 @retry(
@@ -52,7 +70,7 @@ def write_text(path: PathLike, data: str) -> None:
 
 def update_json_key(path: PathLike, key: str, value: Any):
     """Updates a single top-level key in a JSON file."""
-    data = read_json(path)
+    data = read_json_or(path, {})
     data[key] = value
     write_json(path, data)
 
@@ -60,15 +78,3 @@ def update_json_key(path: PathLike, key: str, value: Any):
 def update_count(path: PathLike, name: str, value: Any) -> None:
     """Updates a named count in a JSON file."""
     update_json_key(path, name, value)
-
-
-def update_student(path: PathLike, name: str, stats: dict[str, Any]) -> None:
-    """Updates or adds a student's stats under the 'characters' key."""
-    data = read_json(path)
-    characters = data.setdefault("characters", {})
-    if not isinstance(characters, dict):
-        characters = {}
-        data["characters"] = characters
-
-    characters[name] = {"current": stats}
-    write_json(path, data)

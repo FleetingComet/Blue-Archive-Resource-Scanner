@@ -9,7 +9,7 @@ from typing import Any, ClassVar
 from rich.console import Console
 
 from src.core.paths import Path_Config
-from src.utils.data.io import read_json, write_json
+from src.utils.data.io import read_json_or, write_json
 from src.utils.data.roster import ScannedStudent, read_scanned_students
 from src.utils.data.stat_normalization import MAX_BOND_GEAR, MAX_STATS
 from src.utils.data.student_matching import index_students, match_meta
@@ -215,9 +215,9 @@ class JustinPlannerProcessor:
         """
         console.print("[bold yellow]Processing Justin Planner Export...[/bold yellow]")
 
-        equipment_raw = read_json(self.equipment_file)
-        items_raw = read_json(self.items_file)
-        currencies_raw = read_json(self.currency_file)
+        equipment_raw = read_json_or(self.equipment_file, {})
+        items_raw = read_json_or(self.items_file, {})
+        currencies_raw = read_json_or(self.currency_file, {})
 
         # Shared lookups: dual-style scans resolve to their base form
         by_id, by_name = index_students()
@@ -234,7 +234,7 @@ class JustinPlannerProcessor:
 
         # Load base/existing Planner file or default template
         base_path = base_file_path or self.input_file
-        planner_data = read_json(base_path)
+        planner_data = read_json_or(base_path, {})
         if not planner_data:
             planner_data = dict(self.DEFAULT_TEMPLATE)
 

@@ -28,7 +28,7 @@ from src.core.config import Config
 from src.core.navigator import ScreenNavigator
 from src.core.paths import Path_Config
 from src.locations.space import ScriptSpace
-from src.utils.data.io import read_json
+from src.utils.data.io import read_json_or
 from src.utils.log.plain_text_formatter import PlainTextFormatter
 from src.utils.wait_utils import wait
 
@@ -113,7 +113,7 @@ class ScreenState:
         per-screen behaviour). Enabling a screen also enables its sub-screens
         (e.g. Students -> Student).
         """
-        data = read_json(path)
+        data = read_json_or(path, {})
 
         enabled = enabled_screens_from_config(data.get("screens", data))
         for screen in with_child_screens(enabled):
