@@ -16,14 +16,18 @@ from rich.progress import (
 )
 from tenacity import retry, stop_after_attempt, wait_fixed
 
-from src.constant import SCREEN_GRAPH, Screen, child_screens, with_child_screens
+from src.constant import (
+    SCREEN_GRAPH,
+    Screen,
+    ScreenSpec,
+    child_screens,
+    enabled_screens_from_config,
+    with_child_screens,
+)
 from src.core.config import Config
 from src.core.navigator import ScreenNavigator
 from src.core.paths import Path_Config
 from src.locations.space import ScriptSpace
-from src.services.scanners.currencies import get_currencies
-from src.services.scanners.grids import item_grid
-from src.services.scanners.students import get_student_info
 from src.utils.data.io import read_json
 from src.utils.log.plain_text_formatter import PlainTextFormatter
 from src.utils.wait_utils import wait
@@ -57,9 +61,10 @@ class ScreenState:
             config_path or os.path.join("config", "screen_config.json")
         )
 
-        self.visited: set[str] = set()
+        self.visited: set[Screen] = set()
+        self.attempted: set[Screen] = set()
         self.current_state = NavState.INIT
-        self.target_screen: str | None = None
+        self.target_screen: Screen | None = None
 
         self._init_logging()
 
@@ -99,22 +104,22 @@ class ScreenState:
         self.logger.addHandler(file_handler)
         self.logger.propagate = False
 
-    def _load_config(self, path: str) -> dict:
+    @staticmethod
+    def _load_config(path: str) -> dict[Screen, ScreenSpec]:
+        """Enabled screens from disk, keyed by the graph's typed screens.
+
+        The graph is the schema: entries for screens it does not know are
+        ignored, and enabled screens map to their Spec (which owns all
+        per-screen behaviour). Enabling a screen also enables its sub-screens
+        (e.g. Students -> Student).
+        """
         data = read_json(path)
 
-        screens = data.get("screens", data)
+        enabled = enabled_screens_from_config(data.get("screens", data))
+        for screen in with_child_screens(enabled):
+            enabled.setdefault(screen, None)
 
-        #  Load explicitly enabled screens
-        enabled_screens = {
-            name: info for name, info in screens.items() if info.get("enabled", False)
-        }
-
-        # Enabling a screen also enables its sub-screens (e.g. Students -> Student)
-        for name in with_child_screens(enabled_screens):
-            if name not in enabled_screens and name in screens:
-                enabled_screens[name] = {**screens[name], "enabled": True}
-
-        return enabled_screens
+        return {screen: SCREEN_GRAPH[screen] for screen in enabled}
 
     @retry(
         stop=stop_after_attempt(3),
@@ -123,45 +128,39 @@ class ScreenState:
             f"[bold red]⚠ Match Failed.[/bold red] Retrying... (Attempt {rs.attempt_number}/3)"
         ),
     )
-    def _safe_navigate(self, cfg):
-        res = self.navigator.navigate_to_target(
-            cfg["menu_location"], cfg["uses_menu_tab"]
-        )
+    def _safe_navigate(self, spec: ScreenSpec):
+        res = self.navigator.navigate_to_target(spec.menu_location, spec.uses_menu_tab)
         wait(2, nav=True)
         if not res.success:
             self.navigator.ensure_at_home()  # Go home on failure
-            raise RuntimeError(f"Navigation to {self.target_screen} failed")
+            raise RuntimeError(f"Navigation to {spec.screen} failed")
 
         # Verify OCR matches target
         detected = self.navigator.identify_screen()
-        if detected != self.target_screen:
+        if detected != spec.screen:
             raise RuntimeError(
-                f"Verification failed: Expected {self.target_screen}, got {detected}"
+                f"Verification failed: Expected {spec.screen}, got {detected}"
             )
 
-    def _is_skipped(self, screen_name: str) -> bool:
-        deps = self.config[screen_name].get("skip_if_visited", [])
+    def _is_skipped(self, screen: Screen) -> bool:
+        deps = self.config[screen].skip_if_visited
         return any(d in self.visited for d in deps)
 
-    def _execute_process(self, screen_name: str, cfg: dict):
-        """Triggers the actual OCR work."""
-        self.logger.debug(
-            f"[dim]_execute_process: screen={screen_name}, cfg={cfg}[/dim]"
-        )
-        self.logger.info(f"[bold yellow]Scanning[/bold yellow] {screen_name}...")
+    def _mark_scanned(self, screen: Screen) -> None:
+        """Record a successful read, including the containers it rolls up into."""
+        while screen is not None:
+            self.visited.add(screen)
+            screen = SCREEN_GRAPH[screen].parent
 
-        if screen_name == Screen.CURRENCIES:
-            get_currencies(self.navigator.device, self.space)
+    def _already_at_target(self, spec: ScreenSpec) -> bool:
+        """Whether the device is already showing this screen.
 
-        elif screen_name in (Screen.EQUIPMENT, Screen.ITEMS):
-            item_grid(
-                self.navigator.device,
-                self.space,
-                grid_type=cfg["grid_type"],
-            )
-
-        elif screen_name == Screen.STUDENT:
-            get_student_info(self.navigator.device, self.space)
+        A home screen is whatever is visible at Home, so it is checked by the
+        home marker; every other screen is checked by its page title.
+        """
+        if spec.home_screen:
+            return self.navigator.at_home()
+        return self.navigator.identify_screen() == spec.screen
 
     def _transition(self, progress: Progress, task_id: TaskID) -> NavState:
         """
@@ -175,13 +174,16 @@ class ScreenState:
             progress.update(
                 task_id, description="[cyan]Checking current screen...[/cyan]"
             )
-            # Identify what screen we are currently sitting on
+            # Identify what screen we are currently sitting on. At Home there
+            # is no page title, so the graph's home screen is the one we are on.
             detected = self.navigator.identify_screen()
-            if not detected and self.navigator.at_home():
-                detected = Screen.CURRENCIES
+            if detected is None and self.navigator.at_home():
+                detected = next(
+                    (s for s in self.config if self.config[s].home_screen), None
+                )
 
             # If current screen is enabled in config, set as target immediately
-            if detected and detected in self.config:
+            if detected is not None and detected in self.config:
                 self.logger.info(
                     f"[bold green]Starting from current screen:[/bold green] {detected}"
                 )
@@ -195,16 +197,16 @@ class ScreenState:
             return NavState.CHECKING_CONTEXT
 
         if state == NavState.CHECKING_CONTEXT:
-            # Find next unvisited screen
+            # Find next screen that was neither attempted nor skipped
             self.target_screen = next(
                 (
                     s
                     for s in self.config
-                    if s not in self.visited and not self._is_skipped(s)
+                    if s not in self.attempted and not self._is_skipped(s)
                 ),
                 None,
             )
-            if not self.target_screen:
+            if self.target_screen is None:
                 return NavState.COMPLETED
 
             progress.update(
@@ -213,87 +215,94 @@ class ScreenState:
             return NavState.NAVIGATING
 
         if state == NavState.NAVIGATING:
-            cfg = self.config[self.target_screen]
+            spec = self.config[self.target_screen]
 
             try:
-
-                # Check if ALREADY on target screen to bypass unnecessary navigation
-                already_at_target = False
-                if self.target_screen == Screen.CURRENCIES:
-                    if self.navigator.at_home():
-                        already_at_target = True
-
-                else:
-                    current = self.navigator.identify_screen()
-                    if current == self.target_screen:
-                        already_at_target = True
-
-                if already_at_target:
+                if self._already_at_target(spec):
                     self.logger.info(
-                        f"[bold green]Already on[/bold green] {self.target_screen}. Skipping navigation."
+                        f"[bold green]Already on[/bold green] {spec.screen}. Skipping navigation."
                     )
-                    if self.target_screen == Screen.CURRENCIES:
+                    if spec.home_screen:
                         self.navigator.ensure_menu_state(should_open=False)
                     return NavState.PROCESSING
 
-                # Ensure clean Home state for screens that require it
-                if self.target_screen in (Screen.CURRENCIES, Screen.STUDENTS):
+                # Ensure a clean Home state for screens that require it
+                if spec.requires_home:
                     progress.update(
                         task_id,
-                        description=f"[bold blue]Going Home[/bold blue] for {self.target_screen}...",
+                        description=f"[bold blue]Going Home[/bold blue] for {spec.screen}...",
                     )
                     self.navigator.ensure_at_home()
                     self.navigator.ensure_menu_state(should_open=False)
                     wait(2, nav=True)
 
-                if self.target_screen != Screen.CURRENCIES:
+                # A home screen is already reached by going Home.
+                if not spec.home_screen:
                     progress.update(
                         task_id,
-                        description=f"[bold blue]Navigating to[/bold blue] {self.target_screen}",
+                        description=f"[bold blue]Navigating to[/bold blue] {spec.screen}",
                     )
-                    self._safe_navigate(cfg)
+                    self._safe_navigate(spec)
 
                 return NavState.PROCESSING
             except Exception as e:  # noqa: BLE001
                 self.logger.error(
                     f"[bold red]Error:[/bold red] Abandoning {self.target_screen} - {e!s}"
                 )
-                self.visited.add(self.target_screen)  # Skip it
+                self.attempted.add(self.target_screen)
                 progress.advance(task_id)
                 # Ensure we return home to clear any stuck menus before trying the next screen
                 self.navigator.ensure_at_home()
                 return NavState.CHECKING_CONTEXT
 
         if state == NavState.PROCESSING:
-            cfg = self.config[self.target_screen]
+            spec = self.config[self.target_screen]
 
             progress.update(
                 task_id,
-                description=f"[bold yellow]Processing[/bold yellow] {self.target_screen}",
+                description=f"[bold yellow]Processing[/bold yellow] {spec.screen}",
             )
 
-            children = [
-                c for c in child_screens(self.target_screen) if c in self.config
-            ]
+            children = [c for c in child_screens(spec.screen) if c in self.config]
 
             if children:
-                # Nothing to read on the list screen itself: enter the sub-screen.
+                # Nothing to read on the list screen itself: enter the
+                # sub-screen. The container only counts as read once that
+                # sub-screen has actually been scanned.
                 self.logger.info(
-                    f"[bold blue]Reached {self.target_screen} List.[/bold blue] Entering detail view..."
+                    f"[bold blue]Reached {spec.screen} List.[/bold blue] Entering detail view..."
                 )
-                self.navigator.navigate_to_target(
-                    SCREEN_GRAPH[children[0]].menu_location, in_menu_tab=False
+                res = self.navigator.navigate_to_target(
+                    self.config[children[0]].menu_location, in_menu_tab=False
                 )
                 wait(2, nav=True)
-            else:
-                self._execute_process(self.target_screen, cfg)
-
-            self.visited.add(self.target_screen)
-            progress.advance(task_id)
-            if children:
+                self.attempted.add(spec.screen)
+                progress.advance(task_id)
+                if not res.success:
+                    self.logger.warning(
+                        f"[bold red]Entering {children[0]} failed; skipping post-processing.[/bold red]"
+                    )
+                    return NavState.CHECKING_CONTEXT
                 # Force the sub-screen as target so the scan cannot get derailed.
                 self.target_screen = children[0]
                 return NavState.NAVIGATING
+
+            self.logger.info(f"[bold yellow]Scanning[/bold yellow] {spec.screen}...")
+            success = (
+                spec.scan(self.navigator.device, self.space, spec)
+                if spec.scan is not None
+                else True
+            )
+            self.attempted.add(spec.screen)
+            progress.advance(task_id)
+
+            if not success:
+                self.logger.warning(
+                    f"[bold red]Scan of {spec.screen} failed; skipping post-processing.[/bold red]"
+                )
+                return NavState.CHECKING_CONTEXT
+
+            self._mark_scanned(spec.screen)
             return NavState.CHECKING_CONTEXT
 
         return NavState.FAILED

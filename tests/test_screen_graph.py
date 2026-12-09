@@ -4,7 +4,6 @@ import pytest
 
 from src.constant import (
     KNOWN_SCREENS,
-    SCREEN_DEFAULTS,
     SCREEN_GRAPH,
     USER_FACING_SCREENS,
     Screen,
@@ -45,9 +44,37 @@ def test_known_screens_include_sub_screens():
     assert Screen.STUDENT in KNOWN_SCREENS
 
 
-def test_defaults_derive_skip_rule_from_the_graph():
-    assert SCREEN_DEFAULTS[Screen.STUDENTS]["skip_if_visited"] == [Screen.STUDENT]
-    assert "skip_if_visited" not in SCREEN_DEFAULTS[Screen.STUDENT]
+def test_skip_rule_derives_from_the_graph():
+    assert SCREEN_GRAPH[Screen.STUDENTS].skip_if_visited == [Screen.STUDENT]
+    assert SCREEN_GRAPH[Screen.STUDENT].skip_if_visited == []
+
+
+def test_every_leaf_screen_declares_its_scan_action():
+    for screen, spec in SCREEN_GRAPH.items():
+        if child_screens(screen):
+            # Container screens are entered, not scanned.
+            assert spec.scan is None, screen
+        else:
+            assert callable(spec.scan), screen
+
+
+def test_post_processing_is_declared_per_screen():
+    declared = {s for s, spec in SCREEN_GRAPH.items() if spec.processor is not None}
+
+    assert declared == {
+        Screen.CURRENCIES,
+        Screen.EQUIPMENT,
+        Screen.ITEMS,
+        Screen.STUDENTS,
+    }
+
+
+def test_home_and_menu_rules_are_declared_per_screen():
+    home = {s for s, spec in SCREEN_GRAPH.items() if spec.home_screen}
+    starts_from_home = {s for s, spec in SCREEN_GRAPH.items() if spec.requires_home}
+
+    assert home == {Screen.CURRENCIES}
+    assert starts_from_home == {Screen.CURRENCIES, Screen.STUDENTS}
 
 
 def test_with_child_screens_enables_children_once():
@@ -95,8 +122,61 @@ def test_scan_state_config_injects_children(tmp_path, screen):
     config_file = tmp_path / "screen_config.json"
     config_file.write_text(json.dumps({"screens": screens}))
 
-    injected = ScreenState._load_config(None, str(config_file))
+    injected = ScreenState._load_config(str(config_file))
 
     assert screen in injected
     for child in child_screens(screen):
         assert child in injected
+
+
+def test_scan_state_config_keys_are_typed_screens(tmp_path):
+    from src.core.state import ScreenState
+
+    config_file = tmp_path / "screen_config.json"
+    config_file.write_text(
+        json.dumps({"screens": {Screen.EQUIPMENT: {"enabled": True}}})
+    )
+
+    loaded = ScreenState._load_config(str(config_file))
+
+    assert list(loaded) == [Screen.EQUIPMENT]
+    assert all(type(screen) is Screen for screen in loaded)
+    assert loaded[Screen.EQUIPMENT] is SCREEN_GRAPH[Screen.EQUIPMENT]
+
+
+def test_scan_state_config_ignores_unknown_screen_names(tmp_path):
+    from src.core.state import ScreenState
+
+    config_file = tmp_path / "screen_config.json"
+    config_file.write_text(
+        json.dumps(
+            {
+                "screens": {
+                    "Bogus": {"enabled": True},
+                    Screen.EQUIPMENT: {"enabled": True},
+                }
+            }
+        )
+    )
+
+    loaded = ScreenState._load_config(str(config_file))
+
+    assert list(loaded) == [Screen.EQUIPMENT]
+
+
+def test_load_screens_from_config_returns_typed_screens(tmp_path, monkeypatch):
+    from src.utils.cli import config_utils
+
+    config_file = tmp_path / "screen_config.json"
+    monkeypatch.setattr(config_utils, "SCREEN_CONFIG", config_file)
+    config_file.write_text(
+        json.dumps(
+            {Screen.EQUIPMENT: {"enabled": True}, Screen.STUDENT: {"enabled": True}}
+        )
+    )
+
+    loaded = config_utils.load_screens_from_config()
+
+    # Sub-screens ride along with their parent and are never listed alone.
+    assert loaded == [Screen.EQUIPMENT]
+    assert all(type(screen) is Screen for screen in loaded)

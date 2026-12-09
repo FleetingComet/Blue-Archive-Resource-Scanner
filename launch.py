@@ -13,7 +13,7 @@ try:
 except Exception:  # noqa: BLE001 - no X11/Wayland session, or pynput not installed
     keyboard = None
 
-from src.constant import USER_FACING_SCREENS
+from src.constant import USER_FACING_SCREENS, Screen
 from src.core.config import Config
 from src.utils.cli.cli import print_settings
 from src.utils.cli.config_utils import load_screens_from_config, write_screen_config
@@ -26,7 +26,7 @@ MAIN_ENTRY = Path_Config.PROJECT_ROOT / "main.py"
 
 
 # Launch
-def launch(screens: list[str]):
+def launch(screens: list[Screen]):
     """Launch the scanner with given settings."""
 
     write_screen_config(screens)

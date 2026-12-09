@@ -26,7 +26,7 @@ def check_dependencies():
             sys.exit(1)
 
 
-def run_wizard(previous: AppSettings) -> tuple[AppSettings, list[str]]:
+def run_wizard(previous: AppSettings) -> tuple[AppSettings, list[Screen]]:
     header("Step 1 - Setup")
 
     # Desktop mode drives the PC client window via Windows-only APIs, so it is

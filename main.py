@@ -2,16 +2,12 @@ import argparse
 import logging
 import sys
 
-from src.constant import Screen
+from src.constant import SCREEN_GRAPH, Screen
 from src.core.config import Config
 from src.core.navigator import ScreenNavigator
 from src.core.paths import Path_Config
 from src.core.state import ScreenState
 from src.locations.space import ScriptSpace
-from src.utils.data.processors.currency import CurrencyProcessor
-from src.utils.data.processors.equipment import EquipmentProcessor
-from src.utils.data.processors.item import ItemProcessor
-from src.utils.data.processors.student import StudentProcessor
 from src.utils.device.factory import create_device
 from src.utils.device.interfaces import DeviceController
 from src.utils.sync.data_sync_manager import DataSyncManager
@@ -19,25 +15,22 @@ from src.utils.sync.data_sync_manager import DataSyncManager
 logger = logging.getLogger("BA-Scanner")
 
 
-def run_post_processing(visited_screens: set[str]):
+def run_post_processing(visited_screens: set[Screen]):
     """
     Only runs processors if the corresponding screen
     was actually successfully scanned.
-    """
-    processor_map = {
-        Screen.EQUIPMENT: EquipmentProcessor,
-        Screen.ITEMS: ItemProcessor,
-        Screen.STUDENTS: StudentProcessor,
-        Screen.CURRENCIES: CurrencyProcessor,
-    }
 
-    for screen_name, ProcessorClass in processor_map.items():
-        if screen_name in visited_screens:
-            try:
-                logger.info(f"Post-processing {screen_name} data...")
-                ProcessorClass().process()
-            except Exception as e:  # noqa: BLE001
-                logger.error(f"Failed to process {screen_name}: {e}")
+    Each screen declares its own processor in the screen graph, so this is a
+    graph walk, not a second table to keep in sync.
+    """
+    for spec in SCREEN_GRAPH.values():
+        if spec.processor is None or spec.screen not in visited_screens:
+            continue
+        try:
+            logger.info(f"Post-processing {spec.screen} data...")
+            spec.processor().process()
+        except Exception as e:  # noqa: BLE001
+            logger.error(f"Failed to process {spec.screen}: {e}")
 
 
 def main():

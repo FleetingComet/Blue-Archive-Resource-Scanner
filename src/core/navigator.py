@@ -1,7 +1,7 @@
 import logging
 from dataclasses import dataclass
 
-from src.constant import KNOWN_SCREENS, MENU_TAB_KEYWORDS, TEMPLATE_BUTTONS
+from src.constant import KNOWN_SCREENS, MENU_TAB_KEYWORDS, TEMPLATE_BUTTONS, Screen
 from src.core.area import Location, Region
 from src.core.config import Config
 from src.core.paths import Path_Config
@@ -45,19 +45,20 @@ class ScreenNavigator:
         """Get screenshot from DeviceController"""
         return self.device.capture_screenshot()
 
-    def identify_screen(self) -> str:
+    def identify_screen(self) -> Screen | None:
         """
-        Returns the detected title string (fuzzy matched) or an empty string if not found.
+        Returns the detected screen (fuzzy matched) or None if not found.
         """
         wait(0.5, nav=True)
         image = self._get_screenshot()
 
         if image is None:
-            return ""
+            return None
 
         text = self._ocr_region(image, self.space.locations.EntryPointTitles.PAGE)
         first_word = text.split()[0] if text.split() else ""
-        detected = find_closest(first_word, self.KNOWN_SCREENS) or ""
+        matched = find_closest(first_word, self.KNOWN_SCREENS)
+        detected = Screen(matched) if matched else None
         logger.debug(
             f"[dim]identify_screen: raw={text!r} -> matched={detected!r}[/dim]"
         )
@@ -174,7 +175,9 @@ class ScreenNavigator:
         logger.debug(
             f"[dim]navigate_to_target: wanted={location!r}, detected={detected!r}[/dim]"
         )
-        return NavigationResult(success=bool(detected), screen_detected=detected)
+        return NavigationResult(
+            success=detected is not None, screen_detected=str(detected or "")
+        )
 
     def _resolve_tap_point(self, location: str) -> Location | None:
         """Script-space tap point for a named button or template."""
