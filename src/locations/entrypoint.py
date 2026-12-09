@@ -1,20 +1,20 @@
 from enum import Enum
 
 from src.core.area import Region
-from src.locations.common import AspectRegion, rx
+from src.core.aspect import AspectRegion, rx
 
 
 class EntryPointButtons(Enum):
     MENU_TAB = AspectRegion(
-        standard=lambda: rx(Region(-90, 11, 78, 47)),
-        wide_18_9=lambda: rx(Region(-94, 10, 77, 55)),
-        max_wide=lambda: rx(Region(-96, 9, 79, 56)),
+        standard=rx(Region(-90, 11, 78, 47)),
+        wide_18_9=rx(Region(-94, 10, 77, 55)),
+        max_wide=rx(Region(-96, 9, 79, 56)),
     )
 
     HOME = AspectRegion(  # noqa: PIE796
-        standard=lambda: rx(Region(-90, 11, 78, 47)),
-        wide_18_9=lambda: rx(Region(-94, 10, 77, 55)),
-        max_wide=lambda: rx(Region(-96, 9, 79, 56)),
+        standard=rx(Region(-90, 11, 78, 47)),
+        wide_18_9=rx(Region(-94, 10, 77, 55)),
+        max_wide=rx(Region(-96, 9, 79, 56)),
     )
 
 

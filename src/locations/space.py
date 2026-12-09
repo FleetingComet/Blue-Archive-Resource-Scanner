@@ -5,38 +5,41 @@ from enum import Enum
 from types import SimpleNamespace
 
 from src.core.area import Location, Region, Size
+from src.core.aspect import Anchored, AspectTarget
 from src.core.script_transform import ScriptTransform
 from src.locations import entrypoint, screens, search
-from src.locations.common import AspectTarget, bound_transform
 
 _LOCATION_MODULES = (screens, entrypoint, search)
+# Values a table can declare; each resolves through the transform (plain
+# Location/Region pass through unchanged).
+_DECLARATIONS = (AspectTarget, Anchored, Location, Region)
 
 
-def _resolve_value(value):
-    if isinstance(value, AspectTarget):
-        return value.resolve()
+def _resolve_value(value, transform: ScriptTransform):
+    if isinstance(value, _DECLARATIONS):
+        return transform.resolve(value)
     if isinstance(value, type):
-        return _resolve_class(value)
+        return _resolve_class(value, transform)
     return value
 
 
-def _resolve_class(cls: type) -> SimpleNamespace:
+def _resolve_class(cls: type, transform: ScriptTransform) -> SimpleNamespace:
     attrs: dict[str, object] = {}
 
     if issubclass(cls, Enum):
         for name, member in cls.__members__.items():
-            attrs[name] = _resolve_value(member.value)
+            attrs[name] = _resolve_value(member.value, transform)
 
     for name, attr in vars(cls).items():
         if name.startswith("_") or name in attrs:
             continue
-        if isinstance(attr, (type, AspectTarget, Location, Region)):
-            attrs[name] = _resolve_value(attr)
+        if isinstance(attr, (type, *_DECLARATIONS)):
+            attrs[name] = _resolve_value(attr, transform)
 
     return SimpleNamespace(**attrs)
 
 
-def _resolve_module(module) -> dict[str, object]:
+def _resolve_module(module, transform: ScriptTransform) -> dict[str, object]:
     attrs: dict[str, object] = {}
     for name, value in vars(module).items():
         if name.startswith("_"):
@@ -44,9 +47,9 @@ def _resolve_module(module) -> dict[str, object]:
         if isinstance(value, type):
             if value.__module__ != module.__name__:
                 continue
-        elif not isinstance(value, AspectTarget):
+        elif not isinstance(value, _DECLARATIONS):
             continue
-        attrs[name] = _resolve_value(value)
+        attrs[name] = _resolve_value(value, transform)
     return attrs
 
 
@@ -60,14 +63,13 @@ def resolve_locations(transform: ScriptTransform) -> SimpleNamespace:
     """
     resolved: dict[str, object] = {}
 
-    with bound_transform(transform):
-        for module in _LOCATION_MODULES:
-            for name, value in _resolve_module(module).items():
-                if name in resolved:
-                    raise ValueError(
-                        f"Duplicate location name {name!r} in {module.__name__}"
-                    )
-                resolved[name] = value
+    for module in _LOCATION_MODULES:
+        for name, value in _resolve_module(module, transform).items():
+            if name in resolved:
+                raise ValueError(
+                    f"Duplicate location name {name!r} in {module.__name__}"
+                )
+            resolved[name] = value
 
     return SimpleNamespace(**resolved)
 

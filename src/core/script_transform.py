@@ -1,7 +1,12 @@
 from dataclasses import dataclass
 
 from src.core.area import Location, Region, Size
-from src.core.game_area import GameAreaManager
+from src.core.aspect import Anchored, AspectTarget, XAnchor, YAnchor
+from src.core.game_area import MAX_GAME_ASPECT, GameAreaManager
+from src.utils.math.lerp import lerp_object
+
+# The wide factor at 18:9 (2.0 aspect ratio), the declared middle keyframe.
+WIDE_FACTOR_AT_18_9 = (2.0 - (16 / 9)) / (MAX_GAME_ASPECT - (16 / 9))
 
 
 @dataclass(frozen=True)
@@ -75,30 +80,56 @@ class ScriptTransform:
     def bottom(self) -> float:
         return self.game_height
 
-    def x_from_center(self, loc: Location) -> Location:
-        return loc + Location(self.center.x, 0)
+    # Location declarations -> concrete script-space values
+    def resolve(
+        self, target: Anchored | AspectTarget | Location | Region
+    ) -> Location | Region:
+        """Resolve a declared location against this screen's transform.
 
-    def x_from_right(self, loc: Location) -> Location:
-        return loc + Location(self.right, 0)
+        Plain ``Location``/``Region`` values are returned unchanged; anchored
+        values are offset from the named edges, and aspect targets are
+        interpolated between their variants by the wide factor.
+        """
+        if isinstance(target, AspectTarget):
+            return self._resolve_aspect(target)
+        if isinstance(target, Anchored):
+            return self._resolve_anchored(target)
+        return target
 
-    def y_from_center(self, loc: Location) -> Location:
-        return loc + Location(0, self.center.y)
+    def _resolve_anchored(self, target: Anchored) -> Location | Region:
+        dx = {
+            XAnchor.LEFT: 0.0,
+            XAnchor.CENTER: self.center.x,
+            XAnchor.RIGHT: self.right,
+        }[target.x_anchor]
+        dy = {
+            YAnchor.TOP: 0.0,
+            YAnchor.CENTER: self.center.y,
+            YAnchor.BOTTOM: self.bottom,
+        }[target.y_anchor]
+        return target.value + Location(dx, dy)
 
-    def y_from_bottom(self, loc: Location) -> Location:
-        return loc + Location(0, self.bottom)
+    def _resolve_aspect(self, target: AspectTarget) -> Location | Region:
+        standard = self._resolve_anchored(target.standard)
 
-    # Region versions
-    def region_x_from_center(self, region: Region) -> Region:
-        return region + Location(self.center.x, 0)
+        t = self.wide_factor
+        if t <= 0.0:
+            return standard
 
-    def region_x_from_right(self, region: Region) -> Region:
-        return region + Location(self.right, 0)
+        # A missing max-wide variant means "same as 16:9".
+        max_wide = self._resolve_anchored(target.max_wide or target.standard)
 
-    def region_y_from_center(self, region: Region) -> Region:
-        return region + Location(0, self.center.y)
+        if target.wide_18_9 is not None:
+            wide_18_9 = self._resolve_anchored(target.wide_18_9)
+            if t <= WIDE_FACTOR_AT_18_9:
+                return lerp_object(standard, wide_18_9, t / WIDE_FACTOR_AT_18_9)
+            return lerp_object(
+                wide_18_9,
+                max_wide,
+                (t - WIDE_FACTOR_AT_18_9) / (1.0 - WIDE_FACTOR_AT_18_9),
+            )
 
-    def region_y_from_bottom(self, region: Region) -> Region:
-        return region + Location(0, self.bottom)
+        return lerp_object(standard, max_wide, t)
 
     # Script space <-> device space
     def to_device(self, x: float, y: float) -> tuple[int, int]:
