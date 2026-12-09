@@ -100,8 +100,8 @@ class Size:
     # game area screen stuffs
     def wider_than(self, x: int, y: int) -> bool:
         """
-            Checks if the size is wider than the given aspect ratio x:y.
-            (uses +0.01 epsilon so 16:9 is NEVER accidentally wide)
+        Checks if the size is wider than the given aspect ratio x:y.
+        (uses +0.01 epsilon so 16:9 is NEVER accidentally wide)
         """
         return (self.width / self.height) > (x / y + 0.01)
 
@@ -151,7 +151,6 @@ class Region:
 
     def __mul__(self, scale: float | Size):
         if isinstance(scale, Size):
-            print("scale is instance of Size")
             return Region(
                 round(self.x * scale.width),
                 round(self.y * scale.height),

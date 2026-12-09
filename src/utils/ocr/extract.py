@@ -68,22 +68,28 @@ def extract_from_region(
     Returns:
         str: The extracted text, or None if extraction fails.
     """
-    # logger.debug(f"[dim]extract_from_region: {mode=}, {region=}[/dim]")
+    mode_name = mode.name if mode else "DEFAULT"
+    label = f"{mode_name} region={region}"
+
+    def done(value):
+        """Log one outcome line, attributable to its mode and region."""
+        logger.debug(f"[dim]extract_from_region: {label} -> {value!r}[/dim]")
+        return value
 
     crop_img = crop_image(image, region, transform)
 
     if crop_img is None:
         logger.debug("[yellow]extract_from_region: empty crop, aborting[/yellow]")
-        return None
+        return done(None)
 
     # * Non OCR Counting (shape-based, not text-based)
     if mode == ExtractionMode.STAR:
         hex_colors = ["fee424"]
         cleaned, _ = retain_colors(crop_img, hex_colors, tolerance=20)
-        return count_stars(cleaned)
+        return done(count_stars(cleaned))
 
     if mode == ExtractionMode.UE_STAR:
-        return count_blue_stars_adaptive(crop_img, debug=False)
+        return done(count_blue_stars_adaptive(crop_img, debug=False))
 
     # * Match Template (image-based)
     if mode == ExtractionMode.SKILL_LEVEL:
@@ -92,36 +98,34 @@ def extract_from_region(
             crop_img, TEMPLATE_PATH, threshold=0.78, scale=transform.scale
         )
         if matched is not None:
-            return "MAX"
+            return done("MAX")
 
     if mode == ExtractionMode.TALENT:
         hex_colors = ["fffc00", "ffffff"]
         image, _ = retain_colors(image=crop_img, hex_colors=hex_colors, tolerance=6)
-        return extract_text_talent(image)
+        return done(extract_text_talent(image))
 
     processed_img = preprocess_image_for_ocr(crop_img, mode)
 
     if processed_img is None:
-        return None
+        return done(None)
 
     # * Multi-line Text OCR
     if mode == ExtractionMode.MULTI_LINE_NAME:
-        return extract_multiline_text(processed_img)
+        return done(extract_multiline_text(processed_img))
 
     text = extract_text(processed_img)
 
     if text is None:
-        return None
+        return done(None)
 
     if mode == ExtractionMode.GEAR:
-        return get_tier_level(text)
+        return done(get_tier_level(text))
 
     if mode == ExtractionMode.SKILL_LEVEL and find_closest(text.upper(), ["MAX"]):
-        return "MAX"
+        return done("MAX")
 
-    logger.debug(f"[green]extract_from_region result:[/green] {text!r}")
-
-    return (
+    return done(
         text.replace("\r", "")
         .replace("\n", " ")
         # for replacing left and right single quotes to '

@@ -80,6 +80,7 @@ def get_student_info(
 
     for r in results:
         name, current_data = map_student_data_to_character(r)
+        logger.debug(f"[dim]Mapped student {name!r}: {current_data}[/dim]")
         if name not in seen_names:
             seen_names.add(name)
             final_data["characters"].append({"name": name, "current": current_data})

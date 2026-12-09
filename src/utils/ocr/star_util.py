@@ -1,5 +1,23 @@
+import logging
+from itertools import count
+from pathlib import Path
+
 import cv2
 import numpy as np
+
+from src.core.paths import Path_Config
+
+logger = logging.getLogger("BA-Scanner")
+
+# Debug images are per student and would overwrite each other, so each call
+# gets its own numbered file under logs/debug/.
+_debug_image_serial = count(1)
+
+
+def _debug_image_path(label: str) -> Path:
+    folder = Path_Config.LOGS_DIR / "debug"
+    folder.mkdir(parents=True, exist_ok=True)
+    return folder / f"{next(_debug_image_serial):04d}_{label}.png"
 
 
 def count_blue_stars_adaptive(cropped_image, debug=False):
@@ -9,22 +27,19 @@ def count_blue_stars_adaptive(cropped_image, debug=False):
     """
 
     if cropped_image is None or cropped_image.size == 0:
-        if debug:
-            print("Error: empty image passed to count_blue_stars_adaptive")
+        logger.debug("Error: empty image passed to count_blue_stars_adaptive")
         return 0
 
     h, w = cropped_image.shape[:2]
     total_pixels = h * w
 
-    if debug:
-        print(f"\nImage size: {w}x{h} (total {total_pixels} pixels)")
+    logger.debug(f"Image size: {w}x{h} (total {total_pixels} pixels)")
 
     # Thresholds relative to image size
     min_star_area = max(10, total_pixels * 0.01)  # at least 10px or 1% of crop
     max_star_area = total_pixels * 0.8  # at most 80% of crop
 
-    if debug:
-        print(f"Area thresholds: min={min_star_area:.0f}, max={max_star_area:.0f}")
+    logger.debug(f"Area thresholds: min={min_star_area:.0f}, max={max_star_area:.0f}")
 
     # HSV range for blue stars (tuned and working)
     lower = np.array([95, 80, 80])
@@ -40,15 +55,12 @@ def count_blue_stars_adaptive(cropped_image, debug=False):
     mask = cv2.morphologyEx(mask, cv2.MORPH_OPEN, kernel)
     mask = cv2.morphologyEx(mask, cv2.MORPH_CLOSE, kernel)
 
-    if debug:
-        cv2.imwrite("test/debug_mask_blue.png", mask)
-        print(f"Mask non-zero pixels: {np.count_nonzero(mask)}")
+    logger.debug(f"Mask non-zero pixels: {np.count_nonzero(mask)}")
 
     # Find contours
     contours, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
 
-    if debug:
-        print(f"Raw contours found: {len(contours)}")
+    logger.debug(f"Raw contours found: {len(contours)}")
 
     # Filter by area
     valid_contours = []
@@ -56,13 +68,11 @@ def count_blue_stars_adaptive(cropped_image, debug=False):
         area = cv2.contourArea(contour)
         if min_star_area <= area <= max_star_area:
             valid_contours.append(contour)
-            if debug:
-                print(f"  Accepted area={area:.0f}")
-        else:
-            if debug and area > 0:
-                print(
-                    f"  Rejected area={area:.0f} (need {min_star_area:.0f}-{max_star_area:.0f})"
-                )
+            logger.debug(f"  Accepted area={area:.0f}")
+        elif area > 0:
+            logger.debug(
+                f"  Rejected area={area:.0f} (need {min_star_area:.0f}-{max_star_area:.0f})"
+            )
 
     star_count = len(valid_contours)
 
@@ -71,18 +81,16 @@ def count_blue_stars_adaptive(cropped_image, debug=False):
         mask_ratio = np.count_nonzero(mask) / total_pixels
         if mask_ratio > 0.3:
             star_count = 1
-            if debug:
-                print(f"  → Special case: mask covers {mask_ratio:.1%} -> 1 star")
+            logger.debug(f"  → Special case: mask covers {mask_ratio:.1%} -> 1 star")
 
     # Fallback for tiny crops: simple colour coverage
     if star_count == 0 and total_pixels < 5000:
         color_ratio = np.count_nonzero(mask) / total_pixels
         if color_ratio > 0.15:
             star_count = 1
-            if debug:
-                print(f"  → Fallback: colour coverage {color_ratio:.1%} -> 1 star")
+            logger.debug(f"  → Fallback: colour coverage {color_ratio:.1%} -> 1 star")
 
-    if debug and star_count > 0:
+    if debug:
         debug_img = cropped_image.copy()
         for i, contour in enumerate(valid_contours):
             x, y, cw, ch = cv2.boundingRect(contour)
@@ -96,7 +104,7 @@ def count_blue_stars_adaptive(cropped_image, debug=False):
                 (0, 255, 0),
                 1,
             )
-        cv2.imwrite("test/stars_adaptive_blue.png", debug_img)
+        cv2.imwrite(str(_debug_image_path(f"ue_stars_{star_count}")), debug_img)
 
     return star_count
 
@@ -123,6 +131,8 @@ def count_stars(crop_img, debug=False):
     contours, _ = cv2.findContours(thresh, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
 
     star_count = 0
+    debug_img = crop_img.copy() if debug else None
+
     for cnt in contours:
         area = cv2.contourArea(cnt)
 
@@ -130,13 +140,12 @@ def count_stars(crop_img, debug=False):
         if 5 < area < 500:
             star_count += 1
 
-            if debug:
+            if debug_img is not None:
                 # Draw boxes around what it found for testing
                 x, y, w, h = cv2.boundingRect(cnt)
-                cv2.rectangle(crop_img, (x, y), (x + w, y + h), (0, 255, 0), 1)
+                cv2.rectangle(debug_img, (x, y), (x + w, y + h), (0, 255, 0), 1)
 
-    if debug:
-        cv2.imshow("Detected Stars", crop_img)
-        cv2.waitKey(0)
+    if debug_img is not None:
+        cv2.imwrite(str(_debug_image_path(f"stars_{star_count}")), debug_img)
 
     return star_count
