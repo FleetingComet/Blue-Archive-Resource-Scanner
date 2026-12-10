@@ -1,7 +1,9 @@
 import concurrent.futures
 import logging
+import traceback
 from collections.abc import Callable
-from typing import TypedDict, TypeVar
+from dataclasses import dataclass
+from typing import TypedDict
 
 import numpy as np
 
@@ -15,23 +17,45 @@ from src.utils.ocr.student_fields import STUDENT_FIELDS
 
 logger = logging.getLogger("BA-Scanner")
 
-T = TypeVar("T")
-
 
 class ItemResult(TypedDict):
     name: str | None
     count: str | None
 
 
-def run_ocr_batch[T](
-    images: list[np.ndarray],
-    worker: Callable[[np.ndarray], T | None],
+@dataclass(frozen=True)
+class OcrResult[T]:
+    """What happened to one image of a batch.
+
+    Either ``data`` holds what the worker found, or both ``data`` and
+    ``error`` are empty (it found nothing), or ``error`` holds the traceback
+    of the failure.
+    """
+
+    index: int
+    data: T | None = None
+    error: str | None = None
+
+    def __post_init__(self):
+        if self.data is not None and self.error is not None:
+            raise ValueError("A result cannot carry both data and an error")
+
+    @property
+    def failed(self) -> bool:
+        return self.error is not None
+
+
+def run_ocr_batch[Image, T](
+    images: list[Image],
+    worker: Callable[[Image], T | None],
     ocr_workers: int = 2,
-) -> list[T]:
+) -> list[OcrResult[T]]:
     """Run ``worker`` over ``images`` in a thread pool.
 
-    Results come back in submission order, so a given input always produces the
-    same output. Workers that return ``None`` or raise are logged and excluded.
+    Returns one result per image, in the order the images were given, so a
+    given input always produces the same output and a short list can never
+    be mistaken for success: "found nothing" and "failed" are different
+    results (see ``OcrResult``).
 
     Args:
         images: captured images to process.
@@ -39,13 +63,14 @@ def run_ocr_batch[T](
         ocr_workers: size of the thread pool.
 
     Returns:
-        list[T]: one result per successful image, in submission order.
+        list[OcrResult[T]]: one result per image, in input order.
     """
-    results: list[T] = []
     if not images:
-        return results
+        return []
 
     logger.info(f"Processing {len(images)} images with {ocr_workers} OCR workers...")
+
+    results: list[OcrResult[T]] = []
 
     with concurrent.futures.ThreadPoolExecutor(max_workers=ocr_workers) as executor:
         futures = [executor.submit(worker, image) for image in images]
@@ -53,15 +78,33 @@ def run_ocr_batch[T](
         # Iterate in submission order (not as_completed) for determinism.
         for index, future in enumerate(futures):
             try:
-                result = future.result()
-            except Exception as e:  # noqa: BLE001
-                logger.error(f"OCR worker failed on image {index}: {e}")
-                continue
-
-            if result is not None:
-                results.append(result)
+                data = future.result()
+            except Exception:  # noqa: BLE001
+                error = traceback.format_exc()
+                logger.error(f"OCR worker failed on image {index}:\n{error}")
+                results.append(OcrResult(index=index, error=error))
+            else:
+                results.append(OcrResult(index=index, data=data))
 
     return results
+
+
+def successful_results[T](results: list[OcrResult[T]]) -> list[T]:
+    """The data that was actually found, in input order.
+
+    Empty and failed results are dropped; callers that need more (e.g. key
+    filtering) refine this list.
+    """
+    return [data for result in results if (data := result.data) is not None]
+
+
+def run_ocr[Image, T](
+    images: list[Image],
+    worker: Callable[[Image], T | None],
+    ocr_workers: int = 2,
+) -> list[T]:
+    """Run a batch and keep only its successful results (the common case)."""
+    return successful_results(run_ocr_batch(images, worker, ocr_workers))
 
 
 def item_ocr_worker(

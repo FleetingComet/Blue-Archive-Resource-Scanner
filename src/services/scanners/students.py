@@ -8,7 +8,7 @@ from src.core.config import Config
 from src.core.paths import Path_Config
 from src.enums.ExtractionMode import ExtractionMode
 from src.locations.space import ScriptSpace
-from src.services.workers import run_ocr_batch, student_ocr_worker
+from src.services.workers import run_ocr, student_ocr_worker
 from src.utils.data.io import write_json
 from src.utils.data.student_skill_helper import map_student_data_to_character
 from src.utils.device.interfaces import DeviceController
@@ -108,7 +108,5 @@ def process_ocr_results(
     """
     worker = partial(student_ocr_worker, space=space)
     return [
-        data
-        for data in run_ocr_batch(captured_images, worker, ocr_workers)
-        if data.get("Name")
+        data for data in run_ocr(captured_images, worker, ocr_workers) if data.get("Name")
     ]

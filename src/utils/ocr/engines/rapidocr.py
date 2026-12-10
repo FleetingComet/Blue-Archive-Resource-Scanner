@@ -1,4 +1,5 @@
 import logging
+import threading
 
 import numpy as np
 
@@ -9,6 +10,10 @@ logger = logging.getLogger("BA-Scanner")
 
 
 class RapidOcrEngine(OcrEngine):
+    """RapidOCR backend."""
+
+    _engine_lock = threading.Lock()
+
     def __init__(self):
         self._engine = RapidOCR(
             config_path="./rapidocr/config.yaml",
@@ -20,10 +25,11 @@ class RapidOcrEngine(OcrEngine):
         )
 
     def extract(self, image: np.ndarray) -> list[str]:
-        """Extracts text from an image using RapidOCR. Returns empty string if failed."""
+        """Extracts text from an image using RapidOCR. Returns empty list if failed."""
 
         try:
-            result = self._engine(image)
+            with self._engine_lock:
+                result = self._engine(image)
 
             if not result or not result.txts:
                 return []

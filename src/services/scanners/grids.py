@@ -10,7 +10,7 @@ from src.core.config import Config
 from src.core.paths import Path_Config
 from src.core.script_transform import ScriptTransform
 from src.locations.space import ScriptSpace
-from src.services.workers import item_ocr_worker, run_ocr_batch
+from src.services.workers import item_ocr_worker, run_ocr
 from src.utils.data.io import read_json_or, write_json
 from src.utils.device.interfaces import DeviceController
 from src.utils.device.swipe_utils import swipe_from_slots
@@ -224,7 +224,7 @@ def process_ocr_results(
     worker = partial(item_ocr_worker, grid_type=grid_type, space=space)
 
     results = {}
-    for result in run_ocr_batch(captured_images, worker, ocr_workers):
+    for result in run_ocr(captured_images, worker, ocr_workers):
         name, count = result["name"], result["count"]
 
         if not (name and count):

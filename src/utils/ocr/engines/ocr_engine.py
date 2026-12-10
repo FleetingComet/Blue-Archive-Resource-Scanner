@@ -8,5 +8,8 @@ class OcrEngine(ABC):
 
     @abstractmethod
     def extract(self, image: np.ndarray) -> list[str]:
-        """Extract recognized text from an image."""
+        """Extract recognized text from an image.
+
+        thread-safe or serialize their engine calls.
+        """
         raise NotImplementedError
