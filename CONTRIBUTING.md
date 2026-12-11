@@ -48,8 +48,10 @@ Blue-Archive-Scanner/
 ├── locations/ # Coordinates, regions & search patterns
 ├── requirements.txt
 ├── config.py # Loads settings.json, defines paths/models
-├── main.py # CLI entry point (supports --offline)
-└── launch.py # Interactive setup wizard
+├── app.py # Primary entry point: `python -m app` (GUI) / `--tui` (terminal)
+├── gui/ # Tkinter control panel (window, panels, components, services)
+├── main.py # Scan driver, run as a child by the GUI/TUI (supports --offline)
+└── launch.py # Interactive setup wizard (the terminal flow behind --tui)
 ```
 
 - **`.pyproject.toml and uv.lock`**: I use [UV](https://github.com/astral-sh/uv) for streamlined management of Python packages and dependencies. This tool helps automate tasks such as setting up virtual environments and installing packages.
