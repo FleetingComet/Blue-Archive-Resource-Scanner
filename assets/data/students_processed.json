@@ -3960,5 +3960,19 @@
         "ArmorType": "Special",
         "School": "Wildhunt",
         "Club": "Assembly of Arts"
+    },
+    {
+        "id": 10155,
+        "name": "Shimiko (Magical)",
+        "hasBondGear": false,
+        "StarGrade": 3,
+        "DefaultOrder": 283,
+        "SquadType": "STRIKER",
+        "StyleId": null,
+        "LinkedCharacterId": null,
+        "BulletType": "Explosive",
+        "ArmorType": "Light",
+        "School": "Trinity",
+        "Club": "Library Committee"
     }
 ]
