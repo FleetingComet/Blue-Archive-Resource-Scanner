@@ -26,6 +26,17 @@ from src.utils.cli.config_utils import load_screens_from_config
 DEFAULT_SCREENS = (Screen.EQUIPMENT, Screen.ITEMS)
 DEFAULT_WAIT, DEFAULT_NAV_WAIT = "1.0", "2.0"
 
+# One section per group of related settings: the dialog shows one at a time
+# instead of a wall of cards.
+SECTIONS = ("Connection", "Artwork", "Performance", "Targets", "Data & language")
+SECTION_HINTS = {
+    "Connection": "Where the game runs and how to reach it.",
+    "Artwork": "Where the card pictures and icons come from.",
+    "Performance": "How long the scanner waits between actions.",
+    "Targets": "Which inventory screens are scanned.",
+    "Data & language": "Data sync, game language and logging.",
+}
+
 PLATFORM_CHOICES = [
     (
         TargetPlatform.EMULATOR,
@@ -51,11 +62,13 @@ class SettingsPage(Page):
         super().__init__(
             master,
             "Settings",
-            "Writes config/settings.json and config/screen_config.json, the files launch.py uses.",
+            "Writes config/settings.json and config/screen_config.json, the files the terminal flow uses.",
         )
         self._on_save = on_save
         self.dirty = False
         self._loading = False
+        self._section_frames: dict[str, ttk.Frame] = {}
+        self._active_section = SECTIONS[0]
 
         self.platform = tk.StringVar(value=TargetPlatform.EMULATOR.value)
         self.serial = tk.StringVar()
@@ -77,6 +90,7 @@ class SettingsPage(Page):
         self._build_performance()
         self._build_targets()
         self._build_extras()
+        self.show_section(SECTIONS[0])
 
         self.actions = footer = self.footer()
         self._save = button(
@@ -125,6 +139,29 @@ class SettingsPage(Page):
     # ------------------------------------------------------------------
     # Form
     # ------------------------------------------------------------------
+    def card(self, title: str, section: str = SECTIONS[0]) -> ttk.Labelframe:
+        """A card living under ``section`` (only that section is shown)."""
+        host = self._section_frames.get(section)
+        if host is None:
+            host = ttk.Frame(self._scroll)
+            self._section_frames[section] = host
+        card = ttk.Labelframe(host, text=title, padding=(16, 12))
+        card.pack(fill="x", pady=(0, 14))
+        card.columnconfigure(1, weight=1)
+        return card
+
+    def show_section(self, section: str) -> None:
+        """Show one section's cards, hiding the others."""
+        if section not in self._section_frames:
+            return
+        self._active_section = section
+        for name, frame in self._section_frames.items():
+            if name == section:
+                frame.pack(fill="x")
+            else:
+                frame.pack_forget()
+        self._scroll.yview_moveto(0)
+
     def _spin(
         self, card, row: int, label: str, var, low, high, step=1, fmt=None
     ) -> None:
@@ -140,14 +177,14 @@ class SettingsPage(Page):
         ).grid(row=row, column=1, sticky="w", padx=(12, 0), pady=3)
 
     def _build_platform(self) -> None:
-        self._platform_card = card = self.card("Target platform")
+        self._platform_card = card = self.card("Target platform", "Connection")
         for row, (platform, text) in enumerate(PLATFORM_CHOICES):
             ttk.Radiobutton(
                 card, text=text, value=platform.value, variable=self.platform
             ).grid(row=row, column=0, columnspan=3, sticky="w", pady=2)
 
     def _build_adb(self, on_detect) -> None:
-        self._adb_card = card = self.card("ADB connection")
+        self._adb_card = card = self.card("ADB connection", "Connection")
         ttk.Label(
             card, text="MuMu: 16384  ·  LDPlayer / BlueStacks: 5555", style=MUTED
         ).grid(row=0, column=0, columnspan=3, sticky="w")
@@ -167,7 +204,7 @@ class SettingsPage(Page):
         self._spin(card, 2, "Connect retries", self.retries, 1, 50)
 
     def _build_images(self) -> None:
-        card = self.card("Local artwork")
+        card = self.card("Local artwork", "Artwork")
 
         ttk.Label(
             card,
@@ -256,7 +293,7 @@ class SettingsPage(Page):
         self._images_status.configure(text=text)
 
     def _build_performance(self) -> None:
-        card = self.card("Performance")
+        card = self.card("Performance", "Performance")
         ttk.Label(
             card,
             text="1.0 = normal  ·  1.5 = 50% slower  ·  2.0 = double the waits. "
@@ -276,7 +313,7 @@ class SettingsPage(Page):
         ).grid(row=1, column=2, rowspan=2, padx=(8, 0))
 
     def _build_targets(self) -> None:
-        card = self.card("Scan targets")
+        card = self.card("Scan targets", "Targets")
         for index, screen in enumerate(SELECTABLE_SCREENS):
             ttk.Checkbutton(card, text=str(screen), variable=self.screens[screen]).grid(
                 row=index // 2, column=index % 2, sticky="w", padx=(0, 28), pady=2
@@ -301,7 +338,7 @@ class SettingsPage(Page):
             ).pack(side="left", padx=(0, 6))
 
     def _build_extras(self) -> None:
-        card = self.card("Data, language & debug")
+        card = self.card("Data, language & debug", "Data & language")
         ttk.Checkbutton(
             card,
             text="Enable online data sync (download community data on start)",
@@ -464,7 +501,11 @@ class SettingsPage(Page):
 
 
 class SettingsDialog(ttk.Toplevel):
-    """Modal settings window. ``on_closed`` runs once it has been destroyed."""
+    """Modal settings window. ``on_closed`` runs once it has been destroyed.
+
+    The list on the left switches the cards on the right, so you see a few
+    related settings at a time instead of all of them.
+    """
 
     def __init__(
         self,
@@ -477,13 +518,42 @@ class SettingsDialog(ttk.Toplevel):
         debug: bool = False,
     ):
         super().__init__(
-            title="Settings", master=parent, transient=parent, minsize=(640, 480)
+            title="Settings", master=parent, transient=parent, minsize=(720, 520)
         )
         self._on_closed = on_closed
-        self.page = SettingsPage(
-            self, on_save=on_save, on_detect=on_detect, on_open_folder=on_open_folder
+
+        shell = ttk.Frame(self)
+        shell.pack(fill="both", expand=True)
+        shell.columnconfigure(1, weight=1)
+        shell.rowconfigure(0, weight=1)
+
+        nav = ttk.Frame(shell, padding=(12, 14), width=180)
+        nav.grid(row=0, column=0, sticky="ns")
+        nav.grid_propagate(False)
+        ttk.Label(nav, text="Settings", font=("Segoe UI", 12, "bold")).pack(
+            anchor="w", pady=(0, 10)
         )
-        self.page.pack(fill="both", expand=True)
+        self._nav_buttons: dict[str, ttk.Button] = {}
+        for name in SECTIONS:
+            nav_button = ttk.Button(
+                nav,
+                text=name,
+                bootstyle="ghost",
+                command=lambda n=name: self._show(n),
+            )
+            nav_button.pack(fill="x", pady=1)
+            self._nav_buttons[name] = nav_button
+        ttk.Label(
+            nav,
+            text="Changes apply to\nsettings.json and\nscreen_config.json.",
+            style=MUTED,
+            justify="left",
+        ).pack(side="bottom", anchor="w", pady=(10, 0))
+
+        self.page = SettingsPage(
+            shell, on_save=on_save, on_detect=on_detect, on_open_folder=on_open_folder
+        )
+        self.page.grid(row=0, column=1, sticky="nsew")
         button(
             self.page.actions,
             "Close",
@@ -494,6 +564,7 @@ class SettingsDialog(ttk.Toplevel):
         if debug:  # presets the checkbox; it still needs an explicit Save
             self.page.debug.set(True)
 
+        self._show(self.page._active_section)
         self.protocol("WM_DELETE_WINDOW", self.request_close)
         self.bind("<Escape>", local_hotkey(self.request_close))
         self.bind(
@@ -502,13 +573,20 @@ class SettingsDialog(ttk.Toplevel):
 
         # Centre over the main window, within the screen.
         self.update_idletasks()
-        width = 680
+        width = 780
         height = min(720, self.winfo_screenheight() - 120)
         x = parent.winfo_rootx() + max(0, (parent.winfo_width() - width) // 2)
         y = parent.winfo_rooty() + max(0, (parent.winfo_height() - height) // 3)
         self.geometry(f"{width}x{height}+{x}+{y}")
         self.grab_set()
         self.focus_set()
+
+    def _show(self, section: str) -> None:
+        self.page.show_section(section)
+        for name, nav_button in self._nav_buttons.items():
+            nav_button.configure(
+                bootstyle="primary" if name == section else "ghost"
+            )
 
     @property
     def dirty(self) -> bool:

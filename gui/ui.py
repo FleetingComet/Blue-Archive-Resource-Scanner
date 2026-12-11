@@ -17,12 +17,12 @@ __all__ = [
     "MONO_FONT",
     "MUTED",
     "OUTCOME_STYLE",
-    "ActionBar",
     "CommandPreview",
     "Page",
     "ScrolledText",
     "apply_muted",
     "apply_role_styles",
+    "RunStrip",
     "ask_save_discard_cancel",
     "button",
     "center_on_parent",
@@ -207,17 +207,16 @@ def show_error(parent, title: str, message: str) -> None:
     Messagebox.show_error(message, title, parent=parent)
 
 
-class ActionBar(ttk.Frame):
-    """The window's persistent run controls.
+class RunStrip(ttk.Frame):
+    """The window's primary run controls, pinned above the workspace.
 
-    Two independent run buttons - the scanner and the selected tool - plus the
-    single Stop that applies to whichever of them is running. Keeping both here
-    (instead of inside a tab) means a scan never needs a tab change first, and
-    "run a tool" can never be mistaken for "run the scanner".
+    One obvious primary action - the scanner - plus the single Stop that
+    applies to whichever command is running. Tools run from their own page,
+    so this strip never makes the user pick between two Run buttons.
     """
 
-    def __init__(self, master, *, on_run_scanner, on_run_tool, on_stop):
-        super().__init__(master, padding=(10, 6))
+    def __init__(self, master, *, on_run_scanner, on_stop):
+        super().__init__(master, padding=(16, 2, 16, 8))
         self.scanner_run = button(
             self,
             "Run Scanner",
@@ -235,35 +234,11 @@ class ActionBar(ttk.Frame):
             tip="Stop the running command (F2 / Esc)",
         )
         self.stop.configure(state="disabled")
-        self.tool_label = ttk.Label(self, text="Tool:", style=MUTED)
-        # A fixed width keeps the scanner controls still while the selected
-        # tool (and therefore this button's caption) changes.
-        self.tool_run = button(
-            self,
-            "Run tool",
-            "play-fill",
-            style="success",
-            command=on_run_tool,
-            width=20,
-            tip="Run the tool selected in the Tools tab (F6)",
-        )
-        self.hint = ttk.Label(
-            self, text="F5 scanner  ·  F6 tool  ·  F2 / Esc stop", style=MUTED
-        )
-
         self.scanner_run.pack(side="left")
         self.stop.pack(side="left", padx=(6, 0))
-        ttk.Separator(self, orient="vertical").pack(side="left", fill="y", padx=14)
-        self.tool_label.pack(side="left", padx=(0, 6))
-        self.tool_run.pack(side="left")
-        self.hint.pack(side="right")
-
-    def set_tool(self, tool) -> None:
-        self.tool_run.configure(text=f"Run {tool.label}")
 
     def set_running(self, running: bool) -> None:
         self.scanner_run.configure(state="disabled" if running else "normal")
-        self.tool_run.configure(state="disabled" if running else "normal")
         self.stop.configure(state="normal" if running else "disabled")
 
 

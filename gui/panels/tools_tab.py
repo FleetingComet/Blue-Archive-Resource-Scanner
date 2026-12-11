@@ -1,9 +1,9 @@
 """The Tools tab: a tool list on the left, the selected tool's page on the right.
 
 Pages are built the first time a tool is shown (most sessions only use one or
-two). Running is done from the window's action bar, which knows the tool this
-tab has selected. This module also owns the HTML ↔ Text grouping transfer,
-because it is the only place that can see both pages at once.
+two). Running is done from the Run button on the selected tool's page. This
+module also owns the HTML ↔ Text grouping transfer, because it is the only
+place that can see both pages at once.
 """
 
 from __future__ import annotations
@@ -26,16 +26,16 @@ class ToolsTab(ttk.Frame):
         master,
         *,
         tools: Iterable[Tool],
-        on_change: Callable[[Tool], None],
         on_notice: Callable[[str, str], None] | None = None,
+        on_run: Callable[[], None] | None = None,
         active_file: Callable[[], Path | None] | None = None,
         on_open_in_data: Callable[[Path], None] | None = None,
     ):
         super().__init__(master)
         self._tools = {tool.key: tool for tool in tools}
         self._pages: dict[str, ToolPage] = {}
-        self._on_change = on_change
         self._on_notice = on_notice
+        self._on_run = on_run
         self._active_file = active_file
         self._on_open_in_data = on_open_in_data
         self.current: str | None = None
@@ -64,6 +64,7 @@ class ToolsTab(ttk.Frame):
                 on_copy_grouping=self._copy_grouping_callback(key),
                 copy_grouping_label=self._copy_grouping_label(key),
                 on_notice=self._on_notice,
+                on_run=self._on_run,
                 active_file=self._active_file,
                 on_open_in_data=self._on_open_in_data,
             )
@@ -78,7 +79,6 @@ class ToolsTab(ttk.Frame):
         page.refresh_files()
         self.current = key
         self.tool_list.select(key)
-        self._on_change(self._tools[key])
 
     def refresh_files(self) -> None:
         """Re-check the input files of every page built so far.
@@ -88,6 +88,11 @@ class ToolsTab(ttk.Frame):
         """
         for page in self._pages.values():
             page.refresh_files()
+
+    def set_running(self, running: bool) -> None:
+        """Mirror the app's running state on every built tool page."""
+        for page in self._pages.values():
+            page.set_running(running)
 
     # ------------------------------------------------------------------
     # Grouping transfer between the report tools

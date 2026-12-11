@@ -1,7 +1,8 @@
-"""A responsive, paginated grid of AssetCard widgets.
+"""A responsive grid of AssetCard widgets with infinite scrolling.
 
-Only one page of Canvas cards exists at a time, keeping memory and layout
-costs bounded for very large inventories.
+Cards are created in batches as you scroll. The full CardSpec list stays
+lightweight Python data, so memory only grows with what you actually scrolled
+through.
 """
 
 from __future__ import annotations
@@ -27,6 +28,8 @@ from gui.ui import MUTED, button
 
 _CARD_CLASSES = {"student": StudentCard}
 _COLUMN_PITCH = CARD_WIDTH + 2 * CARD_PAD
+# The y fraction at which the next batch is requested (1.0 = bottom).
+_BOTTOM = 0.999
 
 
 class CardGrid(ttk.Frame):
@@ -50,7 +53,8 @@ class CardGrid(ttk.Frame):
         self._on_select = on_select
         self._on_view_changed = on_view_changed
         self._page_size = max(1, int(page_size))
-        self._offset = 0
+        self._loaded = 0  # how many specs already have widgets
+        self._pending_load = False
         self._specs: list[CardSpec] = []
         self._index: dict[str, int] = {}
         self._cards: dict[str, AssetCard] = {}
@@ -76,6 +80,7 @@ class CardGrid(ttk.Frame):
 
         if self._canvas is not None:
             self._canvas.bind("<Configure>", self._on_viewport, add="+")
+            self._install_infinite_scroll()
         else:
             self._scroll.bind("<Configure>", self._on_viewport, add="+")
 
@@ -99,26 +104,6 @@ class CardGrid(ttk.Frame):
         footer.grid(row=1, column=0, sticky="ew")
         self._notice = ttk.Label(footer, style=MUTED)
         self._notice.pack(side="left")
-        self._next = button(
-            footer,
-            "Next",
-            "chevron-right",
-            style="outline",
-            command=self.next_page,
-            tip="Go to the next page of cards",
-        )
-        self._next.pack(side="right")
-        self._previous = button(
-            footer,
-            "Previous",
-            "chevron-left",
-            style="outline",
-            command=self.previous_page,
-            tip="Go to the previous page of cards",
-        )
-        self._previous.pack(side="right", padx=(0, 6))
-        self._previous.configure(state="disabled")
-        self._next.configure(state="disabled")
 
     def _column_count(self) -> int:
         width = 0
@@ -144,7 +129,8 @@ class CardGrid(ttk.Frame):
         self._specs = list(specs)
         self._index = {spec.key: index for index, spec in enumerate(self._specs)}
         if reset:
-            self._offset = 0
+            self._loaded = 0
+            self._positions.clear()
         if selected is not None:
             self._selected = selected
         self.refresh()
@@ -158,7 +144,7 @@ class CardGrid(ttk.Frame):
             self._sync_empty()
 
     def refresh(self) -> None:
-        """Update cards in place without tearing down unneeded widgets."""
+        """Update cards in place; only widgets that are no longer needed go."""
         if not self.winfo_exists():
             return
         columns = self._column_count()
@@ -167,13 +153,13 @@ class CardGrid(ttk.Frame):
         if columns_changed:
             self._positions.clear()
 
-        # Never allocate more than one page of Tk widgets. The complete
-        # CardSpec list remains lightweight Python data for sort/filter/reveal.
-        if self._offset >= len(self._specs):
-            self._offset = max(
-                0, (len(self._specs) - 1) // self._page_size * self._page_size
-            )
-        visible = self._specs[self._offset : self._offset + self._page_size]
+        # Cards are created in batches as you scroll. The full CardSpec list
+        # stays lightweight Python data for sort/filter/reveal.
+        total = len(self._specs)
+        self._loaded = min(self._loaded, total)
+        if total and self._loaded == 0:
+            self._loaded = min(self._page_size, total)
+        visible = self._specs[: self._loaded]
         wanted = {spec.key: spec for spec in visible}
 
         for key in list(self._cards):
@@ -208,6 +194,9 @@ class CardGrid(ttk.Frame):
         self._sync_empty()
         self._sync_footer()
         self._notify()
+        # A viewport taller than the content should fill itself instead of
+        # showing a half-empty grid.
+        self.after_idle(self._auto_fill)
 
     def _place(self, key: str, card: AssetCard, position: int, columns: int) -> None:
         target = (position // columns, position % columns)
@@ -224,17 +213,18 @@ class CardGrid(ttk.Frame):
 
     def _on_viewport(self, _event=None) -> None:
         columns = self._column_count()
-        if columns == self._columns:
-            return
-        self._columns = columns
-        self._positions.clear()
-        if not self._cards:
-            self._sync_empty()
-            return
-        for position, key in enumerate(self._order):
-            card = self._cards.get(key)
-            if card is not None:
-                self._place(key, card, position, columns)
+        if columns != self._columns:
+            self._columns = columns
+            self._positions.clear()
+            if not self._cards:
+                self._sync_empty()
+            else:
+                for position, key in enumerate(self._order):
+                    card = self._cards.get(key)
+                    if card is not None:
+                        self._place(key, card, position, columns)
+        # A taller window may now have room for another batch.
+        self._auto_fill()
 
     @property
     def selected(self) -> str | None:
@@ -264,32 +254,14 @@ class CardGrid(ttk.Frame):
         if key in self._cards:
             self._cards[key].set_selected(True, palette[True])
 
-    def next_page(self) -> None:
-        self._go_to_page(self._offset + self._page_size)
-
-    def previous_page(self) -> None:
-        self._go_to_page(self._offset - self._page_size)
-
-    def _go_to_page(self, offset: int) -> None:
-        if not self._specs:
-            return
-        last_page = (len(self._specs) - 1) // self._page_size * self._page_size
-        offset = max(0, min(offset, last_page))
-        if offset == self._offset:
-            return
-        self._offset = offset
-        self.refresh()
-        # Page-to-page navigation should never leave the scroll position at
-        # the bottom of the previous page.
-        self.after_idle(self.scroll_to_top)
-
     def reveal(self, key: str) -> None:
         index = self._index.get(key)
         if index is None:
             return
-        wanted_offset = index // self._page_size * self._page_size
-        if wanted_offset != self._offset:
-            self._offset = wanted_offset
+        # Load every batch up to the one holding the entry.
+        wanted = min(len(self._specs), (index // self._page_size + 1) * self._page_size)
+        if wanted > self._loaded:
+            self._loaded = wanted
             self.refresh()
         card = self._cards.get(key)
         if card is not None and self._canvas is not None:
@@ -333,16 +305,58 @@ class CardGrid(ttk.Frame):
 
     def _sync_footer(self) -> None:
         total = len(self._specs)
+        shown = min(self._loaded, total)
         if total:
-            first = self._offset + 1
-            last = min(self._offset + self._page_size, total)
-            self._notice.configure(text=f"Showing {first}–{last} of {total}")
+            suffix = " · scroll for more" if shown < total else ""
+            self._notice.configure(text=f"Showing {shown} of {total}{suffix}")
         else:
             self._notice.configure(text="")
-        self._previous.configure(state="normal" if self._offset else "disabled")
-        self._next.configure(
-            state="normal" if self._offset + self._page_size < total else "disabled"
-        )
+
+    # -- infinite scrolling ----------------------------------------------
+    def _install_infinite_scroll(self) -> None:
+        """Chain the canvas's yscrollcommand to notice the bottom of the list.
+
+        ScrolledFrame already connects the canvas to its scrollbar. Wrapping
+        that callback keeps wheel, scrollbar-drag and programmatic scrolling
+        working, and loads the next batch when the view reaches the end.
+        """
+        vbar = getattr(self._scroll, "_vbar", None)
+
+        def on_yscroll(first, last):
+            if vbar is not None:
+                try:
+                    vbar.set(first, last)
+                except tk.TclError:  # the grid is being torn down
+                    return
+            try:
+                at_bottom = float(last) >= _BOTTOM
+            except (TypeError, ValueError):
+                return
+            if at_bottom:
+                self._queue_load_more()
+
+        self._canvas.configure(yscrollcommand=on_yscroll)
+
+    def _queue_load_more(self) -> None:
+        """Load the next batch after the current layout is done."""
+        if self._pending_load or self._loaded >= len(self._specs):
+            return
+        self._pending_load = True
+        self.after_idle(self._load_more)
+
+    def _load_more(self) -> None:
+        self._pending_load = False
+        if not self.winfo_exists():
+            return
+        if self._loaded >= len(self._specs):
+            return
+        self._loaded = min(self._loaded + self._page_size, len(self._specs))
+        self.refresh()
+
+    def _auto_fill(self) -> None:
+        """Load batches while the content still fits the viewport."""
+        if self._loaded < len(self._specs) and self._router.content_fits():
+            self._queue_load_more()
 
     def _palette_for(self) -> dict[bool, dict[str, str]]:
         theme = ttk.Style().theme_use()

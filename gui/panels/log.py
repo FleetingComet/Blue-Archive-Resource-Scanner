@@ -128,24 +128,28 @@ class LogPanel(ttk.Frame):
         ).pack(side="right", padx=4)
         button(
             header,
-            "Logs",
+            "",
             "folder2-open",
             command=lambda: open_folder(folders.LOGS),
             tip="Open the logs folder",
         ).pack(side="right", padx=(0, 4))
         button(
             header,
-            "Save",
+            "",
             "floppy-fill",
             command=self.save_to_file,
             tip="Save the shown log to logs/",
         ).pack(side="right", padx=(0, 4))
         button(
-            header, "Copy", "clipboard", command=self.copy_all, tip="Copy the shown log"
+            header,
+            "",
+            "clipboard",
+            command=self.copy_all,
+            tip="Copy the shown log",
         ).pack(side="right", padx=(0, 4))
         button(
             header,
-            "Clear",
+            "",
             "trash3-fill",
             style="danger",
             command=self.clear,

@@ -1,9 +1,10 @@
-"""Central image resolution and loading for the GUI.
+"""Central image loading for the GUI.
 
-Artwork is exclusively local. Assets are identified by their SchaleDB-relative
+All artwork comes from local files. An asset is named by its SchaleDB-relative
 path (``student/collection/10000.webp``). Disk reads, decoding and resizing
 run on a worker pool; only ``ImageTk.PhotoImage`` creation and widget updates
-run on the Tk main loop. A generation counter rejects stale folder requests.
+run on the Tk main loop. A generation counter drops results from an old
+artwork folder.
 """
 
 from __future__ import annotations
@@ -26,7 +27,7 @@ logger = logging.getLogger("BA-Scanner")
 # The extensions a local collection may use, in the order they are preferred.
 _LOCAL_SUFFIXES = (".webp", ".png", ".jpg", ".jpeg")
 
-# (asset, box, fit, tint) - exactly what makes two pictures different.
+# (asset, box, fit, tint) - the parts that make two pictures different.
 ImageKey = tuple[str, int, str, str | None]
 
 
@@ -172,9 +173,15 @@ def resolve_local(asset: str, root: Path) -> Path | None:
 def prepare_image(
     image: Image.Image, box: int, fit: str = icons.FIT_CONTAIN, tint: str | None = None
 ) -> Image.Image:
-    """Fit/tint a decoded picture - safe to call off the Tk thread."""
+    """Fit/tint a decoded picture - safe to call off the Tk thread.
+
+    The resize runs in the picture's own mode. Converting a large portrait to
+    RGBA first would make every resize step work on four times the pixels.
+    Only the paths that need an alpha channel (tint, rounded cover) convert,
+    and they do it after shrinking.
+    """
     if tint:
-        image = _tint(image, tint)
+        image = _tint(image.convert("RGBA"), tint)
     if fit == icons.FIT_COVER:
         width, height = image.size
         side = min(width, height)
@@ -186,11 +193,20 @@ def prepare_image(
                 (height + side) // 2,
             )
         )
-        image = image.resize((box, box), Image.LANCZOS)
-        return _round_corners(image, max(3, box // 14))
+        image = image.resize((box, box), _resample(box))
+        return _round_corners(image.convert("RGBA"), max(3, box // 14))
     image = image.copy()
-    image.thumbnail((box, box), Image.LANCZOS)
+    image.thumbnail((box, box), _resample(box))
     return image
+
+
+def _resample(box: int) -> Image.Resampling:
+    """LANCZOS when the result is big enough to show the extra sharpness.
+
+    Small icons are most of the load time and cannot show the difference, so
+    they use the much cheaper bilinear filter.
+    """
+    return Image.Resampling.LANCZOS if box >= 96 else Image.Resampling.BILINEAR
 
 
 def cache_key(
@@ -234,6 +250,10 @@ class ImageService:
         self._closed = False
 
         self._images: dict[ImageKey, ImageTk.PhotoImage] = {}
+        # Prepared pictures are kept in a cache with a size cap (LRU order):
+        # going back to a page you already saw is instant, while memory stays
+        # capped (a 156px RGBA photo is ~100 KB, so 256 is ~25 MB).
+        self._images_cap = 256
 
         self._waiting: dict[
             str,
@@ -310,6 +330,7 @@ class ImageService:
         key = cache_key(asset, box, fit, tint)
         cached = self._images.get(key)
         if cached is not None:
+            self._images[key] = self._images.pop(key)  # mark as recently used
             return cached
         if asset in self._failed:
             return None
@@ -397,11 +418,21 @@ class ImageService:
         return photo
 
     def retain(self, keep: Iterable[ImageKey]) -> None:
-        """Drop every cached picture the caller no longer displays."""
+        """Mark what is displayed as recently used, then trim the rest to the cap.
+
+        The cache is an LRU, not a copy of the current page: dropping every
+        picture on each page change made going back re-decode everything.
+        """
         wanted = set(keep)
-        for key in list(self._images):
-            if key not in wanted:
-                del self._images[key]
+        for key in wanted:
+            photo = self._images.pop(key, None)
+            if photo is not None:
+                self._images[key] = photo
+        overflow = len(self._images) - self._images_cap
+        if overflow <= 0:
+            return
+        for key in [key for key in self._images if key not in wanted][:overflow]:
+            del self._images[key]
 
     def close(self) -> None:
         self._closed = True
@@ -546,10 +577,10 @@ class ImageService:
 
 
 def _open(data: bytes) -> Image.Image:
-    """Decode bytes into a detached RGBA picture."""
+    """Decode bytes into a picture that no longer depends on the file."""
     with Image.open(BytesIO(data)) as image:
         image.load()
-        return image.convert("RGBA")
+        return image.copy()
 
 
 def _tint(image: Image.Image, colour: str) -> Image.Image:
@@ -559,11 +590,23 @@ def _tint(image: Image.Image, colour: str) -> Image.Image:
     return tinted
 
 
+# Rounded-corner masks are identical for every picture of a given size, so
+# each (size, radius) is built once and shared (bounded: a handful of sizes).
+_CORNER_MASKS: dict[tuple[tuple[int, int], int], Image.Image] = {}
+_CORNER_MASKS_MAX = 32
+
+
 def _round_corners(image: Image.Image, radius: int) -> Image.Image:
-    mask = Image.new("L", image.size, 0)
-    ImageDraw.Draw(mask).rounded_rectangle(
-        (0, 0, image.width - 1, image.height - 1), radius=radius, fill=255
-    )
+    key = (image.size, radius)
+    mask = _CORNER_MASKS.get(key)
+    if mask is None:
+        mask = Image.new("L", image.size, 0)
+        ImageDraw.Draw(mask).rounded_rectangle(
+            (0, 0, image.width - 1, image.height - 1), radius=radius, fill=255
+        )
+        if len(_CORNER_MASKS) >= _CORNER_MASKS_MAX:
+            _CORNER_MASKS.clear()
+        _CORNER_MASKS[key] = mask
     rounded = image.copy()
     rounded.putalpha(ImageChops.multiply(image.getchannel("A"), mask))
     return rounded

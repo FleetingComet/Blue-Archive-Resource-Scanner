@@ -86,7 +86,7 @@ def launch(screens: list[Screen], settings: AppSettings):
 
 
 # Entry
-def main():
+def main(argv: list[str] | None = None):
     console.print(
         Panel(
             "[bold cyan]Blue Archive Resource Scanner[/bold cyan]",
@@ -94,7 +94,7 @@ def main():
         )
     )
 
-    args = _parse_args()
+    args = _parse_args(argv)
     Path_Config.ensure_directories()
 
     first_launch = not Path_Config.SETTINGS_FILE.exists()
@@ -123,7 +123,7 @@ def main():
     launch(screens, settings)
 
 
-def _parse_args():
+def _parse_args(argv: list[str] | None = None):
     parser = argparse.ArgumentParser()
     parser.add_argument(
         "-e",
@@ -137,7 +137,7 @@ def _parse_args():
         action="store_true",
         help="Enable debug mode.",
     )
-    return parser.parse_args()
+    return parser.parse_args(argv)
 
 
 if __name__ == "__main__":

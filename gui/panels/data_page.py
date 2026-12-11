@@ -67,9 +67,9 @@ from src.utils.data.stat_normalization import (
 # How many nodes a read-only document counts (the Raw JSON tab edits it).
 GENERIC_NODE_LIMIT = 2000
 
-# The right-hand notebook's pages (kept as indices: they are used to decide
+# The detail notebook's pages (kept as indices: they are used to decide
 # whether the Raw JSON text needs refreshing).
-_TAB_CARDS, _TAB_RAW = 0, 1
+_TAB_EDITOR, _TAB_RAW = 0, 1
 
 # The editor keeps a fixed request width, so a different form (a student's
 # fields vs. a currency's one line) cannot move the split sash.
@@ -152,8 +152,8 @@ def _elide_middle(text: str, limit: int = 110) -> str:
 class DataPage(ttk.Frame):
     """Load, inspect, correct and save the scanner's JSON output."""
 
-    # Page indices of the right-hand notebook (also used by the tests).
-    TAB_CARDS, TAB_RAW = _TAB_CARDS, _TAB_RAW
+    # Page indices of the detail notebook (also used by the tests).
+    TAB_EDITOR, TAB_RAW = _TAB_EDITOR, _TAB_RAW
 
     def __init__(
         self,
@@ -212,30 +212,19 @@ class DataPage(ttk.Frame):
         super().destroy()
 
     def _build_header(self) -> None:
-        header = ttk.Frame(self, padding=(16, 12, 16, 4))
+        header = ttk.Frame(self, padding=(16, 8, 16, 2))
         header.pack(side="top", fill="x")
 
         title_row = ttk.Frame(header)
         title_row.pack(fill="x")
-        ttk.Label(title_row, text="Resource library", font=heading(17)).pack(
+        ttk.Label(title_row, text="Resource library", font=heading(13)).pack(
             side="left"
         )
         ttk.Label(
             title_row,
-            text="  /  REVIEW & EDIT",
-            bootstyle="info",
-            font=heading(9),
-        ).pack(side="left", padx=(8, 0))
-
-        ttk.Label(
-            header,
-            text="Browse scanned students, equipment, items and currencies. "
-            "Correct values here before exporting to your planners.",
+            text="  ·  review & edit the scanner's JSON before exporting",
             style=MUTED,
-            wraplength=900,
-            justify="left",
-        ).pack(anchor="w", pady=(4, 6))
-        ttk.Separator(header, orient="horizontal").pack(fill="x", pady=(7, 0))
+        ).pack(side="left")
 
     def _build_toolbar(self) -> None:
         """Sleek horizontal command bar using pack."""
@@ -257,7 +246,7 @@ class DataPage(ttk.Frame):
         # Secondary: Save As (Outline)
         self._save_as_button = button(
             bar,
-            "Save As…",
+            "",
             "floppy",
             style="outline",
             command=self.save_as,
@@ -271,7 +260,7 @@ class DataPage(ttk.Frame):
         # Processing action
         self._reprocess_button = button(
             bar,
-            "Re-run processor",
+            "",
             "arrow-repeat",
             style="info outline",
             command=self.reprocess,
@@ -291,10 +280,6 @@ class DataPage(ttk.Frame):
         self._add_button.pack(side="right", padx=(0, 4))
 
         # LEFT SIDE: File Selection & Metadata
-        ttk.Label(bar, text="SOURCE", style=MUTED, font=heading(9)).pack(
-            side="left", padx=(0, 8)
-        )
-
         self._file_choice = tk.StringVar()
         self._file_combo = ttk.Combobox(
             bar, textvariable=self._file_choice, state="readonly", width=28
@@ -341,54 +326,81 @@ class DataPage(ttk.Frame):
         self._dirty_label.pack(side="right", padx=(8, 0))
 
     def _build_body(self) -> None:
-        """Paned area packed with fill='both' and expand=True to claim all remaining space."""
+        """Master-detail: find entries on the left, edit the selected one right."""
         panes = ttk.Panedwindow(self, orient="horizontal")
         panes.pack(side="top", fill="both", expand=True, padx=16, pady=(4, 8))
         self._panes = panes
 
-        # Left pane: Preview + Editor
-        edit_host = ttk.Frame(panes, width=EDITOR_WIDTH)
-        edit_host.columnconfigure(0, weight=1)
-        edit_host.rowconfigure(1, weight=1)
-        edit_host.grid_propagate(False)
-        self._editor_host = edit_host
+        # -------------------------------------------------------------
+        # LEFT: the finder (search, filters, sort, cards)
+        # -------------------------------------------------------------
+        finder = ttk.Frame(panes)
+        finder.columnconfigure(0, weight=1)
+        finder.rowconfigure(0, weight=1)
+        self._cards_host = self._build_cards_tab(finder)
+        self._cards_host.grid(row=0, column=0, sticky="nsew")
+        panes.add(finder, weight=3)
 
-        preview = ttk.Frame(edit_host, padding=(14, 13, 14, 10))
+        # -------------------------------------------------------------
+        # RIGHT: everything about the selected entry
+        # -------------------------------------------------------------
+        detail = ttk.Frame(panes)
+        detail.columnconfigure(0, weight=1)
+        detail.rowconfigure(1, weight=1)
+
+        preview = ttk.Frame(detail, padding=(12, 8, 12, 6))
         preview.grid(row=0, column=0, sticky="ew")
         self._preview = ImageView(preview, images=self._images, size=PREVIEW_SIZE)
         self._preview.pack(side="left")
 
-        preview_text = ttk.Frame(
-            preview, height=PREVIEW_SIZE, width=EDITOR_WIDTH - PREVIEW_SIZE - 30
-        )
-        preview_text.pack_propagate(False)
+        preview_text = ttk.Frame(preview)
         preview_text.pack(side="left", fill="x", expand=True, padx=(12, 0))
+        title_row = ttk.Frame(preview_text)
+        title_row.pack(fill="x")
         self._preview_title = ttk.Label(
-            preview_text, text="Nothing selected", font=heading(11)
+            title_row, text="Nothing selected", font=heading(11)
         )
-        self._preview_title.pack(anchor="w")
+        self._preview_title.pack(side="left")
+        # Prev/next let you step through entries without going back to the
+        # grid. Placed right-to-left so they read: ‹  3 / 84  ›
+        button(
+            title_row,
+            "",
+            "chevron-right",
+            style="outline",
+            command=lambda: self._select_neighbour(1),
+            tip="Next entry",
+        ).pack(side="right")
+        self._position = ttk.Label(title_row, style=MUTED)
+        self._position.pack(side="right", padx=6)
+        button(
+            title_row,
+            "",
+            "chevron-left",
+            style="outline",
+            command=lambda: self._select_neighbour(-1),
+            tip="Previous entry",
+        ).pack(side="right")
         self._preview_subtitle = ttk.Label(
             preview_text,
             style=MUTED,
-            wraplength=EDITOR_WIDTH - PREVIEW_SIZE - 50,
+            wraplength=360,
             justify="left",
         )
         self._preview_subtitle.pack(anchor="w", pady=(2, 0))
 
-        self._editor = ScrolledFrame(edit_host, auto_hide=True, padding=(14, 12))
-        self._editor.grid(row=1, column=0, sticky="nsew")
-        panes.add(edit_host, weight=2)
+        self._view_tabs = ttk.Notebook(detail)
+        self._view_tabs.grid(row=1, column=0, sticky="nsew")
 
-        # Right pane: Cards & Raw JSON tabs
-        right = ttk.Frame(panes)
-        right.columnconfigure(0, weight=1)
-        right.rowconfigure(0, weight=1)
-        self._view_tabs = ttk.Notebook(right)
-        self._view_tabs.grid(row=0, column=0, sticky="nsew")
+        # Editor page: the structured form for the selected entry.
+        editor_host = ttk.Frame(self._view_tabs)
+        editor_host.columnconfigure(0, weight=1)
+        editor_host.rowconfigure(0, weight=1)
+        self._editor = ScrolledFrame(editor_host, auto_hide=True, padding=(14, 12))
+        self._editor.grid(row=0, column=0, sticky="nsew")
+        self._view_tabs.add(editor_host, text=" Editor ")
 
-        self._cards_host = self._build_cards_tab(self._view_tabs)
-        self._view_tabs.add(self._cards_host, text=" Cards ")
-
+        # Raw JSON page: the whole document as text.
         raw_host = ttk.Frame(self._view_tabs)
         raw_host.columnconfigure(0, weight=1)
         raw_host.rowconfigure(1, weight=1)
@@ -409,6 +421,13 @@ class DataPage(ttk.Frame):
             command=self._refresh_raw,
             tip="Re-read the JSON from the current data",
         ).pack(side="left", padx=6)
+        button(
+            raw_bar,
+            "Format",
+            "braces",
+            command=self._format_raw,
+            tip="Re-indent the JSON (reports errors without applying)",
+        ).pack(side="left")
         ttk.Label(
             raw_bar,
             text="Edits apply to the in-memory data until you Save.",
@@ -420,9 +439,10 @@ class DataPage(ttk.Frame):
         )
         self._raw.grid(row=1, column=0, sticky="nsew")
         self._raw.text.configure(wrap="none", font=MONO_FONT, undo=True)
+        self._raw.text.tag_configure("raw_error", background="#5b1a1a")
         self._view_tabs.add(raw_host, text=" Raw JSON ")
         self._view_tabs.bind("<<NotebookTabChanged>>", self._on_view_changed)
-        panes.add(right, weight=3)
+        panes.add(detail, weight=2)
 
         self._show_editor_placeholder()
 
@@ -456,7 +476,7 @@ class DataPage(ttk.Frame):
         # fill='x' + expand=True makes the input auto-resize to the available width
         self._search_entry.pack(side="left", fill="x", expand=True, padx=(0, 4))
         self._search_entry.bind("<KeyRelease>", self._on_search_key)
-        self._search_entry.bind("<Return>", lambda _e: self._on_cards_filter_changed())
+        self._search_entry.bind("<Return>", self._on_search_enter)
         self._search_entry.bind("<Escape>", lambda _e: self._clear_search())
 
         self._search_clear = button(
@@ -629,6 +649,22 @@ class DataPage(ttk.Frame):
     def _on_search_key(self, _event=None) -> None:
         self._sync_search_clear()
         self._schedule_cards_filter()
+
+    def _on_search_enter(self, _event=None) -> str:
+        """Filter now and jump to the first match when the selection vanished."""
+        self._on_cards_filter_changed()
+        keys = [spec.key for spec in self._card_specs]
+        if keys and self._selected_iid not in keys:
+            self._cards.reveal(keys[0])
+            self._cards.select(keys[0])
+            self._select_card(keys[0])
+        return "break"
+
+    def focus_search(self) -> None:
+        """Ctrl+F: put the cursor in the search box with the query selected."""
+        self._search_entry.focus_set()
+        self._search_entry.selection_range(0, "end")
+        self._search_entry.icursor("end")
 
     def _on_cards_filter_changed(self) -> None:
         """Re-filter immediately (filters, sort, hide-empty, search Enter)."""
@@ -1090,11 +1126,8 @@ class DataPage(ttk.Frame):
         # An overrideredirect popup is not a child of the notebook, so it would
         # stay on top of the Raw JSON tab unless it is closed here.
         self._filters.close_popups()
-        index = self._view_tabs.index("current")
-        if index == _TAB_RAW:
+        if self._view_tabs.index("current") == _TAB_RAW:
             self._refresh_raw()
-        elif index == _TAB_CARDS:
-            self._cards.refresh()
 
     # ------------------------------------------------------------------
     # Cards
@@ -1107,6 +1140,31 @@ class DataPage(ttk.Frame):
         )
         self._cards.set_specs(self._card_specs, reset=reset)
         self._cards.select(self._selected_iid)
+        self._update_position()
+
+    def _update_position(self) -> None:
+        """Keep ``n / total`` in step with the grid."""
+        keys = [spec.key for spec in self._card_specs]
+        if self._selected_iid in keys:
+            self._position.configure(
+                text=f"{keys.index(self._selected_iid) + 1} / {len(keys)}"
+            )
+        else:
+            self._position.configure(text="")
+
+    def _select_neighbour(self, step: int) -> None:
+        """Select the entry before/after the current one (wraps around)."""
+        keys = [spec.key for spec in self._card_specs]
+        if not keys:
+            return
+        if self._selected_iid in keys:
+            index = (keys.index(self._selected_iid) + step) % len(keys)
+        else:
+            index = len(keys) - 1 if step < 0 else 0
+        key = keys[index]
+        self._cards.reveal(key)
+        self._cards.select(key)
+        self._select_card(key)
 
     def _cards_empty_message(self) -> str:
         if self.doc is None:
@@ -1283,6 +1341,7 @@ class DataPage(ttk.Frame):
     def _on_select(self) -> None:
         iid = self._selected_iid
         self._highlight_card(iid)
+        self._update_position()
         stored = self._payloads.get(iid) if iid is not None else None
         if stored == self._selected_payload:
             # Re-selecting the same row keeps the editor (and the user's
@@ -1294,6 +1353,7 @@ class DataPage(ttk.Frame):
             self._show_editor_placeholder()
             self._update_preview(None)
             return
+        self._editor_actions()
         kind = stored[0]
         if kind == "student":
             self._build_student_editor(stored[1])
@@ -1305,6 +1365,67 @@ class DataPage(ttk.Frame):
             self._build_currency_editor(stored[1])
         self._update_preview(iid)
         self._retain_images()
+        self._bind_apply(self._editor)
+
+    # ------------------------------------------------------------------
+    # Applying an edit without leaving the keyboard
+    # ------------------------------------------------------------------
+    def _editor_actions(self) -> None:
+        """Apply / Revert for the form, above the fields."""
+        bar = ttk.Frame(self._editor)
+        bar.pack(fill="x", pady=(0, 10))
+        button(
+            bar,
+            "Apply",
+            "check-lg",
+            style="success",
+            command=self._apply_current,
+            tip="Apply the edits (Enter in any field)",
+        ).pack(side="left")
+        button(
+            bar,
+            "Revert",
+            "arrow-counterclockwise",
+            style="outline",
+            command=self._revert_editor,
+            tip="Discard the unsaved edits in this form",
+        ).pack(side="left", padx=(6, 0))
+
+    def _revert_editor(self) -> None:
+        """Rebuild the form from the document, dropping unsaved edits."""
+        self._selected_payload = None  # forces _on_select to rebuild
+        self._on_select()
+
+    def _bind_apply(self, widget, seen: set[int] | None = None) -> None:
+        """Make Enter (and Ctrl+Enter) apply the edit in every editor field."""
+        seen = seen if seen is not None else set()
+        if id(widget) in seen:  # ScrolledFrame shows itself in its canvas
+            return
+        seen.add(id(widget))
+        if isinstance(widget, ttk.Entry):
+            widget.bind("<Return>", self._apply_on_enter)
+            widget.bind("<Control-Return>", self._apply_on_enter)
+        for child in widget.winfo_children():
+            self._bind_apply(child, seen)
+
+    def _apply_on_enter(self, _event=None) -> str:
+        self._apply_current()
+        return "break"
+
+    def _apply_current(self) -> None:
+        """Apply the structured editor for the selected entry (the Enter shortcut)."""
+        stored = self._payloads.get(self._selected_iid) if self._selected_iid else None
+        if stored is None:
+            return
+        kind = stored[0]
+        if kind == "student":
+            self._apply_student(stored[1])
+        elif kind == "equipment":
+            self._apply_equipment(stored[1], stored[2])
+        elif kind == "entry":
+            self._apply_entry(stored[1])
+        else:
+            self._apply_currency(stored[1])
 
     def _add_field_grid(
         self,
@@ -1522,20 +1643,12 @@ class DataPage(ttk.Frame):
         actions.pack(fill="x")
         button(
             actions,
-            "Apply",
-            "check-lg",
-            style="success",
-            command=lambda: self._apply_student(index),
-            tip="Save edits to memory",
-        ).pack(side="left")
-        button(
-            actions,
             "Remove",
             "trash3-fill",
             style="danger",
             command=lambda: self._remove_student(index),
             tip="Remove this student from the roster",
-        ).pack(side="left", padx=8)
+        ).pack(side="left")
 
     def _build_equipment_editor(self, category: str, tier: str) -> None:
         grouped = self.doc if isinstance(self.doc, dict) else {}
@@ -1582,18 +1695,11 @@ class DataPage(ttk.Frame):
         actions.grid(row=5, column=0, columnspan=3, sticky="w", pady=(10, 0))
         button(
             actions,
-            "Apply",
-            "check-lg",
-            style="success",
-            command=lambda: self._apply_equipment(category, tier),
-        ).pack(side="left")
-        button(
-            actions,
             "Remove",
             "trash3-fill",
             style="danger",
             command=lambda: self._remove_equipment(category, tier),
-        ).pack(side="left", padx=6)
+        ).pack(side="left")
 
     def _build_entry_editor(self, key: str) -> None:
         entries = self.doc if isinstance(self.doc, dict) else {}
@@ -1637,18 +1743,11 @@ class DataPage(ttk.Frame):
         actions.grid(row=row + 1, column=0, columnspan=3, sticky="w", pady=(10, 0))
         button(
             actions,
-            "Apply",
-            "check-lg",
-            style="success",
-            command=lambda: self._apply_entry(key),
-        ).pack(side="left")
-        button(
-            actions,
             "Remove",
             "trash3-fill",
             style="danger",
             command=lambda: self._remove_entry(key),
-        ).pack(side="left", padx=6)
+        ).pack(side="left")
 
     def _build_currency_editor(self, key: str) -> None:
         entries = self.doc if isinstance(self.doc, dict) else {}
@@ -1703,18 +1802,11 @@ class DataPage(ttk.Frame):
         actions.grid(row=row + 1, column=0, columnspan=3, sticky="w", pady=(10, 0))
         button(
             actions,
-            "Apply",
-            "check-lg",
-            style="success",
-            command=lambda: self._apply_currency(key),
-        ).pack(side="left")
-        button(
-            actions,
             "Remove",
             "trash3-fill",
             style="danger outline",
             command=lambda: self._remove_entry(key),
-        ).pack(side="left", padx=(8, 0))
+        ).pack(side="left")
 
     # ------------------------------------------------------------------
     # Applying edits
@@ -2085,15 +2177,42 @@ class DataPage(ttk.Frame):
             parsed = json.loads(text)
         except ValueError as exc:
             self._report_error(f"Not valid JSON: {exc}")
+            self._highlight_raw_error(exc)
             return
         if not isinstance(parsed, (dict, list)):
             self._report_error("The JSON root must be an object or an array.")
             return
+        self._raw.text.tag_remove("raw_error", "1.0", "end")
         self.doc = parsed
         self._kind_for_document()
         self._mark_dirty()
         self._render()
         self._on_log("Data tab: applied the raw JSON edit.", "info")
+
+    def _format_raw(self) -> None:
+        """Re-indent the raw text without applying it to the data."""
+        text = self._raw.text.get("1.0", "end-1c")
+        try:
+            parsed = json.loads(text) if text.strip() else self.doc
+        except ValueError as exc:
+            self._report_error(f"Not valid JSON: {exc}")
+            self._highlight_raw_error(exc)
+            return
+        widget = self._raw.text
+        widget.delete("1.0", "end")
+        widget.insert("1.0", json.dumps(parsed, indent=4, ensure_ascii=False))
+        widget.tag_remove("raw_error", "1.0", "end")
+
+    def _highlight_raw_error(self, exc: ValueError) -> None:
+        """Mark the line the JSON parser rejected (it reports lineno/colno)."""
+        lineno = getattr(exc, "lineno", None)
+        if not lineno:
+            return
+        widget = self._raw.text
+        widget.tag_remove("raw_error", "1.0", "end")
+        start = f"{lineno}.0"
+        widget.tag_add("raw_error", start, f"{lineno}.end+1c")
+        widget.see(start)
 
     def _kind_for_document(self) -> None:
         """Keep the loaded schema when the shape still matches it."""

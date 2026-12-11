@@ -2,12 +2,11 @@
 
 Package layout:
 
-- ``gui.run`` - thin entry point (``python gui/run.py``), bootstraps
-  ``sys.path``/Tcl and starts the app.
 - ``gui.app`` - the top-level window; composes the panels and owns the shared
   plumbing (log queue, child-process manager, hotkeys, dependency checks,
-  unsaved-data guards).
-- ``gui.ui`` - shared widgets and helpers (``ActionBar``, ``Page``, dialogs,
+  unsaved-data guards). Entered through the project's entry point,
+  ``python -m app`` (see the root ``app.py``).
+- ``gui.ui`` - shared widgets and helpers (``RunStrip``, ``Page``, dialogs,
   fonts, the muted style).
 - ``gui.registry`` - the runnable exporter/tool definitions and their real
   ``argparse`` options.

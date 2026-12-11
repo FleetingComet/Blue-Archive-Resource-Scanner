@@ -119,15 +119,18 @@ See the docs/website index for quick links to user and developer guides:
 
 ### Running the Scripts
 
-#### First Run & Configuration
+#### Opening the App
 
-The scanner now uses an interactive setup wizard. Run:
+`python -m app` opens the GUI. Add `--tui` for the terminal version:
 
 ```bash
-python launch.py
+python -m app            # GUI
+python -m app --tui      # terminal wizard + scanner
+python -m app --tui -e   # re-run the setup wizard (or: python -m app -e)
+python -m app --debug    # debug logging
 ```
 
-The wizard will guide you through:
+When you launch the terminal flow for the first time, the wizard guides you through:
 
 1. **Platform Selection**: Emulator (MuMu, LDPlayer, etc.), Desktop Client, or Real Device.
 2. **ADB Connection**: Lets you enter a custom IP/port. (Auto-fill ports coming soon)
@@ -141,11 +144,11 @@ Your choices are saved to `config/settings.json` and `config/screen_config.json`
 
 - **Standard Run** (uses saved settings):
   ```bash
-  python launch.py
+  python -m app
   ```
 - **Edit Configuration** (re-run wizard with current values as defaults):
   ```bash
-  python launch.py -e   # or --edit
+  python -m app -e   # or --edit
   ```
 - **Force Offline Mode** (skips network sync, runs directly):
   ```bash

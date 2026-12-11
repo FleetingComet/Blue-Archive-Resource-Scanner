@@ -2,8 +2,8 @@
 
 The argument widgets are built from :mod:`gui.registry` (which mirrors each
 module's ``argparse`` block), so a tool's page always shows the real flags,
-defaults and help strings. Running happens from the window's action bar; the
-page only describes and configures the run.
+defaults and help strings. The page's footer carries the Run button for this
+tool, next to the arguments it runs.
 """
 
 from __future__ import annotations
@@ -166,6 +166,7 @@ class ToolPage(Page):
         on_copy_grouping: Callable[[], None] | None = None,
         copy_grouping_label: str = "Copy grouping from…",
         on_notice: Callable[[str, str], None] | None = None,
+        on_run: Callable[[], None] | None = None,
         active_file: Callable[[], Path | None] | None = None,
         on_open_in_data: Callable[[Path], None] | None = None,
     ):
@@ -187,6 +188,26 @@ class ToolPage(Page):
         self._last_run = ttk.Label(card)
         self._last_run.grid(row=0, column=0, sticky="w")
         self.reset_last_run()
+
+        # The run button belongs to the tool it runs, so there is one clear
+        # button here instead of a second global one next to the scanner's.
+        self._run_button: ttk.Button | None = None
+        if on_run is not None:
+            footer = self.footer()
+            self._run_button = button(
+                footer,
+                f"Run {tool.label}",
+                "play-fill",
+                style="success",
+                command=on_run,
+                tip="Run this tool - its output streams into the log",
+            )
+            self._run_button.pack(side="left")
+            ttk.Label(
+                footer,
+                text="Arguments are validated first; output streams into the log.",
+                style=MUTED,
+            ).pack(side="left", padx=(10, 0))
 
         self._sync_command()
 
@@ -441,6 +462,11 @@ class ToolPage(Page):
 
     def set_last_run(self, text: str, tag: str = "info") -> None:
         self._last_run.configure(text=text, bootstyle=OUTCOME_STYLE.get(tag, "default"))
+
+    def set_running(self, running: bool) -> None:
+        """Disable this page's Run while any command is running."""
+        if self._run_button is not None:
+            self._run_button.configure(state="disabled" if running else "normal")
 
     def reset_last_run(self) -> None:
         self._last_run.configure(
