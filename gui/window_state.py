@@ -14,7 +14,6 @@ import tkinter as tk
 from src.core.paths import Path_Config
 
 STATE_FILE = Path_Config.CONFIG_DIR / "gui_state.json"
-VISIBLE_MARGIN = 80  # how much of a restored window must be on the desktop
 
 
 def load() -> dict:
@@ -48,12 +47,12 @@ def desktop_bounds(root: tk.Misc) -> tuple[int, int, int, int]:
     return 0, 0, root.winfo_screenwidth(), root.winfo_screenheight()
 
 
-def fit_geometry(geometry: str, bounds: tuple[int, int, int, int]) -> str | None:
-    """Fit ``geometry`` to the desktop; None if it cannot be parsed.
+def centered_geometry(geometry: str, bounds: tuple[int, int, int, int]) -> str | None:
+    """Center a ``WxH[+X+Y]`` geometry on the desktop; None if unparseable.
 
-    A saved position can point at a monitor that is gone, which looks exactly
-    like the GUI failing to start. Sizes are clamped and an unreachable
-    position is replaced by a centred one.
+    Only the size is kept from ``geometry``: the position is always computed
+    fresh, so the window opens centered and a saved position pointing at a
+    monitor that is gone can never hide the GUI. Sizes are clamped to fit.
     """
     match = re.fullmatch(r"(\d+)x(\d+)(?:([+-]\d+)([+-]\d+))?", geometry.strip())
     if match is None:
@@ -62,18 +61,7 @@ def fit_geometry(geometry: str, bounds: tuple[int, int, int, int]) -> str | None
     origin_x, origin_y, screen_w, screen_h = bounds
     width = min(max(int(match.group(1)), 400), screen_w)
     height = min(max(int(match.group(2)), 300), screen_h)
-    if match.group(3) is None:
-        return f"{width}x{height}"
-
-    x, y = int(match.group(3)), int(match.group(4))
-    reachable = (
-        origin_x + VISIBLE_MARGIN < x + width
-        and x < origin_x + screen_w - VISIBLE_MARGIN
-        and origin_y + VISIBLE_MARGIN < y + height
-        and y < origin_y + screen_h - VISIBLE_MARGIN
-    )
-    if not reachable:
-        x = origin_x + max(0, (screen_w - width) // 2)
-        y = origin_y + max(0, (screen_h - height) // 3)
+    x = origin_x + max(0, (screen_w - width) // 2)
+    y = origin_y + max(0, (screen_h - height) // 2)
     # Tk wants "-1100" (not "+-1100") for a monitor left of the origin.
     return f"{width}x{height}{x:+d}{y:+d}"

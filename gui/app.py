@@ -112,7 +112,12 @@ class ControlPanel(ttk.Window):
         # path can call it directly because the window is already up).
         self.after(100, self._apply_title_bar_when_ready)
         self.minsize(1000, 660)
-        self.geometry("1200x820")
+        self.geometry(
+            window_state.centered_geometry(
+                "1200x820", window_state.desktop_bounds(self)
+            )
+            or "1200x820"
+        )
 
         # Worker threads / child processes feed this; the Tk loop drains it.
         # Items are (text, tag); with CONTROL_TAG the text is a callable (run
@@ -834,7 +839,9 @@ class ControlPanel(ttk.Window):
         if self._log_state == LOG_EXPANDED:
             self._log_height = self._current_log_height()
         data: dict[str, object] = {
-            "geometry": self.geometry(),
+            # Size only: the window always opens centered, so the position is
+            # deliberately not remembered.
+            "geometry": self.geometry().split("+", 1)[0],
             "tab": self._tab,
             "tool": self.tools_tab.current or self._remembered_tool,
             "log_state": self._log_state,
@@ -856,20 +863,15 @@ class ControlPanel(ttk.Window):
         data = self._saved
         geometry = data.get("geometry")
         if isinstance(geometry, str) and geometry:
-            fitted = window_state.fit_geometry(
+            centered = window_state.centered_geometry(
                 geometry, window_state.desktop_bounds(self)
             )
-            if fitted is None:
+            if centered is None:
                 self._append_log(
                     f"Ignored an unreadable window geometry: {geometry!r}", "warn"
                 )
             else:
-                if fitted != geometry:
-                    self._append_log(
-                        f"Window geometry {geometry} was off-screen; opened at {fitted}.",
-                        "warn",
-                    )
-                self.geometry(fitted)
+                self.geometry(centered)
 
         if isinstance(data.get("tool"), str):
             # Remembered, not shown: the Tools tab builds the page on first use.
