@@ -9,7 +9,6 @@ artwork folder.
 
 from __future__ import annotations
 
-import logging
 import queue
 import threading
 import time
@@ -21,8 +20,9 @@ from PIL import Image, ImageChops, ImageDraw, ImageTk
 
 from gui import icons
 from src.core.paths import Path_Config
+from src.utils.log import get_logger
 
-logger = logging.getLogger("BA-Scanner")
+logger = get_logger("gui")
 
 # The extensions a local collection may use, in the order they are preferred.
 _LOCAL_SUFFIXES = (".webp", ".png", ".jpg", ".jpeg")

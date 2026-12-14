@@ -1,5 +1,4 @@
 import argparse
-import logging
 import sys
 
 from src.constant import SCREEN_GRAPH, Screen
@@ -11,8 +10,9 @@ from src.locations.space import ScriptSpace
 from src.utils.device.factory import create_device
 from src.utils.device.interfaces import DeviceController
 from src.utils.sync.data_sync_manager import DataSyncManager
+from src.utils.log import get_logger, setup_logging
 
-logger = logging.getLogger("BA-Scanner")
+logger = get_logger("main")
 
 
 def run_post_processing(visited_screens: set[Screen]):
@@ -40,6 +40,7 @@ def main():
     )
     args = parser.parse_args()
 
+    setup_logging(debug=Config.settings.debug)
     Path_Config.OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
     # Sync Data

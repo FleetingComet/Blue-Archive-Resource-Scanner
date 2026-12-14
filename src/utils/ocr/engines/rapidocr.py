@@ -1,12 +1,12 @@
-import logging
 import threading
 
 import numpy as np
 
 from rapidocr import RapidOCR
 from src.utils.ocr.engines.ocr_engine import OcrEngine
+from src.utils.log import get_logger
 
-logger = logging.getLogger("BA-Scanner")
+logger = get_logger("rapidocr")
 
 
 class RapidOcrEngine(OcrEngine):

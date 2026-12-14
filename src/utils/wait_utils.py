@@ -22,13 +22,13 @@ Usage:
         logger.warning("Never reached Home screen.")
 """
 
-import logging
 import time
 from collections.abc import Callable
 
 from src.core.config import Config
+from src.utils.log import get_logger
 
-logger = logging.getLogger("BA-Scanner")
+logger = get_logger("wait")
 
 
 def _multiplier(nav: bool) -> float:
@@ -42,7 +42,7 @@ def wait(seconds: float, nav: bool = False) -> None:
     """Sleep for `seconds`, scaled by the configured wait multipliers."""
     duration = seconds * _multiplier(nav)
     logger.debug(
-        f"[dim]wait: sleeping {duration:.2f}s (base={seconds}, nav={nav})[/dim]"
+        f"wait: sleeping {duration:.2f}s (base={seconds}, nav={nav})"
     )
     time.sleep(duration)
 
@@ -70,5 +70,5 @@ def wait_until(
             return True
         time.sleep(scaled_interval)
 
-    logger.debug(f"[yellow]wait_until: timed out after {timeout}s[/yellow]")
+    logger.debug(f"wait_until: timed out after {timeout}s")
     return False

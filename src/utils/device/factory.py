@@ -1,11 +1,11 @@
-import logging
 import sys
 
 from src.core.config import AppSettings, TargetPlatform
 from src.utils.device.adb.adb_device import ADBDevice
 from src.utils.device.interfaces import DeviceController
+from src.utils.log import get_logger
 
-logger = logging.getLogger("BA-Scanner")
+logger = get_logger("device")
 
 
 def create_device(settings: AppSettings) -> DeviceController:

@@ -1,5 +1,4 @@
 import concurrent.futures
-import logging
 import traceback
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -16,8 +15,9 @@ from src.utils.ocr.extract import (
     extract_owned_count,
 )
 from src.utils.ocr.student_fields import STUDENT_FIELDS
+from src.utils.log import get_logger
 
-logger = logging.getLogger("BA-Scanner")
+logger = get_logger("workers")
 
 
 class ItemResult(TypedDict):

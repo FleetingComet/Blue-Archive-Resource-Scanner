@@ -1,4 +1,3 @@
-import logging
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from enum import StrEnum
@@ -11,6 +10,7 @@ from src.utils.data.processors.currency import CurrencyProcessor
 from src.utils.data.processors.equipment import EquipmentProcessor
 from src.utils.data.processors.item import ItemProcessor
 from src.utils.data.processors.student import StudentProcessor
+from src.utils.log import get_logger
 
 if TYPE_CHECKING:
     from src.locations.space import ScriptSpace
@@ -152,7 +152,7 @@ def enabled_screens_from_config(screens: dict) -> dict[Screen, None]:
         try:
             screen = Screen(name)
         except ValueError:
-            logging.getLogger("BA-Scanner").warning(
+            get_logger("constant").warning(
                 f"Ignoring unknown screen in config: {name!r}"
             )
             continue

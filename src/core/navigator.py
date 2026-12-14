@@ -1,11 +1,10 @@
-import logging
 from dataclasses import dataclass
 
 from src.constant import KNOWN_SCREENS, MENU_TAB_KEYWORDS, TEMPLATE_BUTTONS, Screen
 from src.core.area import Location, Region
 from src.core.config import Config
 from src.core.paths import Path_Config
-from src.enums.ExtractionMode import ExtractionMode
+from src.enums.extraction_mode import ExtractionMode
 from src.locations.space import ScriptSpace
 from src.utils.data.text_matcher import find_closest
 from src.utils.device.interfaces import DeviceController
@@ -14,8 +13,9 @@ from src.utils.ocr.matchers import find_template_location
 from src.utils.ocr.ocr_helper import extract_text
 from src.utils.ocr.preprocessor import preprocess_image_for_ocr
 from src.utils.wait_utils import wait, wait_until
+from src.utils.log import get_logger
 
-logger = logging.getLogger("BA-Scanner")
+logger = get_logger("navigator")
 
 
 @dataclass
@@ -123,7 +123,7 @@ class ScreenNavigator:
                 )
                 return NavigationResult(success=True, screen_detected="Home")
 
-        logger.debug(f"[red]ensure_at_home: failed after {max_attempts} attempts[/red]")
+        logger.debug(f"ensure_at_home: failed after {max_attempts} attempts")
         return NavigationResult(success=False, error_msg="Failed to reach Home")
 
     def ensure_menu_state(
@@ -134,7 +134,7 @@ class ScreenNavigator:
             return NavigationResult(success=True, screen_detected="MenuStateOK")
 
         action = "Opening" if should_open else "Closing"
-        logger.info(f"[bold yellow]{action} Menu Tab[/bold yellow]")
+        logger.info(f"{action} Menu Tab")
 
         for _ in range(max_attempts):
             self.press_menu_tab()
@@ -152,7 +152,7 @@ class ScreenNavigator:
                 )
 
         error_msg = f"Failed to {'open' if should_open else 'close'} Menu Tab after {max_attempts} attempts"
-        logger.error(f"[red]{error_msg}[/red]")
+        logger.error(error_msg)
         return NavigationResult(success=False, error_msg=error_msg)
 
     def navigate_to_target(self, location: str, in_menu_tab: bool) -> NavigationResult:
@@ -227,7 +227,7 @@ class ScreenNavigator:
         ).lower()
         keywords = MENU_TAB_KEYWORDS[Config.settings.language]
         is_open = any(kw in text for kw in keywords)
-        logger.debug(f"[dim]is_menu_tab_open: text={text!r} -> {is_open}[/dim]")
+        logger.debug(f"is_menu_tab_open: text={text!r} -> {is_open}")
         return is_open
 
     def determine_button(self, name: str) -> Region | None:

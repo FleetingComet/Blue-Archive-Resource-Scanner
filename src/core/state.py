@@ -1,11 +1,8 @@
-import datetime
-import logging
 import os
 import time
 from enum import Enum, auto
 
 from rich.console import Console
-from rich.logging import RichHandler
 from rich.progress import (
     BarColumn,
     Progress,
@@ -29,7 +26,7 @@ from src.core.navigator import ScreenNavigator
 from src.core.paths import Path_Config
 from src.locations.space import ScriptSpace
 from src.utils.data.io import read_json_or
-from src.utils.log.plain_text_formatter import PlainTextFormatter
+from src.utils.log import get_logger, setup_logging
 from src.utils.wait_utils import wait
 
 
@@ -66,43 +63,8 @@ class ScreenState:
         self.current_state = NavState.INIT
         self.target_screen: Screen | None = None
 
-        self._init_logging()
-
-    def _init_logging(self):
-        self.logger = logging.getLogger("BA-Scanner")
-        self.logger.setLevel(logging.DEBUG if Config.settings.debug else logging.INFO)
-
-        # Clear existing handlers to prevent duplicate logs on re-init
-        if self.logger.handlers:
-            self.logger.handlers.clear()
-
-        rich_handler = RichHandler(
-            console=self.console,
-            show_path=False,
-            rich_tracebacks=True,
-            markup=True,
-            omit_repeated_times=False,
-        )
-        # Console format: only the message (Rich adds the timestamp column itself)
-        rich_handler.setFormatter(logging.Formatter("%(message)s"))
-
-        log_path = (
-            Path_Config.LOGS_DIR / f"{datetime.date.today()}_scanner.log"
-        )  # I don't need timezone aware date because it lives in your local filesystem
-        file_handler = logging.FileHandler(log_path, encoding="utf-8")
-
-        file_format = logging.Formatter(
-            fmt="%(asctime)s | %(levelname)-8s | %(message)s",
-            datefmt="%Y-%m-%d %H:%M:%S",
-        )
-
-        file_handler.setFormatter(
-            PlainTextFormatter(file_format._fmt, file_format.datefmt)
-        )
-
-        self.logger.addHandler(rich_handler)
-        self.logger.addHandler(file_handler)
-        self.logger.propagate = False
+        setup_logging(debug=Config.settings.debug)
+        self.logger = get_logger("state")
 
     @staticmethod
     def _load_config(path: str) -> dict[Screen, ScreenSpec]:
@@ -124,8 +86,8 @@ class ScreenState:
     @retry(
         stop=stop_after_attempt(3),
         wait=wait_fixed(2),
-        before_sleep=lambda rs: logging.getLogger("BA-Scanner").warning(
-            f"[bold red]⚠ Match Failed.[/bold red] Retrying... (Attempt {rs.attempt_number}/3)"
+        before_sleep=lambda rs: get_logger("state").warning(
+            f"⚠ Match Failed. Retrying... (Attempt {rs.attempt_number}/3)"
         ),
     )
     def _safe_navigate(self, spec: ScreenSpec):
@@ -168,7 +130,7 @@ class ScreenState:
         """
 
         state = self.current_state
-        self.logger.debug(f"[dim]_transition: entering state={state.name}[/dim]")
+        self.logger.debug(f"_transition: entering state={state.name}")
 
         if state == NavState.INIT:
             progress.update(
@@ -185,7 +147,7 @@ class ScreenState:
             # If current screen is enabled in config, set as target immediately
             if detected is not None and detected in self.config:
                 self.logger.info(
-                    f"[bold green]Starting from current screen:[/bold green] {detected}"
+                    f"Starting from current screen: {detected}"
                 )
                 self.target_screen = detected
                 progress.update(
@@ -220,7 +182,7 @@ class ScreenState:
             try:
                 if self._already_at_target(spec):
                     self.logger.info(
-                        f"[bold green]Already on[/bold green] {spec.screen}. Skipping navigation."
+                        f"Already on {spec.screen}. Skipping navigation."
                     )
                     if spec.home_screen:
                         self.navigator.ensure_menu_state(should_open=False)
@@ -247,7 +209,7 @@ class ScreenState:
                 return NavState.PROCESSING
             except Exception as e:  # noqa: BLE001
                 self.logger.error(
-                    f"[bold red]Error:[/bold red] Abandoning {self.target_screen} - {e!s}"
+                    f"Error: Abandoning {self.target_screen} - {e!s}"
                 )
                 self.attempted.add(self.target_screen)
                 progress.advance(task_id)
@@ -270,7 +232,7 @@ class ScreenState:
                 # sub-screen. The container only counts as read once that
                 # sub-screen has actually been scanned.
                 self.logger.info(
-                    f"[bold blue]Reached {spec.screen} List.[/bold blue] Entering detail view..."
+                    f"Reached {spec.screen} List. Entering detail view..."
                 )
                 res = self.navigator.navigate_to_target(
                     self.config[children[0]].menu_location, in_menu_tab=False
@@ -280,14 +242,14 @@ class ScreenState:
                 progress.advance(task_id)
                 if not res.success:
                     self.logger.warning(
-                        f"[bold red]Entering {children[0]} failed; skipping post-processing.[/bold red]"
+                        f"Entering {children[0]} failed; skipping post-processing."
                     )
                     return NavState.CHECKING_CONTEXT
                 # Force the sub-screen as target so the scan cannot get derailed.
                 self.target_screen = children[0]
                 return NavState.NAVIGATING
 
-            self.logger.info(f"[bold yellow]Scanning[/bold yellow] {spec.screen}...")
+            self.logger.info(f"Scanning {spec.screen}...")
             success = (
                 spec.scan(self.navigator.device, self.space, spec)
                 if spec.scan is not None
@@ -298,7 +260,7 @@ class ScreenState:
 
             if not success:
                 self.logger.warning(
-                    f"[bold red]Scan of {spec.screen} failed; skipping post-processing.[/bold red]"
+                    f"Scan of {spec.screen} failed; skipping post-processing."
                 )
                 return NavState.CHECKING_CONTEXT
 

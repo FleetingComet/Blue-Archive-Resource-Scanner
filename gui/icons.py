@@ -2,13 +2,13 @@
 
 from __future__ import annotations
 
-import logging
 
 from PIL import Image
 
 from src.core.paths import Path_Config
+from src.utils.log import get_logger
 
-logger = logging.getLogger("BA-Scanner")
+logger = get_logger("gui")
 
 ITEM_DIR = "item/icon/"
 EQUIPMENT_DIR = "equipment/icon/"

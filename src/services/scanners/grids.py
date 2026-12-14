@@ -1,4 +1,3 @@
-import logging
 from functools import partial
 
 import cv2
@@ -19,8 +18,9 @@ from src.utils.ocr.color_util import retain_colors
 from src.utils.ocr.extract import crop_image
 from src.utils.ocr.text_util import normalize_value
 from src.utils.wait_utils import wait
+from src.utils.log import get_logger
 
-logger = logging.getLogger("BA-Scanner")
+logger = get_logger("grids")
 
 
 def item_grid(
@@ -81,7 +81,7 @@ def item_grid(
 
         slots = process_grid(grid, grid_region, space.transform)
 
-        logger.debug(f"[dim]item_grid: found {len(slots)} slots[/dim]")
+        logger.debug(f"item_grid: found {len(slots)} slots")
 
         # If no items are found at all, we're done
         if not slots:

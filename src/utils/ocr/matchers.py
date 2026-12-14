@@ -1,12 +1,12 @@
-import logging
 from pathlib import Path
 
 import cv2
 import numpy as np
 
 from src.core.area import Region
+from src.utils.log import get_logger
 
-logger = logging.getLogger("BA-Scanner")
+logger = get_logger("matchers")
 
 
 # * Will leave this here, maybe we can use this in future
@@ -67,7 +67,7 @@ def match_image_using_directory(
                 if max_value >= 0.99:
                     break
         except cv2.error as e:
-            logger.error(f"[red]Matcher: {e}[/red]")
+            logger.error(f"Matcher: {e}")
             continue
 
     if current_max_value >= threshold:

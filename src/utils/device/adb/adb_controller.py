@@ -1,4 +1,3 @@
-import logging
 import platform
 import re
 import subprocess
@@ -7,6 +6,8 @@ import time
 
 import cv2
 import numpy as np
+
+from src.utils.log import get_logger
 
 # ADB stuffs blablba
 # Default address for emulators reachable on the local machine (MuMu uses 16384).
@@ -73,7 +74,7 @@ class ADBController:
         if not serial or not serial.strip():
             raise ValueError("ADBController requires a non-empty serial/target.")
         self.serial = serial.strip()
-        self.logger = logging.getLogger(__name__)
+        self.logger = get_logger("adb")
 
     @property
     def device_id(self) -> str:

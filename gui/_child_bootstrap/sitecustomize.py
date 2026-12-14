@@ -18,7 +18,6 @@ Why:
   below stays records-only.
 """
 
-import functools
 import os
 import sys
 import threading
@@ -115,26 +114,6 @@ def _send_live_frames_to_gui() -> None:
     rich.live.Live.refresh = refresh
 
 
-def _drop_child_timestamps() -> None:
-    """Let the panel own the timestamps.
-
-    Rich stamps every record with its own clock, and the panel prefixes its
-    time too, so each line carried two times. The panel's "Timestamps" toggle
-    is the single source of truth; the scanner's file log keeps its format.
-    """
-    import rich.logging
-
-    original_init = rich.logging.RichHandler.__init__
-
-    @functools.wraps(original_init)
-    def __init__(self, *args, **kwargs):
-        kwargs.setdefault("show_time", False)
-        original_init(self, *args, **kwargs)
-
-    rich.logging.RichHandler.__init__ = __init__
-
-
 if os.environ.get("BA_SCANNER_GUI") == "1":
     _force_ansi_console()
-    _drop_child_timestamps()
     _send_live_frames_to_gui()

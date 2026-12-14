@@ -9,7 +9,6 @@ without a device or OCR.
 import dataclasses
 import io
 import json
-import logging
 from functools import partial
 from types import SimpleNamespace
 
@@ -89,11 +88,9 @@ def make_state(tmp_path, monkeypatch):
     monkeypatch.setattr(
         state_module, "Console", lambda: Console(file=io.StringIO())
     )
-    monkeypatch.setattr(
-        ScreenState,
-        "_init_logging",
-        lambda self: setattr(self, "logger", logging.getLogger("test")),
-    )
+    # No real console/file logging during tests: the state machine only needs
+    # a logger, so the setup itself is replaced.
+    monkeypatch.setattr(state_module, "setup_logging", lambda **kwargs: None)
 
     def _make(enabled: list[Screen], navigator: FakeNavigator | None = None):
         config_file = tmp_path / "screen_config.json"

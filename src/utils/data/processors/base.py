@@ -1,12 +1,12 @@
-import logging
 from dataclasses import fields
 from pathlib import Path
 from typing import Any
 
 from src.utils.data.io import read_json, read_json_or, write_json
 from src.utils.data.text_matcher import find_closest
+from src.utils.log import get_logger
 
-logger = logging.getLogger("BA-Scanner")
+logger = get_logger("processors")
 
 
 class BaseProcessor:
@@ -70,4 +70,4 @@ class BaseProcessor:
         owned_data = self.load_owned_data()
         result = self.map_data(items, owned_data)
         self.save_result(result)
-        logger.info(f"Data saved to [bold cyan]{self.output_file}[/bold cyan]")
+        logger.info(f"Data saved to {self.output_file}")

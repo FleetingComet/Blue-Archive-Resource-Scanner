@@ -1,4 +1,3 @@
-import logging
 
 import cv2
 import numpy as np
@@ -19,8 +18,9 @@ from src.utils.ocr.ocr_helper import extract_text, extract_text_talent
 from src.utils.ocr.preprocessor import preprocess_image_for_ocr
 from src.utils.ocr.star_util import count_blue_stars_adaptive, count_stars
 from src.utils.ocr.text_util import get_tier_level
+from src.utils.log import get_logger
 
-logger = logging.getLogger("BA-Scanner")
+logger = get_logger("extract")
 
 
 def crop_image(image, region: Region, transform: ScriptTransform) -> np.ndarray:
@@ -73,13 +73,13 @@ def extract_from_region(
 
     def done(value):
         """Log one outcome line, attributable to its mode and region."""
-        logger.debug(f"[dim]extract_from_region: {label} -> {value!r}[/dim]")
+        logger.debug(f"extract_from_region: {label} -> {value!r}")
         return value
 
     crop_img = crop_image(image, region, transform)
 
     if crop_img is None:
-        logger.debug("[yellow]extract_from_region: empty crop, aborting[/yellow]")
+        logger.debug("extract_from_region: empty crop, aborting")
         return done(None)
 
     # * Non OCR Counting (shape-based, not text-based)

@@ -1,4 +1,3 @@
-import logging
 from functools import partial
 
 import numpy as np
@@ -7,7 +6,7 @@ from rich.markup import escape
 from src.constant import MAX_STUDENT_CAPTURES
 from src.core.config import Config
 from src.core.paths import Path_Config
-from src.enums.ExtractionMode import ExtractionMode
+from src.enums.extraction_mode import ExtractionMode
 from src.locations.space import ScriptSpace
 from src.services.workers import run_ocr, student_ocr_worker
 from src.utils.data.io import write_json
@@ -16,8 +15,9 @@ from src.utils.data.student_skill_helper import map_student_data_to_character
 from src.utils.device.interfaces import DeviceController
 from src.utils.matching import identify_student
 from src.utils.ocr.extract import extract_from_region
+from src.utils.log import get_logger
 
-logger = logging.getLogger("BA-Scanner")
+logger = get_logger("students")
 
 
 def get_student_info(
@@ -74,7 +74,7 @@ def get_student_info(
         # wait(0.5) # ?? Do I need this?
 
         if Config.settings.debug and len(captured_images) >= 5:
-            logger.debug("[dim]get_student_info: debug mode, stopping early[/dim]")
+            logger.debug("get_student_info: debug mode, stopping early")
             break
     else:
         # The loop ran the full limit without seeing the first student again.
@@ -100,7 +100,7 @@ def get_student_info(
 
     for r in results:
         name, current_data = map_student_data_to_character(r)
-        logger.debug(f"[dim]Mapped student {name!r}: {current_data}[/dim]")
+        logger.debug(f"Mapped student {name!r}: {current_data}")
         student_id = r.get("id")
         key: int | str = student_id if student_id is not None else name
         if key not in seen_keys:

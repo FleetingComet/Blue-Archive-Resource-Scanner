@@ -1,4 +1,3 @@
-import logging
 from itertools import count
 from pathlib import Path
 
@@ -6,8 +5,9 @@ import cv2
 import numpy as np
 
 from src.core.paths import Path_Config
+from src.utils.log import get_logger
 
-logger = logging.getLogger("BA-Scanner")
+logger = get_logger("stars")
 
 # Debug images are per student and would overwrite each other, so each call
 # gets its own numbered file under logs/debug/.
