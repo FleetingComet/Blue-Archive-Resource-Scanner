@@ -148,6 +148,9 @@ def test_screenshot_extraction(image_path: Path, set_game_area, monkeypatch):
     if image_path.name == "student_info.png":
         name, current_data = map_student_data_to_character(result)
         current_data["name"] = name
+        current_data["id"] = result.get("id")
+        current_data["BulletType"] = result.get("BulletType")
+        current_data["ArmorType"] = result.get("ArmorType")
     else:
         name = result["name"]
         count = result["count"]

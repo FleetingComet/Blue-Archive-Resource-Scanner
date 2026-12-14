@@ -13,11 +13,16 @@ class ItemProcessor(BaseProcessor):
     def map_data(self, items: list[Item], name_map: dict) -> dict:
         available_names = set(name_map)
 
-        return {
-            item.id: self.get_closest_value(
-                item.name,
-                name_map,
-                available_names=available_names,
-            )
-            for item in items
-        }
+        result = {}
+        for item in items:
+            # Ask with the database name, not only the item's own name: an
+            # owned name that is a fuzzy variant of a sibling ("Low-Purity"
+            # vs "High-Purity") can claim the owned entry first, and with
+            # available_names it would then be gone for the real item.
+            value = self.get_closest_value(item.name, name_map)
+            if not value:
+                value = self.get_closest_value(
+                    item.name, name_map, available_names=available_names
+                )
+            result[item.id] = value
+        return result

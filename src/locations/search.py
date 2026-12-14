@@ -26,6 +26,13 @@ class SearchPattern(Enum):
             max_wide=cxy(Region(81, -187, 671, 512)),
         )  # Region(x=660, y=150, width=572, height=530)
 
+        # The detail panel's item artwork (matched against the icon collection).
+        ICON = AspectRegion(
+            standard=by(Region(311, -456, 118, 106)),
+            wide_18_9=by(Region(356, -463, 123, 111)),
+            max_wide=by(Region(410, -464, 123, 110)),
+        )
+
     class ITEM(Enum):
         # NAME = Region(55 - 5, 480 - 5, 430, 70)
         NAME = AspectRegion(
@@ -45,6 +52,13 @@ class SearchPattern(Enum):
             wide_18_9=cxy(Region(39, -191, 652, 428)),
             max_wide=cxy(Region(82, -187, 669, 420)),
         )  # Region(x=663, y=150, width=573, height=450)
+
+        # The detail panel's item artwork (matched against the icon collection).
+        ICON = AspectRegion(
+            standard=by(Region(311, -456, 118, 106)),
+            wide_18_9=by(Region(356, -463, 123, 111)),
+            max_wide=by(Region(410, -464, 123, 110)),
+        )
 
     # AP = Region(475, 20, 102, 35)  # -10 from true value idk why
     AP = AspectRegion(
@@ -71,6 +85,20 @@ class StudentSearchPattern(Enum):
         standard=by(Region(72, -170, 188, 44)),
         wide_18_9=by(Region(81, -191, 212, 50)),
         max_wide=by(Region(85, -196, 219, 51)),
+    )
+
+    # The student portrait (matched against student/collection/<id>.webp).
+    PORTRAIT = AspectRegion(
+        standard=by(Region(201, -633, 250, 279)),
+        wide_18_9=by(Region(226, -667, 284, 316)),
+        max_wide=by(Region(276, -675, 290, 324)),
+    )
+
+    # The attack/armour type under the portrait (colour-coded bars).
+    COMBAT_TYPES = AspectRegion(
+        standard=by(Region(181, -103, 115, 87)),
+        wide_18_9=by(Region(204, -114, 128, 95)),
+        max_wide=by(Region(213, -117, 131, 97)),
     )
 
     LEVEL = AspectRegion(

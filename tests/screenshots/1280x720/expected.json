@@ -1,6 +1,9 @@
 {
     "student_info.png": {
         "name": "Wakamo",
+        "id": 10033,
+        "BulletType": "Mystic",
+        "ArmorType": "Light",
         "level": "90",
         "bond": [
             25,

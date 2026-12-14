@@ -29,7 +29,13 @@ class StudentProcessor(BaseProcessor):
 
         mapped = {"characters": []}
         for char in owned_data.get("characters", []):
-            student_id = self._get_student_id(char["name"], name_to_id)
+            # The image matcher can identify the student directly; only fall
+            # back to matching the OCR name when no id was saved.
+            student_id = (
+                str(char["id"])
+                if char.get("id") is not None
+                else self._get_student_id(char["name"], name_to_id)
+            )
             mapped["characters"].append(
                 {
                     "id": student_id,

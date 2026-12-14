@@ -8,6 +8,8 @@ from typing import TypedDict
 import numpy as np
 
 from src.locations.space import ScriptSpace
+from src.utils.data.student_matching import index_students
+from src.utils.matching import identify_icon, identify_student
 from src.utils.ocr.extract import (
     extract_from_region,
     extract_item_name,
@@ -21,6 +23,7 @@ logger = logging.getLogger("BA-Scanner")
 class ItemResult(TypedDict):
     name: str | None
     count: str | None
+    icon: str | None
 
 
 @dataclass(frozen=True)
@@ -114,26 +117,53 @@ def item_ocr_worker(
     if image is None:
         return None
 
+    kind = "equipment" if str(grid_type).lower() == "equipment" else "item"
+    name = extract_item_name(image, space, grid_type)
+    match = identify_icon(image, space, kind, name=name)
+
     return {
-        "name": extract_item_name(image, space, grid_type),
+        "name": name,
         "count": extract_owned_count(image, space, grid_type),
+        "icon": match.icon if match else None,
     }
+
+
+def _student_name(student_id: int) -> str | None:
+    """Database name of a student id, if the id is known."""
+    by_id, _ = index_students()
+    return (by_id.get(student_id) or {}).get("name")
 
 
 def student_ocr_worker(image: np.ndarray, space: ScriptSpace):
     """Runs full student OCR on a single saved screenshot.
 
     The fields (and therefore the result keys) come from ``STUDENT_FIELDS``,
-    the same table the mapping helper consumes.
+    the same table the mapping helper consumes. Image matching adds the
+    student id and the colour-coded combat types, which the text path cannot
+    read reliably.
     """
     if image is None:
         return None
 
     transform = space.transform
 
-    return {
+    result = {
         field.key: extract_from_region(
             image, field.region(space), transform, mode=field.mode
         )
         for field in STUDENT_FIELDS
     }
+
+    match = identify_student(image, space, name=result.get("Name"))
+    result["id"] = match.student_id
+    # The picture named the student exactly: use the database spelling of the
+    # name (the OCR text is only a hint, and may be misspelled).
+    if match.student_id is not None and not match.from_name:
+        result["Name"] = _student_name(match.student_id) or result.get("Name")
+
+    # Read inside identify_student: the types help tell alternate styles
+    # apart, so they come back with the match instead of being read twice.
+    result["BulletType"] = match.bullet_type
+    result["ArmorType"] = match.armor_type
+
+    return result

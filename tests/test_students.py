@@ -88,11 +88,13 @@ def test_student_fields_have_one_stored_key_each():
 def test_worker_keys_match_mapping_keys(set_game_area, monkeypatch):
     """The OCR worker and the mapping helper share one field vocabulary.
 
-    Every key the worker emits must be required by the mapping (dropping any
-    one fails loudly), and the mapping must not read a key the worker lacks
-    (the full result maps without a KeyError).
+    Every key declared in ``STUDENT_FIELDS`` must be required by the mapping
+    (dropping any one fails loudly), and the mapping must not read a key the
+    worker lacks (the full result maps without a KeyError). Extra worker keys
+    (the matched id, combat types) are not part of the mapping contract.
     """
     from src.services import workers
+    from src.utils.ocr.student_fields import STUDENT_FIELDS
 
     space = set_game_area(1280, 720)
     monkeypatch.setattr(
@@ -105,7 +107,9 @@ def test_worker_keys_match_mapping_keys(set_game_area, monkeypatch):
     assert result is not None
     map_student_data_to_character(result)  # no KeyError
 
-    for key in result:
-        partial_result = {k: v for k, v in result.items() if k != key}
+    for field in STUDENT_FIELDS:
+        partial_result = {k: v for k, v in result.items() if k != field.key}
         with pytest.raises(KeyError):
             map_student_data_to_character(partial_result)
+
+    assert {"id", "BulletType", "ArmorType"} <= set(result)
