@@ -11,7 +11,7 @@ from functools import partial
 from typing import Any
 
 from src.core.area import Region
-from src.enums.ExtractionMode import ExtractionMode
+from src.enums.extraction_mode import ExtractionMode
 from src.locations.space import ScriptSpace
 from src.utils.ocr.text_util import normalize_skill_value, normalize_value
 

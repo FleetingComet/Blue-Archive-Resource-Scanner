@@ -22,9 +22,9 @@ Usage:
         logger.warning("Never reached Home screen.")
 """
 
-from collections.abc import Callable
 import logging
 import time
+from collections.abc import Callable
 
 from src.core.config import Config
 

@@ -8,7 +8,7 @@ from src.core.area import Region
 from src.core.config import Config
 from src.core.paths import Path_Config
 from src.core.script_transform import ScriptTransform
-from src.enums.ExtractionMode import ExtractionMode
+from src.enums.extraction_mode import ExtractionMode
 from src.locations.space import ScriptSpace
 from src.utils.data.text_matcher import find_closest
 from src.utils.ocr.color_util import (

@@ -1,7 +1,7 @@
 import cv2
 import numpy as np
 
-from src.enums.ExtractionMode import ExtractionMode
+from src.enums.extraction_mode import ExtractionMode
 from src.utils.ocr.color_util import remove_colors, remove_non_white, retain_colors
 
 
