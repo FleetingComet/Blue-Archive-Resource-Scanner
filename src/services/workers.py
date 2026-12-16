@@ -6,6 +6,7 @@ from typing import TypedDict
 
 import numpy as np
 
+from src.core.run_control import run_control
 from src.locations.space import ScriptSpace
 from src.utils.data.student_matching import index_students
 from src.utils.matching import identify_icon, identify_student
@@ -80,6 +81,7 @@ def run_ocr_batch[Image, T](
 
         # Iterate in submission order (not as_completed) for determinism.
         for index, future in enumerate(futures):
+            run_control.check()  # a pause holds collection here
             try:
                 data = future.result()
             except Exception:  # noqa: BLE001

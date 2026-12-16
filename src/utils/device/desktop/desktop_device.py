@@ -1,6 +1,7 @@
 import pyautogui
 
 from src.core.area import Size
+from src.core.run_control import run_control
 from src.core.script_transform import ScriptTransform
 from src.utils.device.desktop.window_manager import WindowManager
 from src.utils.device.interfaces import DeviceController
@@ -28,9 +29,11 @@ class DesktopDevice(DeviceController):
         return True
 
     def capture_screenshot(self):
+        run_control.check()
         return self.wm.get_screenshot()
 
     def tap(self, x, y, _duration_ms=100):
+        run_control.check()
         dx, dy = self.transform.to_device(x, y)
 
         # Add window position on monitor
@@ -42,6 +45,7 @@ class DesktopDevice(DeviceController):
         return True
 
     def swipe(self, x1, y1, x2, y2, duration_ms=500):
+        run_control.check()
         dx1, dy1 = self.transform.to_device(x1, y1)
         dx2, dy2 = self.transform.to_device(x2, y2)
 

@@ -24,6 +24,7 @@ from src.constant import (
 from src.core.config import Config
 from src.core.navigator import ScreenNavigator
 from src.core.paths import Path_Config
+from src.core.run_control import run_control
 from src.locations.space import ScriptSpace
 from src.utils.data.io import read_json_or
 from src.utils.log import get_logger, setup_logging
@@ -290,6 +291,7 @@ class ScreenState:
             task_id = progress.add_task("[cyan]Initializing...", total=len(self.config))
 
             while self.current_state not in (NavState.COMPLETED, NavState.FAILED):
+                run_control.check()  # a pause holds the loop here
                 self.current_state = self._transition(progress, task_id)
                 time.sleep(0.1)  # Yield slightly to avoid tight loops
 

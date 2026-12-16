@@ -26,6 +26,7 @@ import time
 from collections.abc import Callable
 
 from src.core.config import Config
+from src.core.run_control import run_control
 from src.utils.log import get_logger
 
 logger = get_logger("wait")
@@ -39,12 +40,15 @@ def _multiplier(nav: bool) -> float:
 
 
 def wait(seconds: float, nav: bool = False) -> None:
-    """Sleep for `seconds`, scaled by the configured wait multipliers."""
+    """Sleep for `seconds`, scaled by the configured wait multipliers.
+
+    The sleep pauses with the run: while paused, no time passes.
+    """
     duration = seconds * _multiplier(nav)
     logger.debug(
         f"wait: sleeping {duration:.2f}s (base={seconds}, nav={nav})"
     )
-    time.sleep(duration)
+    run_control.sleep(duration)
 
 
 def wait_until(
@@ -56,7 +60,8 @@ def wait_until(
     """
     Poll `condition()` (a zero-arg callable returning bool) until it's True
     or `timeout` seconds pass. Both timeout and interval are scaled by the
-    same wait multipliers as `wait()`.
+    same wait multipliers as `wait()`. Time spent paused does not count
+    against `timeout`.
 
     Returns:
         True if `condition()` became True, False if it timed out.
@@ -65,10 +70,17 @@ def wait_until(
     deadline = time.monotonic() + timeout * mult
     scaled_interval = interval * mult
 
-    while time.monotonic() < deadline:
+    while True:
+        before = time.monotonic()
+        run_control.check()  # may block while paused
+        deadline += time.monotonic() - before  # paused time doesn't count
+
+        now = time.monotonic()
+        if now >= deadline:
+            break
         if condition():
             return True
-        time.sleep(scaled_interval)
+        run_control.sleep(min(scaled_interval, deadline - now))
 
     logger.debug(f"wait_until: timed out after {timeout}s")
     return False

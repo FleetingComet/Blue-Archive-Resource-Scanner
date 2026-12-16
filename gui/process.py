@@ -301,7 +301,7 @@ class ProcessManager:
             self._process = subprocess.Popen(
                 cmd,
                 cwd=str(_project_root()),
-                stdin=subprocess.DEVNULL,
+                stdin=subprocess.PIPE,
                 stdout=subprocess.PIPE,
                 stderr=subprocess.STDOUT,
                 text=True,
@@ -320,6 +320,22 @@ class ProcessManager:
         self._started = time.time()
         self._user_stopped = False
         threading.Thread(target=self._pump, args=(self._process,), daemon=True).start()
+        return True
+
+    def send(self, command: str) -> bool:
+        """Write one command line to the running child's input.
+
+        The scanner listens there for ``pause`` / ``resume``
+        (see ``src/core/run_control.py``). False when nothing is running.
+        """
+        process = self._process
+        if process is None or process.stdin is None or process.poll() is not None:
+            return False
+        try:
+            process.stdin.write(command + "\n")
+            process.stdin.flush()
+        except (OSError, ValueError):
+            return False
         return True
 
     def stop(self, *, user_initiated: bool = True) -> None:
@@ -392,6 +408,11 @@ class ProcessManager:
         finally:
             self._cancel_kill_timer()
             code = process.wait()
+            if process.stdin is not None:
+                try:
+                    process.stdin.close()
+                except (OSError, ValueError):
+                    pass
             self._process = None
             text, tag = outcome(
                 self._label, code, self._user_stopped, time.time() - self._started

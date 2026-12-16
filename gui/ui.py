@@ -215,7 +215,7 @@ class RunStrip(ttk.Frame):
     so this strip never makes the user pick between two Run buttons.
     """
 
-    def __init__(self, master, *, on_run_scanner, on_stop):
+    def __init__(self, master, *, on_run_scanner, on_stop, on_pause):
         super().__init__(master, padding=(16, 2, 16, 8))
         self.scanner_run = button(
             self,
@@ -223,7 +223,14 @@ class RunStrip(ttk.Frame):
             "radar",
             style="primary",
             command=on_run_scanner,
-            tip="Run main.py with the saved settings (F5) - works from any tab",
+            tip="Run main.py with the saved settings (F5) - F5 pauses/resumes while running",
+        )
+        self.pause = button(
+            self,
+            "Pause",
+            "pause-fill",
+            command=on_pause,
+            tip="Pause or resume the running command (F5)",
         )
         self.stop = button(
             self,
@@ -233,13 +240,23 @@ class RunStrip(ttk.Frame):
             command=on_stop,
             tip="Stop the running command (F2 / Esc)",
         )
+        self.pause.configure(state="disabled")
         self.stop.configure(state="disabled")
         self.scanner_run.pack(side="left")
+        self.pause.pack(side="left", padx=(6, 0))
         self.stop.pack(side="left", padx=(6, 0))
 
-    def set_running(self, running: bool) -> None:
+    def set_running(self, running: bool, pausable: bool = True) -> None:
         self.scanner_run.configure(state="disabled" if running else "normal")
+        self.pause.configure(
+            state="normal" if running and pausable else "disabled"
+        )
         self.stop.configure(state="normal" if running else "disabled")
+        if not running:
+            self.set_paused(False)
+
+    def set_paused(self, paused: bool) -> None:
+        self.pause.configure(text="Resume" if paused else "Pause")
 
 
 class Page(ttk.Frame):

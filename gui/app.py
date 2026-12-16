@@ -149,6 +149,7 @@ class ControlPanel(ttk.Window):
         self._log_height: int | None = None  # expanded height in pixels
         self._running_tool: str | None = None  # key of the tool being run, if any
         self._running_kind: str | None = None  # "scanner" | "tool"
+        self._paused = False  # the running command was paused by the user
         self._data_dirty = False
 
         self._build_ui()
@@ -160,8 +161,8 @@ class ControlPanel(ttk.Window):
         self._append_log(f"Project root: {Path_Config.PROJECT_ROOT}", "dim")
         self._append_log(f"Python: {sys.executable}", "dim")
         self._append_log(
-            "Hotkeys: F5 scanner · F2/Esc stop · Ctrl+1/2/3 tabs · Ctrl+F find "
-            "· Ctrl+, settings · Ctrl+O output · Ctrl+L log",
+            "Hotkeys: F5 scanner/pause · F2/Esc stop · Ctrl+1/2/3 tabs "
+            "· Ctrl+F find · Ctrl+, settings · Ctrl+O output · Ctrl+L log",
             "dim",
         )
         self._start_hotkey_listener()
@@ -229,6 +230,7 @@ class ControlPanel(ttk.Window):
             self,
             on_run_scanner=self._run_scanner,
             on_stop=self._processes.stop,
+            on_pause=self._toggle_pause,
         )
         self._run_strip.grid(row=1, column=0, sticky="ew")
 
@@ -481,6 +483,8 @@ class ControlPanel(ttk.Window):
         return self._settings_dialog is not None
 
     def _run_scanner(self) -> None:
+        if self._processes.running:
+            return  # F5 while running is the pause toggle (global hook)
         if self._busy():
             return
         if not load_screens_from_config():
@@ -496,6 +500,21 @@ class ControlPanel(ttk.Window):
             *scanner_flags(Config.settings.enable_sync),
         ]
         self._start_process("Scanner", cmd, tool_key=None, kind="scanner")
+
+    def _toggle_pause(self) -> None:
+        """Pause or resume the running scanner (F5 while running)."""
+        if not self._processes.running or self._running_kind != "scanner":
+            return
+        command = "resume" if self._paused else "pause"
+        if not self._processes.send(command):
+            self._append_log("Could not send the pause command.", "warn")
+            return
+        self._paused = not self._paused
+        self._run_strip.set_paused(self._paused)
+        self._append_log(
+            "Paused - F5 or Resume continues." if self._paused else "Resumed.",
+            "warn" if self._paused else "ok",
+        )
 
     def _run_tool(self) -> None:
         if self._busy():
@@ -553,28 +572,33 @@ class ControlPanel(ttk.Window):
         self._run_started = time.time()
         self._running_tool = tool_key
         self._running_kind = kind
+        self._paused = False
         self.status_bar.set_progress("")
         self.status_bar.set_command(_command_label(cmd))
         self._set_running(True)
         self._tick(label)
 
     def _set_running(self, running: bool) -> None:
-        self._run_strip.set_running(running)
+        self._run_strip.set_running(
+            running, pausable=self._running_kind == "scanner"
+        )
         self.tools_tab.set_running(running)
 
     def _tick(self, label: str) -> None:
-        """Live ``● Running: <label> (elapsed)`` in the status bar and title."""
+        """Live ``● Running`` / ``⏸ Paused`` in the status bar and title."""
         if not self._processes.running:
             return
         elapsed = format_duration(time.time() - self._run_started)
-        self.status_bar.set_state(f"● Running: {label} ({elapsed})", "warning")
-        self.title(f"● {label} {elapsed} — {WINDOW_TITLE}")
+        marker = "⏸ Paused" if self._paused else "● Running"
+        self.status_bar.set_state(f"{marker}: {label} ({elapsed})", "warning")
+        self.title(f"{marker} {label} {elapsed} — {WINDOW_TITLE}")
         self._elapsed_job = self.after(1000, self._tick, label)
 
     def _on_process_finished(self, text: str, tag: str) -> None:
         if self._elapsed_job is not None:
             self.after_cancel(self._elapsed_job)
             self._elapsed_job = None
+        self._paused = False
         self._set_running(False)
         self.status_bar.set_progress("")
         self._refresh_title()
@@ -694,16 +718,20 @@ class ControlPanel(ttk.Window):
         threading.Thread(target=work, daemon=True).start()
 
     def _start_hotkey_listener(self) -> None:
-        """Global F2 (works while the game window has focus), like launch.py."""
+        """Global F2/F5 (work while the game window has focus), like launch.py."""
         if keyboard is None:
             self._append_log(
-                "pynput unavailable - F2 is disabled here, use the Stop button.", "warn"
+                "pynput unavailable - F2/F5 are disabled here, use the buttons.",
+                "warn",
             )
             return
 
         def on_press(key) -> None:
             if key == keyboard.Key.f2:
                 self._post(self._processes.stop)
+            elif key == keyboard.Key.f5 and self._processes.running:
+                # Only while running: F5 is a browser refresh everywhere else.
+                self._post(self._toggle_pause)
 
         try:
             self._hotkey_listener = keyboard.Listener(on_press=on_press)
@@ -713,7 +741,7 @@ class ControlPanel(ttk.Window):
             self._append_log(f"Could not start the F2 hook ({exc}).", "warn")
             return
         self._append_log(
-            "The global F2 hook is active and stops a running command from any window.",
+            "The global F2 (stop) and F5 (pause/resume while running) hooks are active.",
             "dim",
         )
 

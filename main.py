@@ -5,6 +5,7 @@ from src.constant import SCREEN_GRAPH, Screen
 from src.core.config import Config
 from src.core.navigator import ScreenNavigator
 from src.core.paths import Path_Config
+from src.core.run_control import run_control
 from src.core.state import ScreenState
 from src.locations.space import ScriptSpace
 from src.utils.device.factory import create_device
@@ -41,6 +42,8 @@ def main():
     args = parser.parse_args()
 
     setup_logging(debug=Config.settings.debug)
+    # Pause/resume commands arrive on stdin (the GUI writes them there).
+    run_control.listen()
     Path_Config.OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
     # Sync Data
