@@ -53,6 +53,7 @@ from gui.ui import (
 from src.core.config import AppSettings, Config
 from src.core.paths import Path_Config
 from src.utils.cli.config_utils import load_screens_from_config, write_screen_config
+from src.utils.hotkeys import HotkeySettings, pynput_hotkey
 
 try:
     from pynput import keyboard
@@ -150,6 +151,7 @@ class ControlPanel(ttk.Window):
         self._running_tool: str | None = None  # key of the tool being run, if any
         self._running_kind: str | None = None  # "scanner" | "tool"
         self._paused = False  # the running command was paused by the user
+        self._hotkey_hint_shown = False
         self._data_dirty = False
 
         self._build_ui()
@@ -160,9 +162,11 @@ class ControlPanel(ttk.Window):
         self._append_log(WINDOW_TITLE, "header")
         self._append_log(f"Project root: {Path_Config.PROJECT_ROOT}", "dim")
         self._append_log(f"Python: {sys.executable}", "dim")
+        hotkeys = HotkeySettings.load()
         self._append_log(
-            "Hotkeys: F5 scanner/pause · F2/Esc stop · Ctrl+1/2/3 tabs "
-            "· Ctrl+F find · Ctrl+, settings · Ctrl+O output · Ctrl+L log",
+            f"Hotkeys: F5 scanner · {hotkeys.pause} pause · "
+            f"{hotkeys.stop}/Esc stop · Ctrl+1/2/3 tabs · Ctrl+F find "
+            "· Ctrl+, settings · Ctrl+O output · Ctrl+L log",
             "dim",
         )
         self._start_hotkey_listener()
@@ -287,7 +291,6 @@ class ControlPanel(ttk.Window):
         # bind_all so the hotkeys work no matter which widget has focus.
         bindings = {
             "<F5>": self._run_scanner,
-            "<F2>": self._processes.stop,
             "<Escape>": self._escape,
             "<Control-s>": self._save_data,
             "<Control-f>": self._focus_search,
@@ -443,6 +446,7 @@ class ControlPanel(ttk.Window):
         self,
         settings: AppSettings,
         screens: list,
+        hotkeys: HotkeySettings,
     ) -> None:
         """Persist settings and refresh the GUI."""
         if not screens:
@@ -454,9 +458,11 @@ class ControlPanel(ttk.Window):
 
         Config.save(settings)
         write_screen_config(screens)
+        hotkeys.save()
 
         self._append_log(
-            "Saved config/settings.json and config/screen_config.json",
+            "Saved config/settings.json, config/screen_config.json and "
+            "config/hotkeys.json",
             "ok",
         )
 
@@ -471,6 +477,7 @@ class ControlPanel(ttk.Window):
 
         self._refresh_context()
         self.overview_page.refresh()
+        self._start_hotkey_listener()  # picks up changed hotkeys
 
     # ------------------------------------------------------------------
     # Running commands
@@ -512,7 +519,9 @@ class ControlPanel(ttk.Window):
         self._paused = not self._paused
         self._run_strip.set_paused(self._paused)
         self._append_log(
-            "Paused - F5 or Resume continues." if self._paused else "Resumed.",
+            f"Paused - {HotkeySettings.load().pause} or Resume continues."
+            if self._paused
+            else "Resumed.",
             "warn" if self._paused else "ok",
         )
 
@@ -718,32 +727,40 @@ class ControlPanel(ttk.Window):
         threading.Thread(target=work, daemon=True).start()
 
     def _start_hotkey_listener(self) -> None:
-        """Global F2/F5 (work while the game window has focus), like launch.py."""
+        """Global stop/pause keys (work while the game window has focus)."""
+        if self._hotkey_listener is not None:
+            self._hotkey_listener.stop()
+            self._hotkey_listener = None
+
         if keyboard is None:
             self._append_log(
-                "pynput unavailable - F2/F5 are disabled here, use the buttons.",
+                "pynput unavailable - the hotkeys are disabled here, use the buttons.",
                 "warn",
             )
             return
 
-        def on_press(key) -> None:
-            if key == keyboard.Key.f2:
-                self._post(self._processes.stop)
-            elif key == keyboard.Key.f5 and self._processes.running:
-                # Only while running: F5 is a browser refresh everywhere else.
-                self._post(self._toggle_pause)
+        hotkeys = HotkeySettings.load()
+        key_actions = {
+            pynput_hotkey(hotkeys.stop): lambda: self._post(self._processes.stop),
+            # _toggle_pause ignores it when nothing is running: a bare key
+            # like F5 is a browser refresh everywhere else.
+            pynput_hotkey(hotkeys.pause): lambda: self._post(self._toggle_pause),
+        }
 
         try:
-            self._hotkey_listener = keyboard.Listener(on_press=on_press)
+            self._hotkey_listener = keyboard.GlobalHotKeys(key_actions)
             self._hotkey_listener.start()
         except Exception as exc:  # noqa: BLE001 - hook may be blocked by the OS
             self._hotkey_listener = None
-            self._append_log(f"Could not start the F2 hook ({exc}).", "warn")
+            self._append_log(f"Could not start the hotkey hook ({exc}).", "warn")
             return
-        self._append_log(
-            "The global F2 (stop) and F5 (pause/resume while running) hooks are active.",
-            "dim",
-        )
+        if not self._hotkey_hint_shown:
+            self._hotkey_hint_shown = True
+            self._append_log(
+                f"The global {hotkeys.stop} (stop) and "
+                f"{hotkeys.pause} (pause/resume while running) hooks are active.",
+                "dim",
+            )
 
     # ------------------------------------------------------------------
     # Log plumbing

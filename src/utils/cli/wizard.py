@@ -6,8 +6,9 @@ from rich.prompt import Confirm, FloatPrompt, IntPrompt
 
 from src.constant import USER_FACING_SCREENS, Screen
 from src.core.config import AppSettings, TargetPlatform
-from src.utils.cli.cli import ask_for_device, choose, console, header
+from src.utils.cli.cli import ask, ask_for_device, choose, console, header
 from src.utils.cli.config_utils import load_screens_from_config
+from src.utils.hotkeys import HotkeySettings, normalize_hotkey
 
 
 def check_dependencies():
@@ -27,7 +28,19 @@ def check_dependencies():
             sys.exit(1)
 
 
-def run_wizard(previous: AppSettings) -> tuple[dict[str, Any], list[Screen]]:
+def _ask_hotkey(prompt: str, default: str) -> str:
+    """Ask until the answer parses as a hotkey (see src/utils/hotkeys.py)."""
+    while True:
+        raw = ask(f"{prompt} (e.g. F2 or Ctrl+P)", default=default)
+        hotkey = normalize_hotkey(raw)
+        if hotkey is not None:
+            return hotkey
+        console.print("[red]Not a valid hotkey - try F2, P or Ctrl+P.[/red]")
+
+
+def run_wizard(
+    previous: AppSettings,
+) -> tuple[dict[str, Any], list[Screen], HotkeySettings]:
     header("Step 1 - Setup")
 
     # Desktop mode drives the PC client window via Windows-only APIs, so it is
@@ -115,6 +128,16 @@ def run_wizard(previous: AppSettings) -> tuple[dict[str, Any], list[Screen]]:
         default=previous.enable_sync,
     )
 
+    header("Step 5 - Hotkeys")
+    console.print(
+        "[dim]Global keys - they work even while the game window is focused.[/dim]"
+    )
+    saved_hotkeys = HotkeySettings.load()
+    hotkeys = HotkeySettings(
+        stop=_ask_hotkey("Stop hotkey", saved_hotkeys.stop),
+        pause=_ask_hotkey("Pause / resume hotkey", saved_hotkeys.pause),
+    )
+
     # Only what the wizard asked about: the caller merges this change set
     # onto the previous settings so untouched options survive.
     updates = {
@@ -126,4 +149,4 @@ def run_wizard(previous: AppSettings) -> tuple[dict[str, Any], list[Screen]]:
         "enable_sync": enable_sync,
     }
 
-    return updates, chosen
+    return updates, chosen, hotkeys

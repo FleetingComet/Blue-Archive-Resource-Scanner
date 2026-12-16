@@ -37,6 +37,7 @@ class PathConfig:
         self.justin_planner_merged_output = self.OUTPUT_DIR / "justin_data_final.json"
 
         self.SETTINGS_FILE = self.CONFIG_DIR / "settings.json"
+        self.HOTKEYS_FILE = self.CONFIG_DIR / "hotkeys.json"
 
         # GUI-only: user-supplied artwork (same tree as schaledb's paths).
         self.local_images = self.IMAGES_DIR / "local"

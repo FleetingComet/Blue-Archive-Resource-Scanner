@@ -86,7 +86,7 @@ def make_state(tmp_path, monkeypatch):
     monkeypatch.setattr(state_module, "wait", lambda *args, **kwargs: None)
     monkeypatch.setattr(state_module.time, "sleep", lambda *args: None)
     monkeypatch.setattr(
-        state_module, "Console", lambda: Console(file=io.StringIO())
+        state_module, "get_console", lambda: Console(file=io.StringIO())
     )
     # No real console/file logging during tests: the state machine only needs
     # a logger, so the setup itself is replaced.

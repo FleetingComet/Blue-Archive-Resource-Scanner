@@ -11,6 +11,7 @@ from src.utils.device.adb.adb_controller import (
     DEFAULT_EMULATOR_ADDRESS,
     list_adb_devices,
 )
+from src.utils.hotkeys import HotkeySettings
 
 console = Console()
 
@@ -161,6 +162,12 @@ def print_settings(settings: AppSettings) -> None:
     # Features
     table.add_row("[bold cyan]FEATURES[/bold cyan]", "", "")
     table.add_row("Data Sync", ">", _status(settings.enable_sync))
+
+    # Hotkeys (config/hotkeys.json)
+    hotkeys = HotkeySettings.load()
+    table.add_row("[bold cyan]HOTKEYS[/bold cyan]", "", "")
+    table.add_row("Stop", ">", hotkeys.stop)
+    table.add_row("Pause / resume", ">", hotkeys.pause)
 
     # Screens table
     enabled_screens = load_screens_from_config() or list(USER_FACING_SCREENS)

@@ -21,10 +21,16 @@ from ttkbootstrap.widgets.scrolled import ScrolledText
 from gui import dependencies, metadata
 from gui.ui import MONO_FONT, MUTED, button, center_on_parent, heading, local_hotkey
 from src.core.paths import Path_Config
+from src.utils.hotkeys import HotkeySettings
 
-ABOUT_HOTKEY_HINT = (
-    "F5 scanner · F6 tool · F2 / Esc stop · Ctrl+1/2/3 tabs · Ctrl+, settings"
-)
+
+def about_hotkey_hint() -> str:
+    """The hotkey line, with the stop/pause keys as configured."""
+    hotkeys = HotkeySettings.load()
+    return (
+        f"F5 scanner · F6 tool · {hotkeys.pause} pause · "
+        f"{hotkeys.stop} / Esc stop · Ctrl+1/2/3 tabs · Ctrl+, settings"
+    )
 
 
 def _row(parent, row: int, label: str, value: str, *, mono: bool = False) -> None:
@@ -70,7 +76,7 @@ class AboutDialog(ttk.Toplevel):
         self._build_links(body, meta)
         self._build_dependencies(body)
         ttk.Separator(body).pack(fill="x", pady=(14, 10))
-        ttk.Label(body, text=ABOUT_HOTKEY_HINT, style=MUTED).pack(anchor="w")
+        ttk.Label(body, text=about_hotkey_hint(), style=MUTED).pack(anchor="w")
 
         actions = ttk.Frame(self, padding=(22, 0, 22, 16))
         actions.pack(fill="x")

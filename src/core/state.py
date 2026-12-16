@@ -2,7 +2,6 @@ import os
 import time
 from enum import Enum, auto
 
-from rich.console import Console
 from rich.progress import (
     BarColumn,
     Progress,
@@ -27,7 +26,7 @@ from src.core.paths import Path_Config
 from src.core.run_control import run_control
 from src.locations.space import ScriptSpace
 from src.utils.data.io import read_json_or
-from src.utils.log import get_logger, setup_logging
+from src.utils.log import get_console, get_logger, setup_logging
 from src.utils.wait_utils import wait
 
 
@@ -54,7 +53,9 @@ class ScreenState:
     ):
         self.navigator = navigator
         self.space = space
-        self.console = Console()
+        # One Console with the log handler, so the Progress bar and log lines
+        # never draw over each other.
+        self.console = get_console()
         self.config = self._load_config(
             config_path or os.path.join("config", "screen_config.json")
         )

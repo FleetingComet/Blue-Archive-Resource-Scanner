@@ -223,14 +223,14 @@ class RunStrip(ttk.Frame):
             "radar",
             style="primary",
             command=on_run_scanner,
-            tip="Run main.py with the saved settings (F5) - F5 pauses/resumes while running",
+            tip="Run main.py with the saved settings (F5)",
         )
         self.pause = button(
             self,
             "Pause",
             "pause-fill",
             command=on_pause,
-            tip="Pause or resume the running command (F5)",
+            tip="Pause or resume the running command (hotkey in Settings)",
         )
         self.stop = button(
             self,
@@ -238,7 +238,7 @@ class RunStrip(ttk.Frame):
             "stop-fill",
             style="danger",
             command=on_stop,
-            tip="Stop the running command (F2 / Esc)",
+            tip="Stop the running command (hotkey in Settings / Esc)",
         )
         self.pause.configure(state="disabled")
         self.stop.configure(state="disabled")

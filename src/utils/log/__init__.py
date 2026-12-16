@@ -27,6 +27,22 @@ FILE_FORMAT = "%(asctime)s | %(levelname)-8s | %(name)s | %(message)s"
 FILE_DATE_FORMAT = "%Y-%m-%d %H:%M:%S"
 CONSOLE_WIDTH = 200  # a pipe reports no width; long messages would wrap at 80
 
+_console: Console | None = None
+
+
+def get_console() -> Console:
+    """The one Console the console log handler writes to.
+
+    Anything else that draws to the terminal while logging is live - the scan
+    Progress bar, status prints - must use this same Console: Rich coordinates
+    a live display and printed lines only through one Console instance, so a
+    second one makes the two overwrite each other.
+    """
+    global _console
+    if _console is None:
+        _console = Console(width=CONSOLE_WIDTH if not sys.stdout.isatty() else None)
+    return _console
+
 
 def get_logger(name: str) -> logging.Logger:
     """Logger for ``name`` under the ``scanner`` root (e.g. ``scanner.students``)."""
@@ -49,7 +65,7 @@ def setup_logging(
         root.removeHandler(handler)
         handler.close()
 
-    console = Console(width=CONSOLE_WIDTH if not sys.stdout.isatty() else None)
+    console = get_console()
 
     console_handler = RichHandler(
         console=console,

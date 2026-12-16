@@ -18,21 +18,43 @@ from gui.components.file_selector import DIRECTORY, FileSelector
 from gui.registry import LANGUAGES, SELECTABLE_SCREENS
 from gui.ui import MUTED, Page, button, confirm, local_hotkey, show_error
 from src.constant import Screen
-from src.core.config import AppSettings, Config, TargetPlatform
+from src.core.config import AppSettings, Config, TargetPlatform, apply_updates
 from src.core.paths import Path_Config
 from src.utils.cli.config_utils import load_screens_from_config
+from src.utils.hotkeys import HotkeySettings, normalize_hotkey
 
 # Screens used when nothing is selected (mirrors the launcher's default).
 DEFAULT_SCREENS = (Screen.EQUIPMENT, Screen.ITEMS)
 DEFAULT_WAIT, DEFAULT_NAV_WAIT = "1.0", "2.0"
 
+# Tk keysym -> the name used in hotkey strings, where they differ.
+_KEYSYM_NAMES = {
+    "Escape": "Esc",
+    "Return": "Enter",
+    "space": "Space",
+    "Prior": "PageUp",
+    "Next": "PageDown",
+    "BackSpace": "Backspace",
+}
+# Tk event.state modifier bits: Shift and Ctrl are the same everywhere,
+# Alt is Mod1 on X11 and its own bit on Windows.
+_ALT_MASK = 0x20000 if sys.platform == "win32" else 0x8
+
 # One section per group of related settings: the dialog shows one at a time
 # instead of a wall of cards.
-SECTIONS = ("Connection", "Artwork", "Performance", "Targets", "Data & language")
+SECTIONS = (
+    "Connection",
+    "Artwork",
+    "Performance",
+    "Hotkeys",
+    "Targets",
+    "Data & language",
+)
 SECTION_HINTS = {
     "Connection": "Where the game runs and how to reach it.",
     "Artwork": "Where the card pictures and icons come from.",
     "Performance": "How long the scanner waits between actions.",
+    "Hotkeys": "Keys for stopping and pausing a run - they work from any window.",
     "Targets": "Which inventory screens are scanned.",
     "Data & language": "Data sync, game language and logging.",
 }
@@ -55,7 +77,7 @@ class SettingsPage(Page):
         self,
         master,
         *,
-        on_save: Callable[[AppSettings, list[Screen]], None],
+        on_save: Callable[[AppSettings, list[Screen], HotkeySettings], None],
         on_detect: Callable[[], None],
         on_open_folder: Callable[[str], None],
     ):
@@ -78,6 +100,8 @@ class SettingsPage(Page):
         self.sync = tk.BooleanVar()
         self.debug = tk.BooleanVar()
         self.language = tk.StringVar(value=LANGUAGES[0])
+        self.stop_key = tk.StringVar(value="F2")
+        self.pause_key = tk.StringVar(value="F5")
         self.local_dir = tk.StringVar()
         self.screens = {s: tk.BooleanVar() for s in SELECTABLE_SCREENS}
 
@@ -88,6 +112,7 @@ class SettingsPage(Page):
         self._build_adb(on_detect)
         self._build_images()
         self._build_performance()
+        self._build_hotkeys()
         self._build_targets()
         self._build_extras()
         self.show_section(SECTIONS[0])
@@ -126,6 +151,8 @@ class SettingsPage(Page):
             self.wait,
             self.nav,
             self.language,
+            self.stop_key,
+            self.pause_key,
             self.sync,
             self.debug,
             self.local_dir,
@@ -312,6 +339,43 @@ class SettingsPage(Page):
             tip="Back to 1.0 / 2.0",
         ).grid(row=1, column=2, rowspan=2, padx=(8, 0))
 
+    def _build_hotkeys(self) -> None:
+        card = self.card("Hotkeys", "Hotkeys")
+        ttk.Label(
+            card,
+            text="Global keys - they work even while the game window is focused. "
+            "Click a box and press the combo you want (e.g. F5 or Ctrl+P). "
+            "Add Ctrl/Alt/Shift to a letter key so it doesn't fire while typing.",
+            style=MUTED,
+            wraplength=560,
+            justify="left",
+        ).grid(row=0, column=0, columnspan=2, sticky="w")
+        for row, (label, var) in enumerate(
+            (("Stop", self.stop_key), ("Pause / resume", self.pause_key)), start=1
+        ):
+            ttk.Label(card, text=label).grid(row=row, column=0, sticky="w", pady=3)
+            box = ttk.Entry(card, textvariable=var, width=16)
+            box.grid(row=row, column=1, sticky="w", padx=(12, 0), pady=3)
+            box.bind(
+                "<KeyPress>", lambda event, v=var: self._capture_hotkey(event, v)
+            )
+
+    def _capture_hotkey(self, event, var) -> str:
+        """Record the pressed combo in the box instead of typing it."""
+        key = _KEYSYM_NAMES.get(event.keysym, event.keysym)
+        modifiers = []
+        if event.state & 0x4:
+            modifiers.append("Ctrl")
+        if event.state & _ALT_MASK:
+            modifiers.append("Alt")
+        if event.state & 0x1:
+            modifiers.append("Shift")
+
+        hotkey = normalize_hotkey("+".join([*modifiers, key]))
+        if hotkey is not None:
+            var.set(hotkey)
+        return "break"  # the box never holds raw typed text
+
     def _build_targets(self) -> None:
         card = self.card("Scan targets", "Targets")
         for index, screen in enumerate(SELECTABLE_SCREENS):
@@ -397,6 +461,9 @@ class SettingsPage(Page):
             self.language.set(
                 settings.language if settings.language in LANGUAGES else LANGUAGES[0]
             )
+            hotkeys = HotkeySettings.load()
+            self.stop_key.set(hotkeys.stop)
+            self.pause_key.set(hotkeys.pause)
             self.local_dir.set(settings.local_image_dir or "")
             for screen, var in self.screens.items():
                 var.set(screen in enabled)
@@ -433,8 +500,8 @@ class SettingsPage(Page):
             self.serial.set(selected)
 
     # Save
-    def collect(self) -> tuple[AppSettings, list[Screen]]:
-        """Validate the form into ``(settings, screens, gui_state)``; raises
+    def collect(self) -> tuple[AppSettings, list[Screen], HotkeySettings]:
+        """Validate the form into ``(settings, screens, hotkeys)``; raises
         ValueError with one line per problem. Screens may be empty (the app
         picks the default)."""
         problems: list[str] = []
@@ -470,32 +537,51 @@ class SettingsPage(Page):
             retries = number(self.retries, "Connect retries", int, 1)
         wait = number(self.wait, "Wait multiplier", float, 1e-9)
         nav = number(self.nav, "Screen navigation multiplier", float, 1e-9)
+        stop_key, pause_key = self.stop_key.get(), self.pause_key.get()
+        normalized_stop = normalize_hotkey(stop_key)
+        normalized_pause = normalize_hotkey(pause_key)
+        if normalized_stop is None:
+            problems.append(
+                f"Stop hotkey {stop_key!r} is not valid - use e.g. F2, P or Ctrl+P."
+            )
+        if normalized_pause is None:
+            problems.append(
+                f"Pause hotkey {pause_key!r} is not valid - use e.g. F5, P or Ctrl+P."
+            )
+        if normalized_stop is not None and normalized_stop == normalized_pause:
+            problems.append("Stop and Pause hotkeys must differ.")
         if problems:
             raise ValueError("\n".join(f"• {p}" for p in problems))
 
-        settings = AppSettings(
-            target_platform=platform,
-            adb_serial=serial or None,
-            adb_retries=retries,
-            wait_multiplier=wait,
-            wait_screen_nav_multiplier=nav,
-            enable_sync=self.sync.get(),
-            language=self.language.get(),
-            debug=self.debug.get(),
-            local_image_dir=self.local_dir.get().strip(),
+        # A change set: only the fields this form shows are replaced, so
+        # options it does not know about survive the save.
+        settings = apply_updates(
+            Config.settings,
+            {
+                "target_platform": platform,
+                "adb_serial": serial or None,
+                "adb_retries": retries,
+                "wait_multiplier": wait,
+                "wait_screen_nav_multiplier": nav,
+                "enable_sync": self.sync.get(),
+                "language": self.language.get(),
+                "debug": self.debug.get(),
+                "local_image_dir": self.local_dir.get().strip(),
+            },
         )
+        hotkeys = HotkeySettings(stop=normalized_stop, pause=normalized_pause)
         return settings, [
             screen for screen, selected in self.screens.items() if selected.get()
-        ]
+        ], hotkeys
 
     def save(self) -> bool:
         """Validate and hand the values to the app; True when saved."""
         try:
-            settings, screens = self.collect()
+            settings, screens, hotkeys = self.collect()
         except ValueError as exc:
             show_error(self, "Invalid settings", str(exc))
             return False
-        self._on_save(settings, screens)
+        self._on_save(settings, screens, hotkeys)
         self._set_dirty(False)
         return True
 
@@ -511,7 +597,7 @@ class SettingsDialog(ttk.Toplevel):
         self,
         parent,
         *,
-        on_save: Callable[[AppSettings, list[Screen]], None],
+        on_save: Callable[[AppSettings, list[Screen], HotkeySettings], None],
         on_detect: Callable[[], None],
         on_open_folder: Callable[[str], None],
         on_closed: Callable[[], None],
