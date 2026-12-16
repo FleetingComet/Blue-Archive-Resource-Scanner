@@ -22,7 +22,6 @@ from src.constant import (
 )
 from src.core.config import Config
 from src.core.navigator import ScreenNavigator
-from src.core.paths import Path_Config
 from src.core.run_control import run_control
 from src.locations.space import ScriptSpace
 from src.utils.data.io import read_json_or

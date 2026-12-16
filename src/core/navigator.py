@@ -8,12 +8,12 @@ from src.enums.extraction_mode import ExtractionMode
 from src.locations.space import ScriptSpace
 from src.utils.data.text_matcher import find_closest
 from src.utils.device.interfaces import DeviceController
+from src.utils.log import get_logger
 from src.utils.ocr.extract import crop_image
 from src.utils.ocr.matchers import find_template_location
 from src.utils.ocr.ocr_helper import extract_text
 from src.utils.ocr.preprocessor import preprocess_image_for_ocr
 from src.utils.wait_utils import wait, wait_until
-from src.utils.log import get_logger
 
 logger = get_logger("navigator")
 

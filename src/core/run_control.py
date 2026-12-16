@@ -6,6 +6,7 @@ the run sits still, holding its place, until Resume opens it again. Nothing
 is saved or restored; the code that was about to act simply waits.
 """
 
+import subprocess
 import sys
 import threading
 import time
@@ -14,8 +15,28 @@ from src.utils.log import get_logger
 
 logger = get_logger("run_control")
 
+# The command protocol between a launcher (GUI / TUI) and the scanner.
+PAUSE_COMMAND = "pause"
+RESUME_COMMAND = "resume"
+
 # Longest stretch between two gate checks inside one wait.
 SLEEP_SLICE_S = 0.1
+
+
+def send_command(process: subprocess.Popen | None, command: str) -> bool:
+    """Write one command line to a child's stdin; False when it can't.
+
+    The one place that talks the pause/resume protocol from the sending
+    side, shared by the GUI and the terminal launcher.
+    """
+    if process is None or process.stdin is None or process.poll() is not None:
+        return False
+    try:
+        process.stdin.write(command + "\n")
+        process.stdin.flush()
+    except (OSError, ValueError):
+        return False
+    return True
 
 
 class RunControl:
@@ -92,9 +113,9 @@ class RunControl:
         try:
             for line in stream:
                 command = line.strip().lower()
-                if command == "pause":
+                if command == PAUSE_COMMAND:
                     self.pause()
-                elif command == "resume":
+                elif command == RESUME_COMMAND:
                     self.resume()
         except (OSError, ValueError):
             pass  # the pipe was closed - nothing left to listen to

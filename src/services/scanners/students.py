@@ -13,9 +13,10 @@ from src.utils.data.io import write_json
 from src.utils.data.student_matching import index_students
 from src.utils.data.student_skill_helper import map_student_data_to_character
 from src.utils.device.interfaces import DeviceController
+from src.utils.log import get_logger
 from src.utils.matching import identify_student
 from src.utils.ocr.extract import extract_from_region
-from src.utils.log import get_logger
+from src.utils.wait_utils import wait
 
 logger = get_logger("students")
 
@@ -68,10 +69,13 @@ def get_student_info(
             f"current_name={current_name!r}[/dim]"
         )
 
-        # Tap Next
+        # Tap Next, then give the list time to scroll before capturing again:
+        # a stale capture would read the same student twice, and if that
+        # student was the first one the wrap-around check would end the loop
+        # early. Scaled by the wait multipliers like every other wait.
         next_button = space.locations.StudentInfo.BUTTONS.NEXT
         device.tap(int(next_button.x), int(next_button.y))
-        # wait(0.5) # ?? Do I need this?
+        wait(0.5)
 
         if Config.settings.debug and len(captured_images) >= 5:
             logger.debug("get_student_info: debug mode, stopping early")

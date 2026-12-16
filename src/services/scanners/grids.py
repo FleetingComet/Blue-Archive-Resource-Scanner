@@ -13,12 +13,12 @@ from src.services.workers import item_ocr_worker, run_ocr
 from src.utils.data.io import read_json_or, write_json
 from src.utils.device.interfaces import DeviceController
 from src.utils.device.swipe_utils import swipe_from_slots
+from src.utils.log import get_logger
 from src.utils.matching.items import name_for_icon
 from src.utils.ocr.color_util import retain_colors
 from src.utils.ocr.extract import crop_image
 from src.utils.ocr.text_util import normalize_value
 from src.utils.wait_utils import wait
-from src.utils.log import get_logger
 
 logger = get_logger("grids")
 

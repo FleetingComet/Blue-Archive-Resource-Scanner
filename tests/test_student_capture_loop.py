@@ -28,6 +28,8 @@ def _run(monkeypatch, space, keys):
     )
     # The OCR step is not what these tests are about; keep it cheap and empty.
     monkeypatch.setattr(scanner, "process_ocr_results", lambda *a, **k: [])
+    # Nor are the waits between taps.
+    monkeypatch.setattr(scanner, "wait", lambda *a, **k: None)
 
     device = _NeverWrapsDevice()
     assert scanner.get_student_info(device, space) is False

@@ -23,11 +23,12 @@ def test_update_from_online_writes_file(monkeypatch, path_config):
     sample_payload = {"test": 1}
     equipment_file = path_config.equipment_processed
 
-    # Mock requests.get to return our payload
-    def fake_get(url, timeout=6):
+    # Mock the session's get (DataSyncManager uses requests.Session) to
+    # return our payload instead of hitting the network.
+    def fake_get(self, url, timeout=6):
         return DummyResp(sample_payload, 200)
 
-    monkeypatch.setattr("requests.get", fake_get)
+    monkeypatch.setattr(requests.Session, "get", fake_get)
 
     mgr = DataSyncManager()
     # Override the local path and remote source for equipment only

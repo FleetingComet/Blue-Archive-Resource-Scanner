@@ -10,8 +10,8 @@ from src.core.state import ScreenState
 from src.locations.space import ScriptSpace
 from src.utils.device.factory import create_device
 from src.utils.device.interfaces import DeviceController
-from src.utils.sync.data_sync_manager import DataSyncManager
 from src.utils.log import get_logger, setup_logging
+from src.utils.sync.data_sync_manager import DataSyncManager
 
 logger = get_logger("main")
 

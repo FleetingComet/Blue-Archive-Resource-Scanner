@@ -10,6 +10,7 @@ from src.core.script_transform import ScriptTransform
 from src.enums.extraction_mode import ExtractionMode
 from src.locations.space import ScriptSpace
 from src.utils.data.text_matcher import find_closest
+from src.utils.log import get_logger
 from src.utils.ocr.color_util import (
     retain_colors,
 )
@@ -18,7 +19,6 @@ from src.utils.ocr.ocr_helper import extract_text, extract_text_talent
 from src.utils.ocr.preprocessor import preprocess_image_for_ocr
 from src.utils.ocr.star_util import count_blue_stars_adaptive, count_stars
 from src.utils.ocr.text_util import get_tier_level
-from src.utils.log import get_logger
 
 logger = get_logger("extract")
 

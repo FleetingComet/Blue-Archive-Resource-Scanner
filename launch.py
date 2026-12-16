@@ -15,6 +15,7 @@ except Exception:  # noqa: BLE001 - no X11/Wayland session, or pynput not instal
 
 from src.constant import USER_FACING_SCREENS, Screen
 from src.core.config import AppSettings, Config, apply_updates
+from src.core.run_control import PAUSE_COMMAND, RESUME_COMMAND, send_command
 from src.utils.cli.cli import print_settings
 from src.utils.cli.config_utils import load_screens_from_config, write_screen_config
 from src.utils.cli.wizard import check_dependencies, run_wizard
@@ -48,13 +49,8 @@ def launch(screens: list[Screen], settings: AppSettings):
 
     def toggle_pause():
         nonlocal paused
-        if process is None or process.poll() is not None or process.stdin is None:
-            return
-        try:
-            # The scanner listens for these on stdin (src/core/run_control.py).
-            process.stdin.write("resume\n" if paused else "pause\n")
-            process.stdin.flush()
-        except OSError:
+        command = RESUME_COMMAND if paused else PAUSE_COMMAND
+        if not send_command(process, command):
             return
         # No message here: the scanner owns the terminal (its progress bar is
         # live), and it already logs "Paused" / "Resumed" itself.

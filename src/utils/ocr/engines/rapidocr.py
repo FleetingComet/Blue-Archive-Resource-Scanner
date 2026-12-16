@@ -3,8 +3,8 @@ import threading
 import numpy as np
 
 from rapidocr import RapidOCR
-from src.utils.ocr.engines.ocr_engine import OcrEngine
 from src.utils.log import get_logger
+from src.utils.ocr.engines.ocr_engine import OcrEngine
 
 logger = get_logger("rapidocr")
 

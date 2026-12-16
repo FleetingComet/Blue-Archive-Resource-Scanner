@@ -4,8 +4,8 @@ from src.enums.extraction_mode import ExtractionMode
 from src.locations.space import ScriptSpace
 from src.utils.data.io import update_count
 from src.utils.device.interfaces import DeviceController
-from src.utils.ocr.extract import extract_from_region
 from src.utils.log import get_logger
+from src.utils.ocr.extract import extract_from_region
 
 logger = get_logger("currencies")
 

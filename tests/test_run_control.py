@@ -4,7 +4,7 @@ import io
 import threading
 import time
 
-from src.core.run_control import RunControl
+from src.core.run_control import PAUSE_COMMAND, RunControl, send_command
 
 
 def test_check_passes_while_running():
@@ -53,3 +53,28 @@ def test_listen_reads_commands_from_the_stream():
     thread.join(timeout=2)
 
     assert control.paused
+
+
+def test_send_command_writes_one_line():
+    class FakeProcess:
+        stdin = io.StringIO()
+
+        def poll(self):
+            return None
+
+    process = FakeProcess()
+
+    assert send_command(process, PAUSE_COMMAND)
+    assert process.stdin.getvalue() == "pause\n"
+
+
+def test_send_command_refuses_a_finished_or_missing_process():
+    assert send_command(None, PAUSE_COMMAND) is False
+
+    class Finished:
+        stdin = io.StringIO()
+
+        def poll(self):
+            return 0
+
+    assert send_command(Finished(), PAUSE_COMMAND) is False

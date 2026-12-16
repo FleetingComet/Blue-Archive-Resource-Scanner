@@ -5,9 +5,9 @@ from tenacity import Retrying, retry_if_result, stop_after_attempt, wait_fixed
 from src.core.area import Region
 from src.core.script_transform import ScriptTransform
 from src.utils.device.interfaces import DeviceController
+from src.utils.log import get_logger
 from src.utils.ocr.extract import crop_image
 from src.utils.wait_utils import wait
-from src.utils.log import get_logger
 
 logger = get_logger("swipe")
 

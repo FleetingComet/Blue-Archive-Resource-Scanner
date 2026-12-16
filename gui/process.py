@@ -16,6 +16,8 @@ import sys
 import threading
 import time
 
+from src.core.run_control import send_command
+
 # Reserved log tag for control messages (see gui.app._handle_log_item).
 CONTROL_TAG = "__control__"
 
@@ -333,15 +335,7 @@ class ProcessManager:
         The scanner listens there for ``pause`` / ``resume``
         (see ``src/core/run_control.py``). False when nothing is running.
         """
-        process = self._process
-        if process is None or process.stdin is None or process.poll() is not None:
-            return False
-        try:
-            process.stdin.write(command + "\n")
-            process.stdin.flush()
-        except (OSError, ValueError):
-            return False
-        return True
+        return send_command(self._process, command)
 
     def stop(self, *, user_initiated: bool = True) -> None:
         """Terminate the child, escalating to kill() after a grace period."""

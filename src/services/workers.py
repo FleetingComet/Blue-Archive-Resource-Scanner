@@ -9,6 +9,7 @@ import numpy as np
 from src.core.run_control import run_control
 from src.locations.space import ScriptSpace
 from src.utils.data.student_matching import index_students
+from src.utils.log import get_logger
 from src.utils.matching import identify_icon, identify_student
 from src.utils.ocr.extract import (
     extract_from_region,
@@ -16,7 +17,6 @@ from src.utils.ocr.extract import (
     extract_owned_count,
 )
 from src.utils.ocr.student_fields import STUDENT_FIELDS
-from src.utils.log import get_logger
 
 logger = get_logger("workers")
 

@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-
 from PIL import Image
 
 from src.core.paths import Path_Config

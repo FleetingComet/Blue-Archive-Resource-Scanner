@@ -52,6 +52,7 @@ from gui.ui import (
 )
 from src.core.config import AppSettings, Config
 from src.core.paths import Path_Config
+from src.core.run_control import PAUSE_COMMAND, RESUME_COMMAND
 from src.utils.cli.config_utils import load_screens_from_config, write_screen_config
 from src.utils.hotkeys import HotkeySettings, pynput_hotkey
 
@@ -512,7 +513,7 @@ class ControlPanel(ttk.Window):
         """Pause or resume the running scanner (F5 while running)."""
         if not self._processes.running or self._running_kind != "scanner":
             return
-        command = "resume" if self._paused else "pause"
+        command = RESUME_COMMAND if self._paused else PAUSE_COMMAND
         if not self._processes.send(command):
             self._append_log("Could not send the pause command.", "warn")
             return
