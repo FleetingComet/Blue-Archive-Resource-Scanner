@@ -572,7 +572,8 @@ class ControlPanel(ttk.Window):
         self, label: str, cmd: list[str], tool_key: str | None, *, kind: str
     ) -> None:
         Path_Config.ensure_directories()
-        if not self._processes.start(label, cmd):
+        # Only the scanner listens for pause/resume; tools get no stdin.
+        if not self._processes.start(label, cmd, interactive=kind == "scanner"):
             return
         if self._log_state == LOG_COLLAPSED:
             # The output of the run the user just started is what they want to

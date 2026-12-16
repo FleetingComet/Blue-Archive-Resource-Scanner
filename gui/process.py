@@ -285,8 +285,13 @@ class ProcessManager:
     def running(self) -> bool:
         return self._process is not None and self._process.poll() is None
 
-    def start(self, label: str, cmd: list[str]) -> bool:
-        """Start ``cmd``; returns False (logging why) when nothing was started."""
+    def start(self, label: str, cmd: list[str], *, interactive: bool = False) -> bool:
+        """Start ``cmd``; returns False (logging why) when nothing was started.
+
+        ``interactive`` gives the child a stdin pipe (for ``send``); without
+        it the child gets no input at all, so one that reads stdin sees EOF
+        instead of blocking.
+        """
         if self.running:
             self._emit(
                 f"{self._label} is still running - stop it before starting a new command.",
@@ -301,7 +306,7 @@ class ProcessManager:
             self._process = subprocess.Popen(
                 cmd,
                 cwd=str(_project_root()),
-                stdin=subprocess.PIPE,
+                stdin=subprocess.PIPE if interactive else subprocess.DEVNULL,
                 stdout=subprocess.PIPE,
                 stderr=subprocess.STDOUT,
                 text=True,

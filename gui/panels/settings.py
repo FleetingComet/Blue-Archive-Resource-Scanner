@@ -100,8 +100,8 @@ class SettingsPage(Page):
         self.sync = tk.BooleanVar()
         self.debug = tk.BooleanVar()
         self.language = tk.StringVar(value=LANGUAGES[0])
-        self.stop_key = tk.StringVar(value="F2")
-        self.pause_key = tk.StringVar(value="F5")
+        self.stop_key = tk.StringVar(value=HotkeySettings().stop)
+        self.pause_key = tk.StringVar(value=HotkeySettings().pause)
         self.local_dir = tk.StringVar()
         self.screens = {s: tk.BooleanVar() for s in SELECTABLE_SCREENS}
 

@@ -1,4 +1,4 @@
-"""Hotkey settings: the string form stored in ``config/settings.json``.
+"""Hotkey settings: the string form stored in ``config/hotkeys.json``.
 
 A hotkey is written as optional modifiers plus one key, joined by ``+``:
 ``"F5"``, ``"P"``, ``"Ctrl+Shift+P"``. Modifiers are always spelled ``Ctrl``,
@@ -104,10 +104,13 @@ class HotkeySettings:
         if not isinstance(data, dict):
             return cls()
         defaults = cls()
-        return cls(
-            stop=normalize_hotkey(data.get("stop")) or defaults.stop,
-            pause=normalize_hotkey(data.get("pause")) or defaults.pause,
-        )
+        stop = normalize_hotkey(data.get("stop")) or defaults.stop
+        pause = normalize_hotkey(data.get("pause")) or defaults.pause
+        if stop == pause:
+            # One key can't do both jobs: keep stop, reset pause to its default
+            # (or the stop default, if that is the key that collided).
+            pause = defaults.pause if stop != defaults.pause else defaults.stop
+        return cls(stop=stop, pause=pause)
 
     def save(self, path: Path | None = None) -> None:
         path = Path(path) if path is not None else Path_Config.HOTKEYS_FILE

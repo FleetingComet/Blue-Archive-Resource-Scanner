@@ -246,7 +246,7 @@ class RunStrip(ttk.Frame):
         self.pause.pack(side="left", padx=(6, 0))
         self.stop.pack(side="left", padx=(6, 0))
 
-    def set_running(self, running: bool, pausable: bool = True) -> None:
+    def set_running(self, running: bool, pausable: bool) -> None:
         self.scanner_run.configure(state="disabled" if running else "normal")
         self.pause.configure(
             state="normal" if running and pausable else "disabled"

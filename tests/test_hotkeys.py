@@ -42,3 +42,13 @@ def test_missing_or_bad_hotkey_file_uses_defaults(tmp_path):
     path = tmp_path / "hotkeys.json"
     path.write_text('{"stop": "bogus", "pause": "hyper+x"}', encoding="utf-8")
     assert HotkeySettings.load(path) == HotkeySettings()
+
+
+def test_equal_keys_in_the_file_still_load_distinct(tmp_path):
+    path = tmp_path / "hotkeys.json"
+    path.write_text('{"stop": "F4", "pause": "F4"}', encoding="utf-8")
+    assert HotkeySettings.load(path) == HotkeySettings(stop="F4", pause="F5")
+
+    # Colliding with the pause default moves pause to the stop default.
+    path.write_text('{"stop": "F5", "pause": "F5"}', encoding="utf-8")
+    assert HotkeySettings.load(path) == HotkeySettings(stop="F5", pause="F2")

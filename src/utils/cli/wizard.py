@@ -133,10 +133,13 @@ def run_wizard(
         "[dim]Global keys - they work even while the game window is focused.[/dim]"
     )
     saved_hotkeys = HotkeySettings.load()
-    hotkeys = HotkeySettings(
-        stop=_ask_hotkey("Stop hotkey", saved_hotkeys.stop),
-        pause=_ask_hotkey("Pause / resume hotkey", saved_hotkeys.pause),
-    )
+    stop_hotkey = _ask_hotkey("Stop hotkey", saved_hotkeys.stop)
+    while True:
+        pause_hotkey = _ask_hotkey("Pause / resume hotkey", saved_hotkeys.pause)
+        if pause_hotkey != stop_hotkey:
+            break
+        console.print("[red]The pause key must differ from the stop key.[/red]")
+    hotkeys = HotkeySettings(stop=stop_hotkey, pause=pause_hotkey)
 
     # Only what the wizard asked about: the caller merges this change set
     # onto the previous settings so untouched options survive.
