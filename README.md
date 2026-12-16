@@ -8,7 +8,7 @@
 
 A Python-based tool to scan and count owned resources in **Blue Archive**.
 
-**Resolution**: Only supports 1280x720 resolution.
+**Resolution**: any screen size - 16:9 is preferred, other ratios are mostly supported (I don't know about higher-resolution 16:9 ratio and other ratios, but they should work in theory).
 
 > **TL;DR:** The scanner automates navigation through the game's menus to collect information that is already visible on screen. It uses screenshots and OCR to read that information and does not modify the game, memory, files, or network traffic, nor does it automate gameplay.
 
@@ -79,7 +79,7 @@ Please refer to the respective repositories and websites for their own licensing
 
 To use the Blue Archive Resources Scanner, ensure you have the following installed:
 
-- **Python** (I use v3.13, but version 3.8 or higher should work fine)
+- **Python** 3.13 or newer
 - **Virtual Environment** (highly recommended)
 
 ---
@@ -105,6 +105,8 @@ To use the Blue Archive Resources Scanner, ensure you have the following install
 
 2. Install the required Python packages (please use venv or something similar):
    ```bash
+   uv sync                          # with uv (pyproject.toml + uv.lock)
+   # or
    pip install -r requirements.txt
    ```
 
@@ -136,19 +138,21 @@ When you launch the terminal flow for the first time, the wizard guides you thro
 2. **ADB Connection**: Lets you enter a custom IP/port. (Auto-fill ports coming soon)
 3. **Scan Targets**: Choose which inventories to scan (`Equipment`, `Items`, `Students`, `Currencies`).
 4. **Performance Tuning**: Adjust wait-time multipliers for slower devices or emulators.
-5. **Data Sync**: Enable/disable automatic downloads of the latest community-maintained scanner data.
+5. **Hotkeys**: Choose the global Stop and Pause/resume keys.
+6. **Data Sync**: Enable/disable automatic downloads of the latest community-maintained scanner data.
 
-Your choices are saved to `config/settings.json` and `config/screen_config.json`. You won't need to run the wizard again unless you want to change settings.
+Your choices are saved to `config/settings.json`, `config/screen_config.json` and `config/hotkeys.json`. You won't need to run the wizard again unless you want to change settings.
 
 #### Running the Scanner
 
 - **Standard Run** (uses saved settings):
   ```bash
-  python -m app
+  python -m app          # GUI
+  python -m app --tui    # terminal wizard + scanner
   ```
 - **Edit Configuration** (re-run wizard with current values as defaults):
   ```bash
-  python -m app -e   # or --edit
+  python -m app -e   # or --edit (this runs the terminal flow)
   ```
 - **Force Offline Mode** (skips network sync, runs directly):
   ```bash
@@ -156,6 +160,13 @@ Your choices are saved to `config/settings.json` and `config/screen_config.json`
   ```
 
 Once started, the scanner automatically navigates the game, captures screenshots, extracts data using the selected OCR engine, and saves the results to the `output/` directory.
+
+While a scan is running:
+
+- **Pause / resume** (`F5` by default) stops the scanner at a safe spot (never in the middle of a tap) and picks up right where it left off when pressed again.
+- **Stop** (`F2` by default) ends the run; in the GUI, `Esc` stops too.
+
+Both keys work even while the game window has focus. You can change them in the GUI's Settings, in the terminal wizard (`-e`), or directly in `config/hotkeys.json`.
 
 #### Output Files
 
@@ -168,117 +179,7 @@ After a successful scan, check the `output/` folder:
 
 ### Exporters
 
-### Justin163 Planner
-
-Use the Justin163 Planner exporter to convert your scanned data and generate a file compatible with the planner:
-
-```bash
-python -m tools.justin_planner
-```
-
-The script will generate:
-
-* **`output/justin_data_final.json`**: The converted and/or merged data compatible with Justin Planner.
-
-#### Using an Existing Justin Planner Export
-
-If you already have a Justin163 Planner export and want to merge it with the converted data:
-
-1. Download your existing Justin Planner save (`blue-archive-planner.json`).
-2. Place it in:
-   **`input/blue-archive-planner.json`**
-3. Run the exporter:
-
-   ```bash
-   python -m tools.justin_planner
-   ```
-
-The exporter will automatically use `input/blue-archive-planner.json` when available.
-
-Alternatively, you can specify a different Justin Planner export using the `--file` option:
-
-```bash
-python -m tools.justin_planner --file path/to/blue-archive-planner.json
-```
-
-#### Optional Arguments
-
-The exporter supports the following options:
-
-| Option                | Description                                                                                                           |
-| --------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| `-m`, `--max-target`  | Set target stats to **MAX** for newly added characters.                                                               |
-| `-f`, `--file <path>` | Path to an existing Justin Planner export to merge with. Uses the default `input/justin_data.json` path when omitted. |
-| `-o`, `--online`      | Download the latest community-maintained data before processing.                                                      |
-
-For example:
-
-```bash
-python -m tools.justin_planner -m -o
-```
-
-After processing, import the generated file **`output/justin_data_final.json`** into Justin163 Planner.
-
----
-
-### Midokuni Roster URL Format
-
-Use the Midokuni exporter to convert your scanned data into a roster URL compatible with Midokuni:
-
-```bash
-python -m tools.midokuni
-```
-
-The exporter will generate the Midokuni roster URL after processing your scanned data.
-
-#### Optional Arguments
-
-The exporter supports the following options:
-
-| Option                        | Description                                                      |
-| ----------------------------- | ---------------------------------------------------------------- |
-| `-s`, `--state <blue\|black>` | Set all characters to the specified state.                       |
-| `-o`, `--online`              | Download the latest community-maintained data before processing. |
-
-For example:
-
-```bash
-python -m tools.midokuni -s blue -o
-```
-
----
-
-### Schale DB Import Format
-
-Use the Schale DB exporter to convert your scanned data into a format compatible with Schale DB:
-
-```bash
-python -m tools.schaledb
-```
-
-The exporter will generate the Schale DB import data after processing your scanned data.
-
-#### Optional Arguments
-
-The exporter supports the following options:
-
-| Option           | Description                                                      |
-| ---------------- | ---------------------------------------------------------------- |
-| `-l`, `--lock`   | Set the `lock` field to **true** for all characters.             |
-| `-o`, `--online` | Download the latest community-maintained data before processing. |
-
-For example, to mark all characters as locked:
-
-```bash
-python -m tools.schaledb --lock
-```
-
-You can also combine both options:
-
-```bash
-python -m tools.schaledb -l -o
-```
-
+The exporters in `tools/` turn your scanned data into files other planners can import (Justin163 Planner, Midokuni, SchaleDB, etc...). Commands and options: [`tools/README.md`](tools/README.md).
 
 ---
 
@@ -286,7 +187,7 @@ python -m tools.schaledb -l -o
 
 ### Current Checklist:
 
-- Read more resources (some of them needs modification, their [Search Region](/locations/search.py) are already defined)
+- Read more resources (some of them needs modification, their [Search Region](src/locations/search.py) are already defined)
   - [x] Credits
   - [x] Pyroxene
   - [x] Items Page, Equipment Page
@@ -294,7 +195,7 @@ python -m tools.schaledb -l -o
     - [x] Skill levels (eg.: M/M/7/8)
     - [x] Unique Equipment level (is UE60?, is Level 60?)
     - [ ] the new constelation stuffs
-- [ ] Different Resolution
+- [x] Different Resolution
 - [x] Make screen capturing faster
 - [x] More accurate and faster data reading
 
@@ -303,7 +204,6 @@ python -m tools.schaledb -l -o
 
 ### Future Plans:
 
-- Expand support for different resolutions (with bars and notch).
 - Support other platforms (Linux) (someone tested it using waydroid)
   - Develop an Android app for convenient usage (using Kotlin, pls help I have skill issue).
 

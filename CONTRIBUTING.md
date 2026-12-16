@@ -34,24 +34,24 @@ Blue-Archive-Scanner/
 ├── assets/ # Reference images & processed game data
 ├── config/ # Auto-generated configs
 │ ├── settings.json # Launcher saves ADB, multipliers, sync prefs here
-│ └── screen_config.json # Enabled screens & grid coordinates
+│ ├── screen_config.json # Enabled screens & grid coordinates
+│ └── hotkeys.json # Global stop / pause keys
 ├── logs/ # Runtime & Scanner logs
 ├── output/ # Scan results & Justin Planner exports
-├── utils/ # Core modules
-│ ├── ocr/
-│ │ ├── engine.py # RapidOCR lazy-initialized wrapper
-│ │ ├── extract.py # Region routing & extraction
-│ │ ├── preprocessor.py # Image cleanup (color filters, binarization)
-│ │ └── matchers.py # Template matching (stars, gear tiers)
-│ ├── device/ # ADB & Desktop capture/input abstractions
-│ └── data/ # Processors, JSON mapping, sync utilities
-├── locations/ # Coordinates, regions & search patterns
-├── requirements.txt
-├── config.py # Loads settings.json, defines paths/models
-├── app.py # Primary entry point: `python -m app` (GUI) / `--tui` (terminal)
+├── src/ # The scanner package
+│ ├── core/ # Coordinates, settings, navigation, scan loop, pause switch
+│ ├── enums/ # Small shared enums
+│ ├── locations/ # Where things are on screen (regions, search patterns)
+│ ├── services/ # One scanner per screen, plus OCR helpers
+│ ├── utils/ # OCR, talking to the device, matching, logging, data helpers
+│ └── constant.py # Which screens exist and what each one does
 ├── gui/ # Tkinter control panel (window, panels, components, services)
+├── tests/ # pytest suite
+├── app.py # Primary entry point: `python -m app` (GUI) / `--tui` (terminal)
+├── launch.py # Interactive setup wizard (the terminal flow behind --tui)
 ├── main.py # Scan driver, run as a child by the GUI/TUI (supports --offline)
-└── launch.py # Interactive setup wizard (the terminal flow behind --tui)
+├── requirements.txt
+└── pyproject.toml / uv.lock # Dependencies, managed with UV
 ```
 
 - **`.pyproject.toml and uv.lock`**: I use [UV](https://github.com/astral-sh/uv) for streamlined management of Python packages and dependencies. This tool helps automate tasks such as setting up virtual environments and installing packages.
@@ -74,8 +74,8 @@ uv pip install -r requirements.txt
 
 When the app capture a screenshot, the following steps occur:
 
-1. **Capture**: A screenshot is taken at the device's native resolution (currently hardcoded for `1280x720`).
-2. **Region Extraction**: The image is cropped to predefined regions (`locations/search.py`) based on the target element (name, count, skill level, etc.).
+1. **Capture**: A screenshot is taken at the device's native resolution (ADB: the device screen; desktop: the game window's client area).
+2. **Region Extraction**: The image is cropped to predefined regions (`src/locations/search.py`) based on the target element (name, count, skill level, etc.). Regions are written in script space and mapped onto the real screen (see [Handling Locations and Regions](#handling-locations-and-regions)).
 3. **Preprocessing**:
    - Color filtering isolates specific UI elements (e.g., removing backgrounds for `ue_star`, retaining heart colors for `number_in_circle`).
    - Images are converted to binary/grayscale and scaled if too small.
@@ -86,18 +86,34 @@ When the app capture a screenshot, the following steps occur:
    - **ue_level**: Non-white colors are removed from the cropped image to isolate level numbers for easier OCR.
    - **number_in_circle**: Only a specific color (hex `3c4e66`) is retained to help extract numbers displayed inside colored circles.
    - **Other types**: The image may be pre-processed in other ways depending on the context.
-5. **Text Extraction**: The processed crop is passed to **RapidOCR** (`utils/ocr/engine.py`). The engine runs inference directly on the NumPy array and returns extracted text without requiring external binaries or config flags.
-6. **Normalization & Matching**: Extracted text is cleaned (`utils/ocr/text_util.py`), normalized (e.g., `"Lv.8"` -> `8`, `"MAX"` -> `5` or `10`), and fuzzy-matched against local asset databases to map in-game items to your inventory.
+5. **Text Extraction**: The processed crop is passed to the selected OCR engine through the factory (`src/utils/ocr/engine_factory.py`, `get_engine`). Every engine implements the same interface (`src/utils/ocr/engines/ocr_engine.py`); **RapidOCR** (`src/utils/ocr/engines/rapidocr.py`) is the one available today. It runs inference directly on the NumPy array and returns extracted text, without requiring external binaries or config flags.
+6. **Normalization & Matching**: Extracted text is cleaned (`src/utils/ocr/text_util.py`), normalized (e.g., `"Lv.8"` -> `8`, `"MAX"` -> `5` or `10`), and fuzzy-matched against local asset databases to map in-game items to your inventory.
 
 ### Handling Locations and Regions
 
-For more details on managing location and region coordinates, refer to this guide:  
-[Contributing to FGA](https://github.com/Fate-Grand-Automata/FGA/blob/master/CONTRIBUTING.md).
+Think of the game screen as a picture drawn on a fixed 1280x720 sheet. Every region and tap point in the code is written on that sheet - we call it **script space**. The real screen has its own size - **device space**. The code converts between the two only at the edges, with `ScriptTransform` (`src/core/script_transform.py`):
 
-**Note**: 1440p or any other resolution is not supported yet, so the step doubling the values is unnecessary for now.
+- it uses one scale for both directions: `min(width / 1280, height / 720)`;
+- script `(0, 0)` is the top-left of the game area, not of the screen (very wide screens have bars on the side);
+- `to_device` / `to_script` convert points and boxes; `to_device_length` / `to_script_length` convert plain lengths.
+
+Where to add locations: the tables in `src/locations/` (`screens.py`, `entrypoint.py`, `search.py`). Each entry is one of:
+
+- a plain `Region` or `Location`;
+- `Anchored` - a Region/Location plus the screen edge it is measured from (center/right/bottom; left/top if not given);
+- `AspectTarget` - values for 16:9, 18:9 (optional) and the widest screen; the code picks between them based on how wide your screen is.
+
+`ScriptSpace.for_screen(size)` does the math once per screen. Read the results as `space.locations.<Path>` (e.g. `space.locations.EntryPointButtons.MENU_TAB`). Don't use the raw table values anywhere else - they are only input.
+
+Two rules that save you from the usual bugs:
+
+- if a value came back in real pixels (an image match, something measured on a screenshot), convert it with `to_script` before tapping it;
+- `DeviceController.tap` / `swipe` already convert - don't convert twice.
+
+More detail: [`docs/dev/coordinates.md`](docs/dev/coordinates.md) and [`docs/dev/locations.md`](docs/dev/locations.md).
 
 ---
 
 # Handling Screen Navigation
 
-Developer-specific screen navigation details are available at [`docs/dev/ScreenNavigationReference.md`](docs/dev/ScreenNavigationReference.md) in this repository.
+How the scan loop moves between screens: [`docs/dev/scan_loop.md`](docs/dev/scan_loop.md).
