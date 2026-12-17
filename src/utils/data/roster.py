@@ -63,9 +63,9 @@ def canonical_id(
 def scanned_students(path: Path | None = None) -> Iterator[ScannedStudent]:
     """Yield one resolved record per scanned character.
 
-    Reads ``final_students.json`` (or ``path``) and the processed-students DB.
+    Reads ``students_processed.json`` (or ``path``) and the processed-students DB.
     """
-    payload = read_json_or(path or Path_Config.final_students, {})
+    payload = read_json_or(path or Path_Config.students_processed, {})
     characters = payload.get("characters", []) if isinstance(payload, dict) else payload
 
     by_id, by_name = index_students()

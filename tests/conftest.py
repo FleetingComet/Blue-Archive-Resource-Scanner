@@ -12,7 +12,7 @@ def path_config(tmp_path, monkeypatch):
     """Rebase the global ``Path_Config`` onto a per-test ``tmp_path``.
 
     Every path attribute keeps its relative location (e.g.
-    ``assets/data/items_processed.json``) but resolves under ``tmp_path``, so
+    ``assets/data/items.json``) but resolves under ``tmp_path``, so
     processors and other consumers that read ``Path_Config.<attr>`` read and
     write inside the sandbox. Parent directories are created up front.
     """

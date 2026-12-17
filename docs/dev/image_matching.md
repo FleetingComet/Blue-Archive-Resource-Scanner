@@ -40,7 +40,7 @@ empty artwork folder just means "no match".
 
 ## Artwork layout
 
-The files are named after the ids in `assets/data/*_processed.json`:
+The files are named after the ids in `assets/data/*.json`:
 
 ```
 assets/images/local/

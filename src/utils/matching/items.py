@@ -25,10 +25,7 @@ MIN_MARGIN = 0.01
 # How well the OCR name must match a database name to be trusted.
 NAME_THRESHOLD = 0.6
 
-_KINDS = {
-    "item": ("items_processed", "ITEM"),
-    "equipment": ("equipment_processed", "EQUIPMENT"),
-}
+_KINDS = {"item": "ITEM", "equipment": "EQUIPMENT"}
 
 
 @dataclass(frozen=True)
@@ -48,8 +45,8 @@ class IconMatch:
 
 def _rows(kind: str) -> list[dict]:
     attr = {
-        "item": Path_Config.items_processed,
-        "equipment": Path_Config.equipment_processed,
+        "item": Path_Config.items_data,
+        "equipment": Path_Config.equipment_data,
     }[kind]
     return [row for row in read_json_or(attr, []) if row.get("icon")]
 
@@ -100,7 +97,7 @@ def identify_icon(
         return None
     names_by_icon = {row["icon"]: row.get("name") for row in rows}
 
-    region_name = _KINDS[kind][1]
+    region_name = _KINDS[kind]
     region = getattr(space.locations.SearchPattern, region_name).ICON
     roi = crop_region(image, region, space.transform)
     if roi.size == 0:

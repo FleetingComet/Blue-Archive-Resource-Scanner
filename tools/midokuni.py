@@ -12,7 +12,7 @@ from rich.console import Console
 from src.core.paths import Path_Config
 from src.utils.data.io import write_json
 from src.utils.data.roster import read_scanned_students
-from src.utils.sync.data_sync_manager import DataSyncManager
+from src.utils.update.data_update_manager import DataUpdateManager
 
 console = Console()
 
@@ -228,19 +228,19 @@ def main():
     )
 
     parser.add_argument(
-        "-o",
-        "--online",
+        "-u",
+        "--update",
         action="store_true",
         help="Download the latest community-maintained data before processing.",
     )
     args = parser.parse_args()
 
-    if args.online:
+    if args.update:
         try:
-            DataSyncManager().update_from_online()
+            DataUpdateManager().update()
 
         except Exception as e:  # noqa: BLE001
-            console.print(f"[yellow]Online sync warning: {e}[/yellow]")
+            console.print(f"[yellow]Data update warning: {e}[/yellow]")
 
     exporter = MidokuniRosterExporter()
     exporter.process(state_name=args.state)

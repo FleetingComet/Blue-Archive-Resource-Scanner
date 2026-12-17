@@ -45,12 +45,12 @@ The exporter supports the following options:
 | --------------------- | --------------------------------------------------------------------------------------------------------------------- |
 | `-m`, `--max-target`  | Set target stats to **MAX** for newly added characters.                                                               |
 | `-f`, `--file <path>` | Path to an existing Justin Planner export to merge with. Uses the default `input/justin_data.json` path when omitted. |
-| `-o`, `--online`      | Download the latest community-maintained data before processing.                                                      |
+| `-u`, `--update`      | Download the latest community-maintained data before processing.                                                      |
 
 For example:
 
 ```bash
-python -m tools.justin_planner -m -o
+python -m tools.justin_planner -m -u
 ```
 
 After processing, import the generated file **`output/justin_data_final.json`** into Justin163 Planner.
@@ -74,12 +74,12 @@ The exporter supports the following options:
 | Option                        | Description                                                      |
 | ----------------------------- | ---------------------------------------------------------------- |
 | `-s`, `--state <blue\|black>` | Set all characters to the specified state.                       |
-| `-o`, `--online`              | Download the latest community-maintained data before processing. |
+| `-u`, `--update`              | Download the latest community-maintained data before processing. |
 
 For example:
 
 ```bash
-python -m tools.midokuni -s blue -o
+python -m tools.midokuni -s blue -u
 ```
 
 ---
@@ -101,7 +101,7 @@ The exporter supports the following options:
 | Option           | Description                                                      |
 | ---------------- | ---------------------------------------------------------------- |
 | `-l`, `--lock`   | Set the `lock` field to **true** for all characters.             |
-| `-o`, `--online` | Download the latest community-maintained data before processing. |
+| `-u`, `--update` | Download the latest community-maintained data before processing. |
 
 For example, to mark all characters as locked:
 
@@ -112,7 +112,7 @@ python -m tools.schaledb --lock
 You can also combine both options:
 
 ```bash
-python -m tools.schaledb -l -o
+python -m tools.schaledb -l -u
 ```
 
 ---
@@ -132,7 +132,7 @@ The script writes **`output/yuzu_trends_planner.json`**.
 | Option            | Description                                                      |
 | ----------------- | ---------------------------------------------------------------- |
 | `-m`, `--max-target` | Set target stats to **MAX** for every character.                |
-| `-o`, `--online`  | Download the latest community-maintained data before processing. |
+| `-u`, `--update`  | Download the latest community-maintained data before processing. |
 
 ---
 
@@ -153,7 +153,7 @@ The script writes **`output/students.html`**. Without `--image-base` the portrai
 | `-a`, `--alphabetical`| Sort by name instead of the default game order.                             |
 | `-g`, `--group [FIELDS]` | Grouping hierarchy, outermost first. Flag alone = `type,school`.        |
 | `--image-base <url>`  | Base URL for `{id}.webp` / `{School}.png` images.                           |
-| `-o`, `--online`      | Download the latest community-maintained data before processing.            |
+| `-u`, `--update`      | Download the latest community-maintained data before processing.            |
 
 Group fields: `type`, `school`, `club`, `attack`, `armor` (e.g. `-g type,school,club`).
 
@@ -175,23 +175,23 @@ The script writes **`output/students.txt`**.
 | --------------------- | --------------------------------------------------------------------------- |
 | `-a`, `--alphabetical`| Sort by name instead of the default game order.                             |
 | `-g`, `--group [FIELDS]` | Grouping hierarchy, outermost first (same fields as the HTML roster). Flag alone = `type,school`. |
-| `-o`, `--online`      | Download the latest community-maintained data before processing.            |
+| `-u`, `--update`      | Download the latest community-maintained data before processing.            |
 
 ---
 
 # Other tools
 
-## Data sync
+## Update data
 
-Runs the same data sync the scanner does at startup, without opening the app:
+Runs the same data update the scanner does at startup, without opening the app:
 
 ```bash
-python -m tools.sync_data
-python -m tools.sync_data --type items
-python -m tools.sync_data --no-retries
+python -m tools.update_data
+python -m tools.update_data --type items
+python -m tools.update_data --no-retries
 ```
 
-`--type` syncs one dataset (default: all), `--no-retries` tries each download once.
+`--type` updates one dataset (default: all), `--no-retries` tries each download once.
 
 ## Location preview
 

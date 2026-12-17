@@ -14,7 +14,7 @@ from src.core.paths import Path_Config
 from src.utils.data.io import write_text
 from src.utils.data.roster import read_scanned_students
 from src.utils.data.student_matching import index_students, iter_style_ids
-from src.utils.sync.data_sync_manager import DataSyncManager
+from src.utils.update.data_update_manager import DataUpdateManager
 
 console = Console()
 
@@ -59,7 +59,7 @@ class SchaleDBExporter:
         }
 
     def process(self, lock: bool = False) -> Path:
-        """Processes final_students.json and exports to the Base64 Schale import format."""
+        """Processes students_processed.json and exports to the Base64 Schale import format."""
         console.print("[bold yellow]Processing SchaleDB Export...[/bold yellow]")
 
         by_id, _by_name = index_students()
@@ -114,19 +114,19 @@ def main():
     )
 
     parser.add_argument(
-        "-o",
-        "--online",
+        "-u",
+        "--update",
         action="store_true",
         help="Download the latest community-maintained data before processing.",
     )
     args = parser.parse_args()
 
-    if args.online:
+    if args.update:
         try:
-            DataSyncManager().update_from_online()
+            DataUpdateManager().update()
 
         except Exception as e:  # noqa: BLE001
-            console.print(f"[yellow]Online sync warning: {e}[/yellow]")
+            console.print(f"[yellow]Data update warning: {e}[/yellow]")
 
     processor = SchaleDBExporter()
     processor.process(lock=args.lock)

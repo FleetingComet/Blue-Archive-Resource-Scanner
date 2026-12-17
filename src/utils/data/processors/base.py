@@ -11,12 +11,12 @@ logger = get_logger("processors")
 
 class BaseProcessor:
     dataclass: type[Any] | None = None
-    processed_file: Path | None = None
+    data_file: Path | None = None
     owned_file: Path | None = None
     output_file: Path | None = None
 
-    def load_processed_data(self) -> list[dict]:
-        data = read_json(self.processed_file)
+    def load_data(self) -> list[dict]:
+        data = read_json(self.data_file)
 
         return data if isinstance(data, list) else []
 
@@ -61,12 +61,12 @@ class BaseProcessor:
 
         return name_map.get(matched, 0)
 
-    def map_data(self, processed_items: list[Any], owned_data: dict) -> Any:
+    def map_data(self, data_items: list[Any], owned_data: dict) -> Any:
         raise NotImplementedError
 
     def process(self):
-        processed_data = self.load_processed_data()
-        items = self.process_json(processed_data)
+        data = self.load_data()
+        items = self.process_json(data)
         owned_data = self.load_owned_data()
         result = self.map_data(items, owned_data)
         self.save_result(result)

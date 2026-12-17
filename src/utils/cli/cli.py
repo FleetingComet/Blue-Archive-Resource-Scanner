@@ -161,7 +161,7 @@ def print_settings(settings: AppSettings) -> None:
 
     # Features
     table.add_row("[bold cyan]FEATURES[/bold cyan]", "", "")
-    table.add_row("Data Sync", ">", _status(settings.enable_sync))
+    table.add_row("Update Data", ">", _status(settings.update_data_on_start))
 
     # Hotkeys (config/hotkeys.json)
     hotkeys = HotkeySettings.load()

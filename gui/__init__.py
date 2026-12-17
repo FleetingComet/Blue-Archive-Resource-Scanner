@@ -15,7 +15,7 @@ Package layout:
 - ``gui.metadata`` - project name/version/description/links/dependencies read
   from ``pyproject.toml`` (the About dialog).
 - ``gui.dependencies`` - the installed dependencies and their licenses.
-- ``gui.gamedata`` - name/rarity lookups into ``assets/data/*_processed.json``
+- ``gui.gamedata`` - name/rarity lookups into ``assets/data/*.json``
   (turns the scanner's bare item IDs and equipment tiers into readable names).
 - ``gui.icons`` - asset identifiers for the game artwork (schaledb-relative
   paths), the remote URL builder, and star rows from ``assets/images/star``.

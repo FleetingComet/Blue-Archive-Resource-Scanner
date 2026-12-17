@@ -56,7 +56,7 @@ SECTION_HINTS = {
     "Performance": "How long the scanner waits between actions.",
     "Hotkeys": "Keys for stopping and pausing a run - they work from any window.",
     "Targets": "Which inventory screens are scanned.",
-    "Data & language": "Data sync, game language and logging.",
+    "Data & language": "Data update, game language and logging.",
 }
 
 PLATFORM_CHOICES = [
@@ -97,7 +97,7 @@ class SettingsPage(Page):
         self.retries = tk.StringVar()
         self.wait = tk.StringVar()
         self.nav = tk.StringVar()
-        self.sync = tk.BooleanVar()
+        self.update_data = tk.BooleanVar()
         self.debug = tk.BooleanVar()
         self.language = tk.StringVar(value=LANGUAGES[0])
         self.stop_key = tk.StringVar(value=HotkeySettings().stop)
@@ -153,7 +153,7 @@ class SettingsPage(Page):
             self.language,
             self.stop_key,
             self.pause_key,
-            self.sync,
+            self.update_data,
             self.debug,
             self.local_dir,
             *self.screens.values(),
@@ -405,8 +405,8 @@ class SettingsPage(Page):
         card = self.card("Data, language & debug", "Data & language")
         ttk.Checkbutton(
             card,
-            text="Enable online data sync (download community data on start)",
-            variable=self.sync,
+            text="Update the data on start (download community data)",
+            variable=self.update_data,
             bootstyle="round toggle",
         ).grid(row=0, column=0, columnspan=2, sticky="w", pady=2)
         ttk.Checkbutton(
@@ -456,7 +456,7 @@ class SettingsPage(Page):
             self.retries.set(str(settings.adb_retries))
             self.wait.set(str(settings.wait_multiplier))
             self.nav.set(str(settings.wait_screen_nav_multiplier))
-            self.sync.set(settings.enable_sync)
+            self.update_data.set(settings.update_data_on_start)
             self.debug.set(settings.debug)
             self.language.set(
                 settings.language if settings.language in LANGUAGES else LANGUAGES[0]
@@ -563,7 +563,7 @@ class SettingsPage(Page):
                 "adb_retries": retries,
                 "wait_multiplier": wait,
                 "wait_screen_nav_multiplier": nav,
-                "enable_sync": self.sync.get(),
+                "update_data_on_start": self.update_data.get(),
                 "language": self.language.get(),
                 "debug": self.debug.get(),
                 "local_image_dir": self.local_dir.get().strip(),

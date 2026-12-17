@@ -402,9 +402,11 @@ class ControlPanel(ttk.Window):
         settings = Config.settings
         platform = platform_short(settings.target_platform.value)
         count = len(load_screens_from_config())
-        sync = "data sync on" if settings.enable_sync else "offline"
+        update = (
+            "data update on" if settings.update_data_on_start else "data update off"
+        )
         self._context.configure(
-            text=f"{platform} · {count}/{len(SELECTABLE_SCREENS)} screens · {sync}"
+            text=f"{platform} · {count}/{len(SELECTABLE_SCREENS)} screens · {update}"
         )
         self.status_bar.set_context(f"{platform} · {count} screens")
 
@@ -505,7 +507,7 @@ class ControlPanel(ttk.Window):
         cmd = [
             sys.executable,
             str(MAIN_ENTRY),
-            *scanner_flags(Config.settings.enable_sync),
+            *scanner_flags(Config.settings.update_data_on_start),
         ]
         self._start_process("Scanner", cmd, tool_key=None, kind="scanner")
 

@@ -61,7 +61,7 @@ The data in that repository includes **processed information based on Schale DB*
 
 Schale DB is an unofficial database for **Blue Archive**, developed and maintained independently of this project.
 
-The scanner does **not** directly download game assets, game files, or proprietary data from Nexon's servers as part of this data synchronization process.
+The scanner does **not** directly download game assets, game files, or proprietary data from Nexon's servers as part of this data update process.
 
 The `BA-Scanner-Data` repository is maintained separately from the scanner itself so that data updates can be distributed without requiring a new version of the scanner.
 
@@ -139,7 +139,7 @@ When you launch the terminal flow for the first time, the wizard guides you thro
 3. **Scan Targets**: Choose which inventories to scan (`Equipment`, `Items`, `Students`, `Currencies`).
 4. **Performance Tuning**: Adjust wait-time multipliers for slower devices or emulators.
 5. **Hotkeys**: Choose the global Stop and Pause/resume keys.
-6. **Data Sync**: Enable/disable automatic downloads of the latest community-maintained scanner data.
+6. **Update Data**: Enable/disable automatic downloads of the latest community-maintained scanner data.
 
 Your choices are saved to `config/settings.json`, `config/screen_config.json` and `config/hotkeys.json`. You won't need to run the wizard again unless you want to change settings.
 
@@ -154,9 +154,9 @@ Your choices are saved to `config/settings.json`, `config/screen_config.json` an
   ```bash
   python -m app -e   # or --edit (this runs the terminal flow)
   ```
-- **Force Offline Mode** (skips network sync, runs directly):
+- **Skip Data Update** (no network calls, runs directly):
   ```bash
-  python main.py --offline
+  python main.py --no-update
   ```
 
 Once started, the scanner automatically navigates the game, captures screenshots, extracts data using the selected OCR engine, and saves the results to the `output/` directory.
@@ -175,7 +175,7 @@ After a successful scan, check the `output/` folder:
 - `owned/scanned_counts.json` -> Raw item & equipment counts.
 - `owned/scanned_students.json` -> Raw student stats
 - `owned/scanned_currencies.json` -> AP, Credits, Pyroxene
-- `equipment_final_values.json`, `items_final_values.json`, `students_final_values.json` -> Processed & mapped data ready for planning
+- `equipment_processed.json`, `items_processed.json`, `students_processed.json` -> Processed & mapped data ready for planning
 
 ### Exporters
 

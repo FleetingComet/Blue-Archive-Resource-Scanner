@@ -51,12 +51,12 @@ FIT_COVER = "cover"
 
 
 def item_asset(icon: object) -> str | None:
-    """Asset path for an ``items_processed.json`` icon name."""
+    """Asset path for an ``items.json`` icon name."""
     return _asset(ITEM_DIR, icon)
 
 
 def equipment_asset(icon: object) -> str | None:
-    """Asset path for an ``equipment_processed.json`` icon name."""
+    """Asset path for an ``equipment.json`` icon name."""
     return _asset(EQUIPMENT_DIR, icon)
 
 

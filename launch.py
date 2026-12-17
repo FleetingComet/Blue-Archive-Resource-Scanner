@@ -38,8 +38,8 @@ def launch(screens: list[Screen], settings: AppSettings):
     console.print("\n[bold green]▶ Starting Scanner...[/bold green]\n")
 
     cmd = [sys.executable, str(MAIN_ENTRY)]
-    if not settings.enable_sync:
-        cmd.append("--offline")
+    if not settings.update_data_on_start:
+        cmd.append("--no-update")
 
     hotkeys = HotkeySettings.load()
     stop_event = Event()

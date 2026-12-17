@@ -33,7 +33,7 @@ If you’re new to Python, you can explore the following resource:
 Blue-Archive-Scanner/
 ├── assets/ # Reference images & processed game data
 ├── config/ # Auto-generated configs
-│ ├── settings.json # Launcher saves ADB, multipliers, sync prefs here
+│ ├── settings.json # Launcher saves ADB, multipliers, update prefs here
 │ ├── screen_config.json # Enabled screens & grid coordinates
 │ └── hotkeys.json # Global stop / pause keys
 ├── logs/ # Runtime & Scanner logs
@@ -49,7 +49,7 @@ Blue-Archive-Scanner/
 ├── tests/ # pytest suite
 ├── app.py # Primary entry point: `python -m app` (GUI) / `--tui` (terminal)
 ├── launch.py # Interactive setup wizard (the terminal flow behind --tui)
-├── main.py # Scan driver, run as a child by the GUI/TUI (supports --offline)
+├── main.py # Scan driver, run as a child by the GUI/TUI (supports --no-update)
 ├── requirements.txt
 └── pyproject.toml / uv.lock # Dependencies, managed with UV
 ```

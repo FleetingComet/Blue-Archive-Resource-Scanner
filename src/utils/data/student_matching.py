@@ -13,7 +13,7 @@ def index_students(
     path: Path | None = None,
 ) -> tuple[dict[int, dict[str, Any]], dict[str, dict[str, Any]]]:
     """Index the processed DB by id and by exact name."""
-    rows = read_json_or(path or Path_Config.students_processed, [])
+    rows = read_json_or(path or Path_Config.students_data, [])
     by_id: dict[int, dict[str, Any]] = {}
     by_name: dict[str, dict[str, Any]] = {}
     for row in rows:

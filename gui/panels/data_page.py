@@ -4,7 +4,7 @@ The tab owns one *active file* - by default the most recent scanner output -
 and edits it in place. Every value is written back through the same JSON shape
 ``src.utils.data.processors`` produce, so the exporters keep working unchanged.
 Raw scan files can be re-processed (``gui.scanner_files.reprocess``) to rebuild
-their final values, and the raw JSON of any file stays editable.
+their processed values, and the raw JSON of any file stays editable.
 
 Nothing here writes a new file format: the structure is discovered from the
 loaded document and from :mod:`gui.scanner_files`.
@@ -89,10 +89,10 @@ class Field:
     help: str = ""
 
 
-# Scanner final values keep stats as strings (except star/ue); raw scans keep
+# Scanner processed values keep stats as strings (except star/ue); raw scans keep
 # ints. Both forms are accepted by normalize_stats, so each file keeps its own
 # shape instead of being rewritten in a different one.
-FINAL_STUDENT_FIELDS: tuple[Field, ...] = (
+PROCESSED_STUDENT_FIELDS: tuple[Field, ...] = (
     Field("level", "Level", "str", 1, 90),
     Field("star", "Star", "int", 1, 5),
     Field("ue", "UE", "int", 0, 4),
@@ -130,13 +130,13 @@ RAW_STUDENT_FIELDS: tuple[Field, ...] = (
     Field("talent_healing", "Talent HEAL", "int", 0, TALENT_LEVEL_CAP),
 )
 
-STUDENT_KINDS = (scanner_files.STUDENTS_FINAL, scanner_files.STUDENTS_RAW)
+STUDENT_KINDS = (scanner_files.STUDENTS_PROCESSED, scanner_files.STUDENTS_RAW)
 
 
 def student_fields(kind: str) -> tuple[Field, ...]:
     return (
-        FINAL_STUDENT_FIELDS
-        if kind == scanner_files.STUDENTS_FINAL
+        PROCESSED_STUDENT_FIELDS
+        if kind == scanner_files.STUDENTS_PROCESSED
         else RAW_STUDENT_FIELDS
     )
 
@@ -264,7 +264,7 @@ class DataPage(ttk.Frame):
             "arrow-repeat",
             style="info outline",
             command=self.reprocess,
-            tip="Rebuild the final values from this raw scan file",
+            tip="Rebuild the processed values from this raw scan file",
         )
         self._reprocess_button.pack(side="right", padx=(4, 0))
 
@@ -560,13 +560,13 @@ class DataPage(ttk.Frame):
     def _card_kind(self) -> str:
         """The catalog shape behind the loaded file (``student``, ``items``…)."""
         return {
-            scanner_files.STUDENTS_FINAL: "student",
+            scanner_files.STUDENTS_PROCESSED: "student",
             scanner_files.STUDENTS_RAW: "student",
-            scanner_files.EQUIPMENT_FINAL: "equipment",
-            scanner_files.ITEMS_FINAL: "items",
+            scanner_files.EQUIPMENT_PROCESSED: "equipment",
+            scanner_files.ITEMS_PROCESSED: "items",
             scanner_files.COUNTS_RAW: "items",
             scanner_files.CURRENCIES_RAW: "currencies",
-            scanner_files.CURRENCIES_FINAL: "currencies",
+            scanner_files.CURRENCIES_PROCESSED: "currencies",
         }.get(self.kind, "generic")
 
     def _sort_fields(self) -> tuple[tuple[str, str], ...]:
@@ -723,7 +723,7 @@ class DataPage(ttk.Frame):
             self._filters.set_groups(self._groups)
         elif kind == "items":
             self._entries = catalog.item_entries(
-                self.doc, known=self.kind == scanner_files.ITEMS_FINAL
+                self.doc, known=self.kind == scanner_files.ITEMS_PROCESSED
             )
             self._groups = catalog.item_groups(self._entries)
             self._noun = "items"
@@ -731,7 +731,7 @@ class DataPage(ttk.Frame):
         else:  # currencies
             self._entries = catalog.currency_entries(
                 self.doc,
-                known=self.kind == scanner_files.CURRENCIES_FINAL,
+                known=self.kind == scanner_files.CURRENCIES_PROCESSED,
             )
             self._noun = "currencies"
             self._filters.set_groups((), role=False)
@@ -798,7 +798,7 @@ class DataPage(ttk.Frame):
             visible = catalog.sort_entries(
                 visible, self._current_sort_key(), self._sort_descending
             )
-            known = self.kind == scanner_files.ITEMS_FINAL
+            known = self.kind == scanner_files.ITEMS_PROCESSED
             specs = [
                 self._cached_spec(
                     entry.iid, lambda row=entry: item_spec(row, known=known)
@@ -909,13 +909,13 @@ class DataPage(ttk.Frame):
         if self.spec is not None:
             self.kind = self.spec.kind
         elif self.kind not in (
-            scanner_files.STUDENTS_FINAL,
+            scanner_files.STUDENTS_PROCESSED,
             scanner_files.STUDENTS_RAW,
-            scanner_files.EQUIPMENT_FINAL,
-            scanner_files.ITEMS_FINAL,
+            scanner_files.EQUIPMENT_PROCESSED,
+            scanner_files.ITEMS_PROCESSED,
             scanner_files.COUNTS_RAW,
             scanner_files.CURRENCIES_RAW,
-            scanner_files.CURRENCIES_FINAL,
+            scanner_files.CURRENCIES_PROCESSED,
         ):
             self.kind = scanner_files.GENERIC
         self._loaded_mtime = result.get("mtime")
@@ -1020,13 +1020,13 @@ class DataPage(ttk.Frame):
             return
 
         renderers = {
-            scanner_files.STUDENTS_FINAL: self._render_students,
+            scanner_files.STUDENTS_PROCESSED: self._render_students,
             scanner_files.STUDENTS_RAW: self._render_students,
-            scanner_files.EQUIPMENT_FINAL: self._render_equipment,
-            scanner_files.ITEMS_FINAL: self._render_items,
+            scanner_files.EQUIPMENT_PROCESSED: self._render_equipment,
+            scanner_files.ITEMS_PROCESSED: self._render_items,
             scanner_files.COUNTS_RAW: self._render_items,
             scanner_files.CURRENCIES_RAW: self._render_currencies,
-            scanner_files.CURRENCIES_FINAL: self._render_currencies,
+            scanner_files.CURRENCIES_PROCESSED: self._render_currencies,
             scanner_files.GENERIC: self._render_generic,
         }
         renderers.get(self.kind, self._render_generic)()
@@ -1277,13 +1277,13 @@ class DataPage(ttk.Frame):
             state="normal" if self.path is not None else "disabled"
         )
         addable = loaded and self.kind in (
-            scanner_files.STUDENTS_FINAL,
+            scanner_files.STUDENTS_PROCESSED,
             scanner_files.STUDENTS_RAW,
-            scanner_files.ITEMS_FINAL,
+            scanner_files.ITEMS_PROCESSED,
             scanner_files.COUNTS_RAW,
-            scanner_files.EQUIPMENT_FINAL,
+            scanner_files.EQUIPMENT_PROCESSED,
             scanner_files.CURRENCIES_RAW,
-            scanner_files.CURRENCIES_FINAL,
+            scanner_files.CURRENCIES_PROCESSED,
         )
         self._add_button.configure(state="normal" if addable else "disabled")
         raw = (
@@ -1657,7 +1657,7 @@ class DataPage(ttk.Frame):
         title = (
             str(entry.get("name"))
             if entry
-            else "(name not in equipment_processed.json)"
+            else "(name not in equipment.json)"
         )
         ttk.Label(card, text=title, font=heading(11)).grid(
             row=0, column=0, columnspan=3, sticky="w"
@@ -1706,7 +1706,7 @@ class DataPage(ttk.Frame):
         label = (
             "Item / equipment" if self.kind == scanner_files.COUNTS_RAW else "Item ID"
         )
-        entry = gamedata.item(key) if self.kind == scanner_files.ITEMS_FINAL else None
+        entry = gamedata.item(key) if self.kind == scanner_files.ITEMS_PROCESSED else None
         card = self._editor_card(label)
         row = 0
         if entry is not None:
@@ -1754,7 +1754,7 @@ class DataPage(ttk.Frame):
         value = entries.get(key)
         info = (
             gamedata.currency(key)
-            if self.kind == scanner_files.CURRENCIES_FINAL
+            if self.kind == scanner_files.CURRENCIES_PROCESSED
             else None
         ) or {}
         card = self._editor_card(str(info.get("name") or "Currency balance"))
@@ -1899,7 +1899,7 @@ class DataPage(ttk.Frame):
         self._render(select=("student", len(characters) - 1))
 
     def _new_student_stats(self) -> dict:
-        if self.kind == scanner_files.STUDENTS_FINAL:
+        if self.kind == scanner_files.STUDENTS_PROCESSED:
             return dict(normalize_stats({}))
         return {field.key: max(field.minimum, 0) for field in RAW_STUDENT_FIELDS}
 
@@ -1909,7 +1909,7 @@ class DataPage(ttk.Frame):
             return
         if self.kind in STUDENT_KINDS:
             self.add_student()
-        elif self.kind in (scanner_files.ITEMS_FINAL, scanner_files.COUNTS_RAW):
+        elif self.kind in (scanner_files.ITEMS_PROCESSED, scanner_files.COUNTS_RAW):
             label = (
                 "Item / equipment name"
                 if self.kind == scanner_files.COUNTS_RAW
@@ -1929,12 +1929,12 @@ class DataPage(ttk.Frame):
             self._mark_dirty()
             self._render(select=("entry", values["key"].strip()))
         elif self.kind in (
-            scanner_files.CURRENCIES_FINAL,
+            scanner_files.CURRENCIES_PROCESSED,
             scanner_files.CURRENCIES_RAW,
         ):
             # Final files use numeric IDs; raw files use the scanner's OCR
             # labels. Keep quantities as strings, like CurrencyProcessor.
-            final = self.kind == scanner_files.CURRENCIES_FINAL
+            final = self.kind == scanner_files.CURRENCIES_PROCESSED
             values = self._prompt_fields(
                 "Add currency balance",
                 (
@@ -1966,7 +1966,7 @@ class DataPage(ttk.Frame):
                 self.doc[key] = amount
             self._mark_dirty()
             self._render(select=("currency", key))
-        elif self.kind == scanner_files.EQUIPMENT_FINAL:
+        elif self.kind == scanner_files.EQUIPMENT_PROCESSED:
             categories = tuple(sorted(self.doc.keys()))
             values = self._prompt_fields(
                 "Add equipment tier",
@@ -2221,12 +2221,12 @@ class DataPage(ttk.Frame):
             if not (isinstance(doc, dict) and isinstance(doc.get("characters"), list)):
                 self.kind = scanner_files.GENERIC
         elif (
-            self.kind in (scanner_files.CURRENCIES_RAW, scanner_files.CURRENCIES_FINAL)
+            self.kind in (scanner_files.CURRENCIES_RAW, scanner_files.CURRENCIES_PROCESSED)
             or self.kind
             in (
-                scanner_files.ITEMS_FINAL,
+                scanner_files.ITEMS_PROCESSED,
                 scanner_files.COUNTS_RAW,
-                scanner_files.EQUIPMENT_FINAL,
+                scanner_files.EQUIPMENT_PROCESSED,
             )
         ) and not isinstance(doc, dict):
             self.kind = scanner_files.GENERIC
@@ -2308,7 +2308,7 @@ class DataPage(ttk.Frame):
             return False
 
     def reprocess(self) -> bool:
-        """Rebuild the final values from the loaded raw scan file."""
+        """Rebuild the processed values from the loaded raw scan file."""
         if self.spec is None or not self.spec.processors or self.path is None:
             return False
         if not self.path.is_file():
@@ -2347,8 +2347,8 @@ class DataPage(ttk.Frame):
         names = ", ".join(relative(path) for path in outputs) or "nothing"
         self._on_log(f"Data tab: re-processed {spec.label} → {names}", "ok")
         final = (
-            scanner_files.SCAN_FILES_BY_KEY.get(spec.final_key)
-            if spec.final_key
+            scanner_files.SCAN_FILES_BY_KEY.get(spec.processed_key)
+            if spec.processed_key
             else None
         )
         if final is not None and final.path.is_file():
@@ -2392,11 +2392,11 @@ class DataPage(ttk.Frame):
         listed = ", ".join(spec.display for spec in outputs)
         self._on_log(f"Scan output: {listed}", "ok")
         primary = (
-            next((s for s in outputs if s.kind == scanner_files.STUDENTS_FINAL), None)
+            next((s for s in outputs if s.kind == scanner_files.STUDENTS_PROCESSED), None)
             or next(
-                (s for s in outputs if s.kind == scanner_files.EQUIPMENT_FINAL), None
+                (s for s in outputs if s.kind == scanner_files.EQUIPMENT_PROCESSED), None
             )
-            or next((s for s in outputs if s.kind == scanner_files.ITEMS_FINAL), None)
+            or next((s for s in outputs if s.kind == scanner_files.ITEMS_PROCESSED), None)
             or outputs[0]
         )
         if self.dirty and not self._may_replace("loading the new scan output"):

@@ -10,7 +10,7 @@ from rich.console import Console
 
 from src.core.paths import Path_Config
 from src.utils.data.roster import read_scanned_students
-from src.utils.sync.data_sync_manager import DataSyncManager
+from src.utils.update.data_update_manager import DataUpdateManager
 from tools.utils.grouping import (
     GROUP_FIELDS,
     parse_group_arg,
@@ -125,17 +125,17 @@ def main():
     )
 
     parser.add_argument(
-        "-o",
-        "--online",
+        "-u",
+        "--update",
         action="store_true",
         help="Download the latest community-maintained data before processing.",
     )
     args = parser.parse_args()
 
     # try update processed data
-    if args.online:
+    if args.update:
         try:
-            DataSyncManager().update_from_online()
+            DataUpdateManager().update()
         except Exception:  # noqa: BLE001, S110
             pass
 

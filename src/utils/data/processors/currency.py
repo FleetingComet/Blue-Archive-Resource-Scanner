@@ -6,9 +6,9 @@ from src.utils.data.shapes import Currency
 class CurrencyProcessor(BaseProcessor):
     def __init__(self):
         self.dataclass = Currency
-        self.processed_file = Path_Config.currency_processed
+        self.data_file = Path_Config.currency_data
         self.owned_file = Path_Config.scanned_currencies
-        self.output_file = Path_Config.final_currencies
+        self.output_file = Path_Config.currency_processed
 
     def map_data(self, currencies: list[Currency], name_map: dict) -> dict:
         scanned_keys = {

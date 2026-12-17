@@ -7,7 +7,7 @@ the rules every exporter follows, so a new one stays small.
 ## 1. Start from the roster, never from raw JSON
 
 `src/utils/data/roster.py` is the one entry point for scanned students. It
-reads `output/students_final_values.json`, matches each scan against the
+reads `output/students_processed.json`, matches each scan against the
 processed-student DB, maps dual-style students to their base form, normalizes
 stats, and gives you one record per scanned character:
 
@@ -26,7 +26,7 @@ for student in read_scanned_students():
     student.line      # "Hina (Dress): UE*3-50 MMMM 10/10/10 25/25/25"
 ```
 
-Do not read `Path_Config.final_students` yourself, and do not redo id
+Do not read `Path_Config.students_processed` yourself, and do not redo id
 resolution (`match_meta`, `resolve_base_id`, `normalize_stats`). If several
 exporters need a field that a record does not have, add it to `ScannedStudent`
 instead of to one exporter.
@@ -40,7 +40,7 @@ instead of to one exporter.
 | Grouping, sorting, hierarchy rendering | `tools.utils.grouping` (`GROUP_FIELDS`, `parse_group_arg`, `sort_key`, `walk_hierarchy`) |
 | Max stat values | `MAX_STATS`, `MAX_BOND_GEAR` from `src.utils.data.stat_normalization` |
 | Per-style ids | `src.utils.data.student_matching.iter_style_ids` |
-| Data sync (`--online`) | `src.utils.sync.data_sync_manager.DataSyncManager` |
+| Data update (`--update`) | `src.utils.update.data_update_manager.DataUpdateManager` |
 
 If two exporters need the same logic and it is not in one of these modules
 yet, put it in `src/utils/data/` first, then use it from both.
@@ -62,7 +62,7 @@ from rich.console import Console
 
 from src.core.paths import Path_Config
 from src.utils.data.roster import read_scanned_students
-from src.utils.sync.data_sync_manager import DataSyncManager
+from src.utils.update.data_update_manager import DataUpdateManager
 
 console = Console()
 
@@ -102,16 +102,16 @@ class MyExporter:
 def main():
     parser = argparse.ArgumentParser(description="Convert scanner output into ...")
     parser.add_argument(
-        "-o",
-        "--online",
+        "-u",
+        "--update",
         action="store_true",
         help="Download the latest community-maintained data before processing.",
     )
     args = parser.parse_args()
 
-    if args.online:
+    if args.update:
         try:
-            DataSyncManager().update_from_online()
+            DataUpdateManager().update()
         except Exception:  # noqa: BLE001
             pass
 
@@ -134,7 +134,7 @@ Guidelines:
 
 Put tests in `tests/`. The `path_config` fixture (`tests/conftest.py`) points
 every `Path_Config` path at a per-test `tmp_path`, so you can write a small
-`students_processed.json` and `students_final_values.json`, and check the
+`students.json` and `students_processed.json`, and check the
 exported file without touching real data:
 
 ```python
@@ -142,8 +142,8 @@ import json
 
 
 def test_my_export(path_config):
-    path_config.students_processed.write_text(json.dumps([{"id": 10098, "name": "Hoshino"}]))
-    path_config.final_students.write_text(
+    path_config.students_data.write_text(json.dumps([{"id": 10098, "name": "Hoshino"}]))
+    path_config.students_processed.write_text(
         json.dumps({"characters": [{"id": 10098, "current": {"star": 5}}]})
     )
 
@@ -168,11 +168,11 @@ works from the command line.
 
 ## Checklist
 
-- [ ] Uses `read_scanned_students()` instead of raw `final_students.json`
+- [ ] Uses `read_scanned_students()` instead of raw `students_processed.json`
 - [ ] Paths come from `Path_Config`; output goes to `OUTPUT_DIR`
 - [ ] Grouping/sorting uses `tools.utils.grouping` (if applicable)
 - [ ] Max values come from `stat_normalization` (if applicable)
-- [ ] `process()` returns the written path; `main()` supports `--online`
+- [ ] `process()` returns the written path; `main()` supports `--update`
 - [ ] At least one test using the `path_config` fixture
 - [ ] Added to `gui/registry.py` (optional)
 - [ ] Docstring starts with `Usage: python -m tools.<name>`

@@ -19,7 +19,7 @@ def test_equipment_processing(path_config):
     owned_data = {"Growth Stone": 5, "Groeth Stone A": 3}  # Intentional typo
 
     # Write test files
-    with open(path_config.equipment_processed, "w") as f:
+    with open(path_config.equipment_data, "w") as f:
         json.dump(equipment_data, f)
 
     with open(path_config.scanned_counts, "w") as f:

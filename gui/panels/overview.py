@@ -29,15 +29,15 @@ CONFIG_FIELDS = (
     ("serial", "ADB serial"),
     ("wait", "Wait multiplier"),
     ("nav", "Screen navigation multiplier"),
-    ("sync", "Data sync"),
+    ("update_data", "Update data"),
     ("language", "Game language"),
     ("debug", "Debug logging"),
 )
 
 
-def scanner_flags(sync_enabled: bool) -> list[str]:
+def scanner_flags(update_enabled: bool) -> list[str]:
     """Extra ``main.py`` arguments for a scanner run (shared with the app)."""
-    return [] if sync_enabled else ["--offline"]
+    return [] if update_enabled else ["--no-update"]
 
 
 def platform_short(value: str) -> str:
@@ -109,8 +109,10 @@ class OverviewPage(Page):
             "serial": serial,
             "wait": f"{settings.wait_multiplier:.2f}x",
             "nav": f"{settings.wait_screen_nav_multiplier:.2f}x",
-            "sync": (
-                "Enabled" if settings.enable_sync else "Disabled (main.py --offline)"
+            "update_data": (
+                "Enabled"
+                if settings.update_data_on_start
+                else "Disabled (main.py --no-update)"
             ),
             "language": settings.language,
             "debug": "On" if settings.debug else "Off",
@@ -121,7 +123,7 @@ class OverviewPage(Page):
         command = [
             Path(sys.executable).name,
             "main.py",
-            *scanner_flags(settings.enable_sync),
+            *scanner_flags(settings.update_data_on_start),
         ]
         self._preview.set(" ".join(command))
 

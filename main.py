@@ -11,7 +11,7 @@ from src.locations.space import ScriptSpace
 from src.utils.device.factory import create_device
 from src.utils.device.interfaces import DeviceController
 from src.utils.log import get_logger, setup_logging
-from src.utils.sync.data_sync_manager import DataSyncManager
+from src.utils.update.data_update_manager import DataUpdateManager
 
 logger = get_logger("main")
 
@@ -37,7 +37,9 @@ def run_post_processing(visited_screens: set[Screen]):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument(
-        "--offline", action="store_true", help="Skip data sync and any network calls"
+        "--no-update",
+        action="store_true",
+        help="Don't update the community data (no network calls)",
     )
     args = parser.parse_args()
 
@@ -46,13 +48,12 @@ def main():
     run_control.listen()
     Path_Config.OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
-    # Sync Data
-    # Sync if CLI is NOT offline AND settings say Enable Sync is True
-    if not args.offline and Config.settings.enable_sync:
+    # Update the community data first, unless the CLI opted out.
+    if not args.no_update and Config.settings.update_data_on_start:
         try:
-            DataSyncManager().update_from_online()
-        except Exception:  # noqa: BLE001, S110
-            pass
+            DataUpdateManager().update()
+        except Exception as exc:  # noqa: BLE001
+            logger.warning(f"Data update failed ({exc}) - using the saved data.")
 
     # Create device controller based on platform
     try:

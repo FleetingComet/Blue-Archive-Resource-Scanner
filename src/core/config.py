@@ -33,7 +33,8 @@ class AppSettings(BaseModel):
     wait_multiplier: float = 1.0
     wait_screen_nav_multiplier: float = 2.0
 
-    enable_sync: bool = False
+    # Download the community data before a run ("Update data" in the GUI).
+    update_data_on_start: bool = False
     target_platform: TargetPlatform = TargetPlatform.EMULATOR
 
     language: str = "en"
@@ -42,17 +43,22 @@ class AppSettings(BaseModel):
     # GUI artwork is always loaded locally.
     # Empty means Path_Config.local_images.
     local_image_dir: str = ""
-    data_sync_retries: int = 3
+    data_update_retries: int = 3
 
     @model_validator(mode="before")
     @classmethod
-    def _strip_legacy_adb(cls, data):
+    def _migrate_legacy_keys(cls, data):
         if isinstance(data, dict):
             # Old configs stored adb_host/adb_port — synthesise adb_serial once.
             if not data.get("adb_serial") and data.get("adb_host"):
                 data["adb_serial"] = f"{data['adb_host']}:{data['adb_port']}"
             data.pop("adb_host", None)
             data.pop("adb_port", None)
+            # The data update used to be called "sync".
+            if "enable_sync" in data:
+                data.setdefault("update_data_on_start", data.pop("enable_sync"))
+            if "data_sync_retries" in data:
+                data.setdefault("data_update_retries", data.pop("data_sync_retries"))
         return data
 
     @field_validator("adb_serial")

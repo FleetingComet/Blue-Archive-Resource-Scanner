@@ -1,11 +1,11 @@
 """Read-only lookups into the game data the scanner keeps in ``assets/data``.
 
-The scanner's *final values* store bare keys - item IDs for items, a
+The scanner's *processed* files store bare keys - item IDs for items, a
 ``{category: {tier: quantity}}`` shape for equipment - which are meaningless to
 read. These helpers turn them back into the names, rarities and icon names the
 rest of the game data uses, so the Data tab can show something readable.
 
-Nothing is hardcoded: the tables are the same ``*_processed.json`` files the
+Nothing is hardcoded: the tables are the same ``*.json`` files the
 processors match their OCR against, loaded lazily and cached for the session.
 """
 
@@ -22,7 +22,7 @@ _WEAPON_GROWTH = "WeaponExpGrowth"
 
 
 def item(item_id: object) -> dict | None:
-    """The processed entry for an item ID (``items_processed.json``)."""
+    """The processed entry for an item ID (``items.json``)."""
     key = _as_int(item_id)
     return _items().get(key) if key is not None else None
 
@@ -81,7 +81,7 @@ def equipment(category: object, key: object) -> dict | None:
 def _students_by_name() -> dict[str, dict]:
     return {
         str(entry["name"]).strip(): entry
-        for entry in _load(Path_Config.students_processed)
+        for entry in _load(Path_Config.students_data)
         if isinstance(entry, dict) and entry.get("name")
     }
 
@@ -94,13 +94,13 @@ def student_by_name(name: object) -> dict | None:
 
 
 def student(student_id: object) -> dict | None:
-    """The processed entry for a student ID (``students_processed.json``)."""
+    """The processed entry for a student ID (``students.json``)."""
     key = _as_int(student_id)
     return _students().get(key) if key is not None else None
 
 
 def reset_cache() -> None:
-    """Drop the cached tables (used by tests and after a data re-sync)."""
+    """Drop the cached tables (used by tests and after the data is updated)."""
     for loader in (
         _items,
         _students,
@@ -123,23 +123,23 @@ def _as_int(value: object) -> int | None:
 
 @lru_cache(maxsize=1)
 def _items() -> dict[int, dict]:
-    return _by_id(_load(Path_Config.items_processed))
+    return _by_id(_load(Path_Config.items_data))
 
 
 @lru_cache(maxsize=1)
 def _currencies() -> dict[int, dict]:
-    return _by_id(_load(Path_Config.currency_processed))
+    return _by_id(_load(Path_Config.currency_data))
 
 
 @lru_cache(maxsize=1)
 def _students() -> dict[int, dict]:
-    return _by_id(_load(Path_Config.students_processed))
+    return _by_id(_load(Path_Config.students_data))
 
 
 @lru_cache(maxsize=1)
 def _equipment() -> dict[str, list[dict]]:
     grouped: dict[str, list[dict]] = {}
-    for entry in _load(Path_Config.equipment_processed):
+    for entry in _load(Path_Config.equipment_data):
         grouped.setdefault(str(entry.get("category", "")), []).append(entry)
     return grouped
 

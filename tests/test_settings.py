@@ -27,20 +27,20 @@ def test_change_set_merges_onto_previous_settings():
     previous = AppSettings(
         language="jp",
         local_image_dir="art",
-        data_sync_retries=7,
+        data_update_retries=7,
         wait_multiplier=1.5,
-        enable_sync=True,
+        update_data_on_start=True,
     )
-    changes = {"wait_multiplier": 2.0, "enable_sync": False}
+    changes = {"wait_multiplier": 2.0, "update_data_on_start": False}
 
     updated = apply_updates(previous, changes)
 
     assert updated.wait_multiplier == 2.0
-    assert updated.enable_sync is False
+    assert updated.update_data_on_start is False
     # Options the wizard does not ask about survive.
     assert updated.language == "jp"
     assert updated.local_image_dir == "art"
-    assert updated.data_sync_retries == 7
+    assert updated.data_update_retries == 7
 
 
 def test_change_set_is_validated():

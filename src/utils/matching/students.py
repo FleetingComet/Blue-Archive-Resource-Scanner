@@ -59,7 +59,7 @@ class StudentMatch:
 
 def _student_index() -> tuple[dict[str, list[int]], dict[int, dict]]:
     """Database rows indexed by exact name and by id."""
-    rows = read_json_or(Path_Config.students_processed, [])
+    rows = read_json_or(Path_Config.students_data, [])
     by_name: dict[str, list[int]] = {}
     meta_by_id: dict[int, dict] = {}
     for row in rows:

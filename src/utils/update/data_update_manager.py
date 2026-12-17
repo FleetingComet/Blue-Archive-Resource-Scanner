@@ -11,9 +11,9 @@ from src.utils.data.io import read_json, write_json
 console = Console()
 
 
-class DataSyncManager:
+class DataUpdateManager:
     """
-    Synchronizes local JSON datasets with BA-Scanner-Data.
+    Downloads the community JSON datasets from BA-Scanner-Data.
     Keeps existing local files when remote sources are unavailable.
     """
 
@@ -24,24 +24,24 @@ class DataSyncManager:
 
     def __init__(self):
         self.local_paths: dict[str, Path] = {
-            "equipment": Path_Config.equipment_processed,
-            "items": Path_Config.items_processed,
-            "students": Path_Config.students_processed,
-            "currency": Path_Config.currency_processed,
+            "equipment": Path_Config.equipment_data,
+            "items": Path_Config.items_data,
+            "students": Path_Config.students_data,
+            "currency": Path_Config.currency_data,
         }
 
-        self.DEFAULT_ONLINE_URLS = {
+        self.DEFAULT_URLS = {
             key: f"{self.BASE_URL}/{key}.json" for key in self.local_paths
         }
 
-        self.retries: int = Config.settings.data_sync_retries
+        self.retries: int = Config.settings.data_update_retries
         self.retry_backoff: float = 1.0
 
-    def update_from_online(self) -> bool:
-        """Sync datasets and return True if all updates succeed."""
+    def update(self) -> bool:
+        """Update datasets and return True if all updates succeed."""
 
         # Allow caller to provide their own mapping via attribute or use defaults
-        remote_sources = getattr(self, "remote_sources", self.DEFAULT_ONLINE_URLS)
+        remote_sources = getattr(self, "remote_sources", self.DEFAULT_URLS)
 
         all_successful = True
 
@@ -50,7 +50,7 @@ class DataSyncManager:
                 local_path = self.local_paths.get(key)
 
                 if local_path is None:
-                    console.print(f"[yellow][DataSync] Unknown dataset: {key}[/yellow]")
+                    console.print(f"[yellow][DataUpdate] Unknown dataset: {key}[/yellow]")
                     all_successful = False
                     continue
 
@@ -82,12 +82,12 @@ class DataSyncManager:
                             local_data = read_json(local_path)
                         except (OSError, ValueError) as exc:
                             console.print(
-                                f"[yellow][DataSync] Could not read "
+                                f"[yellow][DataUpdate] Could not read "
                                 f"local {key}: {exc}[/yellow]"
                             )
 
                     if local_data == remote_data:
-                        console.print(f"[blue][DataSync] {key} is up to date.[/blue]")
+                        console.print(f"[blue][DataUpdate] {key} is up to date.[/blue]")
                         continue
 
                     local_path.parent.mkdir(parents=True, exist_ok=True)
@@ -98,7 +98,7 @@ class DataSyncManager:
                     finally:
                         tmp_path.unlink(missing_ok=True)
 
-                    console.print(f"[green][DataSync] Updated {key}.[/green]")
+                    console.print(f"[green][DataUpdate] Updated {key}.[/green]")
 
                 except (
                     requests.RequestException,
@@ -107,10 +107,10 @@ class DataSyncManager:
                 ) as exc:
                     all_successful = False
                     console.print(
-                        f"[red][DataSync] Failed to update {key}: " f"{exc}[/red]"
+                        f"[red][DataUpdate] Failed to update {key}: " f"{exc}[/red]"
                     )
                     console.print(
-                        f"[yellow][DataSync] Using local file: "
+                        f"[yellow][DataUpdate] Using local file: "
                         f"{local_path}[/yellow]"
                     )
 

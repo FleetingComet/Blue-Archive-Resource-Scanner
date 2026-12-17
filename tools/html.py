@@ -18,7 +18,7 @@ from src.utils.data.stat_normalization import (
     format_skill,
     sanitize_level,
 )
-from src.utils.sync.data_sync_manager import DataSyncManager
+from src.utils.update.data_update_manager import DataUpdateManager
 from tools.utils.grouping import GROUP_FIELDS, parse_group_arg, sort_key, walk_hierarchy
 
 console = Console()
@@ -230,12 +230,12 @@ def main():
         default=None,
         help="Base URL for {id}.webp / {School}.png assets. Omit -> grey placeholders.",
     )
-    parser.add_argument("-o", "--online", action="store_true")
+    parser.add_argument("-u", "--update", action="store_true")
     args = parser.parse_args()
 
-    if args.online:
+    if args.update:
         try:
-            DataSyncManager().update_from_online()
+            DataUpdateManager().update()
         except Exception:  # noqa: BLE001, S110
             pass
 

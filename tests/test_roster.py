@@ -26,8 +26,8 @@ DB = [
 
 
 def _write(path_config, characters, db=DB):
-    path_config.students_processed.write_text(json.dumps(db))
-    path_config.final_students.write_text(json.dumps({"characters": characters}))
+    path_config.students_data.write_text(json.dumps(db))
+    path_config.students_processed.write_text(json.dumps({"characters": characters}))
 
 
 def _char(char_id, name="Hoshino (Armed)", **current):

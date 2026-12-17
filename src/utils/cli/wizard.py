@@ -123,9 +123,9 @@ def run_wizard(
     )
 
     header("Step 4 - Network")
-    enable_sync = Confirm.ask(
-        "Enable online data sync? (Download the latest community-maintained data.)",
-        default=previous.enable_sync,
+    update_data_on_start = Confirm.ask(
+        "Update the data on start? (Download the latest community-maintained data.)",
+        default=previous.update_data_on_start,
     )
 
     header("Step 5 - Hotkeys")
@@ -149,7 +149,7 @@ def run_wizard(
         "adb_retries": adb_retries,
         "wait_multiplier": wait_mult,
         "wait_screen_nav_multiplier": wait_screen_nav_multiplier,
-        "enable_sync": enable_sync,
+        "update_data_on_start": update_data_on_start,
     }
 
     return updates, chosen, hotkeys

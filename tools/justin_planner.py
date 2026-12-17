@@ -13,7 +13,7 @@ from src.utils.data.io import read_json_or, write_json
 from src.utils.data.roster import ScannedStudent, read_scanned_students
 from src.utils.data.stat_normalization import MAX_BOND_GEAR, MAX_STATS
 from src.utils.data.student_matching import index_students, match_meta
-from src.utils.sync.data_sync_manager import DataSyncManager
+from src.utils.update.data_update_manager import DataUpdateManager
 
 console = Console()
 
@@ -86,9 +86,9 @@ class JustinPlannerProcessor:
     }
 
     def __init__(self):
-        self.equipment_file = Path_Config.final_equipment
-        self.items_file = Path_Config.final_items
-        self.currency_file = Path_Config.final_currencies
+        self.equipment_file = Path_Config.equipment_processed
+        self.items_file = Path_Config.items_processed
+        self.currency_file = Path_Config.currency_processed
         self.input_file = Path_Config.justin_planner_data
         self.output_file = Path_Config.justin_planner_merged_output
 
@@ -295,19 +295,19 @@ def main():
         help="Path to an existing Justin Planner export file to merge with. Leave it empty for default path",
     )
     parser.add_argument(
-        "-o",
-        "--online",
+        "-u",
+        "--update",
         action="store_true",
         help="Download the latest community-maintained data before processing.",
     )
     args = parser.parse_args()
 
     # try update processed data
-    if args.online:
+    if args.update:
         try:
-            DataSyncManager().update_from_online()
+            DataUpdateManager().update()
         except Exception as exc:  # noqa: BLE001
-            console.print(f"[yellow]Online update skipped: {exc}[/yellow]")
+            console.print(f"[yellow]Data update skipped: {exc}[/yellow]")
 
     processor = JustinPlannerProcessor()
     processor.process(set_max_target=args.max_target, base_file_path=args.file)

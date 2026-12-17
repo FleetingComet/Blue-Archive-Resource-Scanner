@@ -1,10 +1,10 @@
 """The scanner's JSON output files and the processors behind them.
 
-``main.run_post_processing`` writes one *final* file per scanned screen
-(``output/*_final_values.json``) from the raw files under ``output/owned/``
+``main.run_post_processing`` writes one *processed* file per scanned screen
+(``output/*_processed.json``) from the raw files under ``output/owned/``
 that the scanners write during a run. The Data tab edits these files in place;
 this module is the single place that knows which files exist, which raw file
-each processor consumes, and which final file it produces.
+each processor consumes, and which processed file it produces.
 
 Nothing here invents new paths - every path comes from :class:`Path_Config`,
 the project's source of truth.
@@ -18,10 +18,10 @@ from pathlib import Path
 from src.core.paths import Path_Config
 
 # Data kinds the Data tab can render and edit.
-STUDENTS_FINAL = "students_final"
-EQUIPMENT_FINAL = "equipment_final"
-ITEMS_FINAL = "items_final"
-CURRENCIES_FINAL = "currencies_final"
+STUDENTS_PROCESSED = "students_processed"
+EQUIPMENT_PROCESSED = "equipment_processed"
+ITEMS_PROCESSED = "items_processed"
+CURRENCIES_PROCESSED = "currencies_processed"
 STUDENTS_RAW = "students_raw"
 COUNTS_RAW = "counts_raw"
 CURRENCIES_RAW = "currencies_raw"
@@ -39,8 +39,8 @@ class ScanFile:
     raw: bool = False
     # Processor classes that consume this file, as ``(module, class)``.
     processors: tuple[tuple[str, str], ...] = ()
-    # :class:`ScanFile` key of the final file this raw file feeds (if any).
-    final_key: str | None = None
+    # :class:`ScanFile` key of the processed file this raw file feeds (if any).
+    processed_key: str | None = None
 
     @property
     def display(self) -> str:
@@ -55,28 +55,28 @@ class ScanFile:
 # priority used when a scan updates several of them at once.
 SCAN_FILES: tuple[ScanFile, ...] = (
     ScanFile(
-        STUDENTS_FINAL,
-        "Students (Final Values)",
-        Path_Config.final_students,
-        STUDENTS_FINAL,
+        STUDENTS_PROCESSED,
+        "Students (processed)",
+        Path_Config.students_processed,
+        STUDENTS_PROCESSED,
     ),
     ScanFile(
-        EQUIPMENT_FINAL,
-        "Equipment (Final Values)",
-        Path_Config.final_equipment,
-        EQUIPMENT_FINAL,
+        EQUIPMENT_PROCESSED,
+        "Equipment (processed)",
+        Path_Config.equipment_processed,
+        EQUIPMENT_PROCESSED,
     ),
     ScanFile(
-        ITEMS_FINAL,
-        "Items (Final Values)",
-        Path_Config.final_items,
-        ITEMS_FINAL,
+        ITEMS_PROCESSED,
+        "Items (processed)",
+        Path_Config.items_processed,
+        ITEMS_PROCESSED,
     ),
     ScanFile(
-        CURRENCIES_FINAL,
-        "Currencies (Final Values)",
-        Path_Config.final_currencies,
-        CURRENCIES_FINAL,
+        CURRENCIES_PROCESSED,
+        "Currencies (processed)",
+        Path_Config.currency_processed,
+        CURRENCIES_PROCESSED,
     ),
     ScanFile(
         STUDENTS_RAW,
@@ -85,7 +85,7 @@ SCAN_FILES: tuple[ScanFile, ...] = (
         STUDENTS_RAW,
         raw=True,
         processors=(("src.utils.data.processors.student", "StudentProcessor"),),
-        final_key=STUDENTS_FINAL,
+        processed_key=STUDENTS_PROCESSED,
     ),
     ScanFile(
         COUNTS_RAW,

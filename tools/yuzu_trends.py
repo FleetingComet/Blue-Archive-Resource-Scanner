@@ -15,7 +15,7 @@ from src.core.paths import Path_Config
 from src.utils.data.io import read_json_or, write_json
 from src.utils.data.roster import read_scanned_students
 from src.utils.data.stat_normalization import MAX_BOND_GEAR, MAX_STATS
-from src.utils.sync.data_sync_manager import DataSyncManager
+from src.utils.update.data_update_manager import DataUpdateManager
 
 console = Console()
 
@@ -32,7 +32,7 @@ class YuzuTrendsExporter:
 
     EXPORT_VERSION = "2.0.1"
 
-    # Categories from equipment_processed.json whose game items live in the
+    # Categories from equipment.json whose game items live in the
     # generic `Item_` namespace instead of `Equipment_`.
     ITEM_NAMESPACE_CATEGORIES: ClassVar[set[str]] = {
         "WeaponExpGrowthA",
@@ -47,9 +47,9 @@ class YuzuTrendsExporter:
     DEFAULT_ELIGMA_INFO: ClassVar[dict[str, int]] = {"price": 1, "stock": 20}
 
     def __init__(self, output_filename: str = "yuzu_trends_planner.json"):
-        self.equipment_file = Path_Config.final_equipment
-        self.items_file = Path_Config.final_items
-        self.equipment_processed_file = Path_Config.equipment_processed
+        self.equipment_file = Path_Config.equipment_processed
+        self.items_file = Path_Config.items_processed
+        self.equipment_data_file = Path_Config.equipment_data
         self.output_file = Path_Config.OUTPUT_DIR / output_filename
 
         # category -> {tier: game_item_id}
@@ -57,10 +57,10 @@ class YuzuTrendsExporter:
         self._build_lookups()
 
     def _build_lookups(self) -> None:
-        equipment_processed = read_json_or(self.equipment_processed_file, [])
+        equipment_data = read_json_or(self.equipment_data_file, [])
 
         by_cat: dict[str, list[dict[str, Any]]] = {}
-        for entry in equipment_processed:
+        for entry in equipment_data:
             if not isinstance(entry, dict):
                 continue
             cat = entry.get("category")
@@ -291,7 +291,7 @@ class YuzuTrendsExporter:
 
         if unresolved:
             console.print(
-                f"[yellow]Skipped categories absent from equipment_processed.json: "
+                f"[yellow]Skipped categories absent from equipment.json: "
                 f"{', '.join(sorted(unresolved))}[/yellow]"
             )
 
@@ -336,16 +336,16 @@ def main():
         help="Set target stats to MAX for every character.",
     )
     parser.add_argument(
-        "-o",
-        "--online",
+        "-u",
+        "--update",
         action="store_true",
         help="Download the latest community-maintained data before processing.",
     )
     args = parser.parse_args()
 
-    if args.online:
+    if args.update:
         try:
-            DataSyncManager().update_from_online()
+            DataUpdateManager().update()
         except Exception:  # noqa: BLE001, S110
             pass
 

@@ -8,9 +8,9 @@ from src.utils.data.shapes import Equipment
 class EquipmentProcessor(BaseProcessor):
     def __init__(self):
         self.dataclass = Equipment
-        self.processed_file = Path_Config.equipment_processed
+        self.data_file = Path_Config.equipment_data
         self.owned_file = Path_Config.scanned_counts
-        self.output_file = Path_Config.final_equipment
+        self.output_file = Path_Config.equipment_processed
 
     def map_data(self, equipment_list: list[Equipment], name_map: dict) -> dict:
         grouped = defaultdict(dict)

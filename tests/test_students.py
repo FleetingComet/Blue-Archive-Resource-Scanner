@@ -54,7 +54,7 @@ def test_student_matching(path_config):
     }
 
     # Write test files
-    with open(path_config.students_processed, "w") as f:
+    with open(path_config.students_data, "w") as f:
         json.dump(students_data, f)
 
     with open(path_config.scanned_students, "w") as f:

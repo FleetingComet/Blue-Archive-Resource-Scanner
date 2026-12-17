@@ -45,7 +45,7 @@ def test_item_matching(path_config):
     owned_data = {"High Purity Wolfegg Steel": 2}
 
     # Write test files
-    with open(path_config.items_processed, "w") as f:
+    with open(path_config.items_data, "w") as f:
         json.dump(items_data, f)
 
     with open(path_config.scanned_counts, "w") as f:

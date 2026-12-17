@@ -32,9 +32,9 @@ GROUP_FIELDS = ("type", "school", "club", "attack", "armor")
 # Option kinds the Tools tab knows how to render.
 BOOL, CHOICE, TEXT, FILE, GROUP = "bool", "choice", "text", "file", "group"
 
-# Tool page copy for the shared "--online" flag (tools/html.py declares it
+# Tool page copy for the shared "--update" flag (tools/html.py declares it
 # without a help string; every other tool documents it this way).
-ONLINE_HELP = "Download the latest community-maintained data before processing."
+UPDATE_HELP = "Download the latest community-maintained data before processing."
 
 JSON_FILETYPES = (("JSON files", "*.json"), ("All files", "*.*"))
 
@@ -85,7 +85,9 @@ MAX_TARGET_YUZU = Option(
     "Max target",
     "Set target stats to MAX for every character.",
 )
-ONLINE = Option("online", ("-o", "--online"), "Online data sync", ONLINE_HELP)
+UPDATE_DATA = Option(
+    "update", ("-u", "--update"), "Update data first", UPDATE_HELP
+)
 ALPHABETICAL_HTML = Option(
     "alphabetical",
     ("-a", "--alphabetical"),
@@ -150,7 +152,7 @@ HTML_IMAGE_BASE = Option(
     hint="empty = built-in schaledb.com URLs",
 )
 
-SYNC_NO_RETRIES = Option(
+UPDATE_NO_RETRIES = Option(
     "no-retries",
     ("--no-retries",),
     "No retries",
@@ -188,11 +190,11 @@ TOOLS: tuple[Tool, ...] = (
         "tools.justin_planner",
         "Merge the scan results with an existing Justin Planner export.",
         "calendar2-check",
-        options=(MAX_TARGET_JUSTIN, JUSTIN_FILE, ONLINE),
+        options=(MAX_TARGET_JUSTIN, JUSTIN_FILE, UPDATE_DATA),
         reads=(
-            Path_Config.final_equipment,
-            Path_Config.final_items,
-            Path_Config.final_students,
+            Path_Config.equipment_processed,
+            Path_Config.items_processed,
+            Path_Config.students_processed,
             Path_Config.justin_planner_data,
         ),
         writes=(Path_Config.justin_planner_merged_output,),
@@ -203,8 +205,8 @@ TOOLS: tuple[Tool, ...] = (
         "tools.midokuni",
         "Build a Midokuni roster URL from the scanned students.",
         "people-fill",
-        options=(MIDOKUNI_STATE, ONLINE),
-        reads=(Path_Config.final_students,),
+        options=(MIDOKUNI_STATE, UPDATE_DATA),
+        reads=(Path_Config.students_processed,),
         writes=(Path_Config.OUTPUT_DIR / "midokuni_roster.json",),
     ),
     Tool(
@@ -220,29 +222,29 @@ TOOLS: tuple[Tool, ...] = (
                 "Lock",
                 "Set the 'lock' field to true for all characters.",
             ),
-            ONLINE,
+            UPDATE_DATA,
         ),
-        reads=(Path_Config.final_students,),
+        reads=(Path_Config.students_processed,),
         writes=(Path_Config.OUTPUT_DIR / "SchaleDB_import.txt",),
     ),
     Tool(
         "html",
         "HTML Report",
         "tools.html",
-        "Render the final values as a browsable HTML report.",
+        "Render the processed values as a browsable HTML report.",
         "filetype-html",
-        options=(ALPHABETICAL_HTML, GROUP_HTML, HTML_IMAGE_BASE, ONLINE),
-        reads=(Path_Config.final_students,),
+        options=(ALPHABETICAL_HTML, GROUP_HTML, HTML_IMAGE_BASE, UPDATE_DATA),
+        reads=(Path_Config.students_processed,),
         writes=(Path_Config.OUTPUT_DIR / "students.html",),
     ),
     Tool(
         "text",
         "Text Dump",
         "tools.text",
-        "Write the final values as a plain-text listing.",
+        "Write the processed values as a plain-text listing.",
         "file-earmark-text",
-        options=(ALPHABETICAL_TEXT, GROUP_TEXT, ONLINE),
-        reads=(Path_Config.final_students,),
+        options=(ALPHABETICAL_TEXT, GROUP_TEXT, UPDATE_DATA),
+        reads=(Path_Config.students_processed,),
         writes=(Path_Config.OUTPUT_DIR / "students.txt",),
     ),
     Tool(
@@ -251,25 +253,25 @@ TOOLS: tuple[Tool, ...] = (
         "tools.yuzu_trends",
         "Convert the scan results into the YuzuTrends planner format.",
         "graph-up-arrow",
-        options=(MAX_TARGET_YUZU, ONLINE),
+        options=(MAX_TARGET_YUZU, UPDATE_DATA),
         reads=(
-            Path_Config.final_equipment,
-            Path_Config.final_items,
-            Path_Config.final_students,
+            Path_Config.equipment_processed,
+            Path_Config.items_processed,
+            Path_Config.students_processed,
         ),
         writes=(Path_Config.OUTPUT_DIR / "yuzu_trends_planner.json",),
     ),
     Tool(
-        "sync",
-        "Sync Data",
-        "tools.sync_data",
-        "Re-download assets/data/*_processed.json from the online dataset.",
+        "update",
+        "Update Data",
+        "tools.update_data",
+        "Re-download assets/data/*.json from the community dataset.",
         "cloud-arrow-down-fill",
-        options=(SYNC_NO_RETRIES,),
+        options=(UPDATE_NO_RETRIES,),
         writes=(
-            Path_Config.equipment_processed,
-            Path_Config.items_processed,
-            Path_Config.students_processed,
+            Path_Config.equipment_data,
+            Path_Config.items_data,
+            Path_Config.students_data,
         ),
     ),
 )

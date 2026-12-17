@@ -8,9 +8,9 @@ from src.utils.data.text_matcher import find_closest
 class StudentProcessor(BaseProcessor):
     def __init__(self):
         self.dataclass = Student
-        self.processed_file = Path_Config.students_processed
+        self.data_file = Path_Config.students_data
         self.owned_file = Path_Config.scanned_students
-        self.output_file = Path_Config.final_students
+        self.output_file = Path_Config.students_processed
 
     def _get_student_id(
         self, name: str, name_to_id: dict[str, str], threshold=0.8

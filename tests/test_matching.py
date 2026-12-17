@@ -144,7 +144,7 @@ def test_identify_icon_matches_local_artwork(path_config):
     artwork[10:70, 10:90] = (40, 160, 220, 255)
     artwork[30:50, 40:60] = (255, 255, 255, 255)
     assert cv2.imwrite(str(icon_dir / f"{icon}.png"), artwork)
-    path_config.items_processed.write_text(
+    path_config.items_data.write_text(
         json.dumps([{"id": 1, "name": "Test Item", "icon": icon}]), encoding="utf-8"
     )
 
@@ -190,7 +190,7 @@ def _write_student_art(path_config, student_id: int, artwork: np.ndarray) -> Non
 
 
 def _students_db(path_config, rows: list[dict]) -> None:
-    path_config.students_processed.write_text(json.dumps(rows), encoding="utf-8")
+    path_config.students_data.write_text(json.dumps(rows), encoding="utf-8")
 
 
 def test_student_picture_wins_over_a_wrong_name(path_config):
@@ -288,7 +288,7 @@ def test_combat_types_pick_between_students_with_the_same_name(path_config):
 
 def test_icon_name_decides_when_picture_is_blank(path_config):
     space = ScriptSpace.for_screen(Size(1280, 720))
-    path_config.items_processed.write_text(
+    path_config.items_data.write_text(
         json.dumps([{"id": 1, "name": "Test Item", "icon": "test_icon"}]),
         encoding="utf-8",
     )
@@ -305,7 +305,7 @@ def test_icon_name_decides_when_picture_is_blank(path_config):
 def test_grid_results_use_the_matched_icon_name(path_config, monkeypatch):
     from src.services.scanners import grids
 
-    path_config.equipment_processed.write_text(
+    path_config.equipment_data.write_text(
         json.dumps([{"id": 1, "name": "Canonical Name", "icon": "icon_x"}]),
         encoding="utf-8",
     )
