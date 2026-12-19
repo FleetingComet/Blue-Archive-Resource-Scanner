@@ -90,6 +90,8 @@ def run_ocr_batch[Image, T](
                 results.append(OcrResult(index=index, error=error))
             else:
                 results.append(OcrResult(index=index, data=data))
+            finally:
+                futures[index] = None
 
     return results
 
@@ -158,6 +160,9 @@ def student_ocr_worker(image: np.ndarray, space: ScriptSpace):
 
     match = identify_student(image, space, name=result.get("Name"))
     result["id"] = match.student_id
+    # What the text said before the picture's answer replaced it, kept for the
+    # scan loop's diagnostics (extra keys are not part of the stored data).
+    result["ocr_name"] = result.get("Name")
     # The picture named the student exactly: use the database spelling of the
     # name (the OCR text is only a hint, and may be misspelled).
     if match.student_id is not None and not match.from_name:
@@ -167,5 +172,9 @@ def student_ocr_worker(image: np.ndarray, space: ScriptSpace):
     # apart, so they come back with the match instead of being read twice.
     result["BulletType"] = match.bullet_type
     result["ArmorType"] = match.armor_type
+    # Confidence of the match, for the scan loop's diagnostics: a repeated id
+    # with a low score means the picture was not trustworthy.
+    result["match_score"] = round(match.score, 3)
+    result["match_from_name"] = match.from_name
 
     return result

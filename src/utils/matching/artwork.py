@@ -45,7 +45,9 @@ def icon_artwork(kind: str, icon: str) -> Path | None:
     return _find(kind, "icon", icon)
 
 
-@lru_cache(maxsize=256)
+# Big enough for a whole collection
+# a smaller cache thrashes and re-decodes every file on every image.
+@lru_cache(maxsize=1024)
 def _load(path: str, mtime_ns: int) -> tuple[np.ndarray, np.ndarray | None] | None:
     image = cv2.imread(path, cv2.IMREAD_UNCHANGED)
     if image is None:

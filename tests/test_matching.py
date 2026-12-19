@@ -220,6 +220,43 @@ def test_student_picture_wins_over_a_wrong_name(path_config):
     assert not match.from_name
 
 
+def test_picture_contradicted_by_badges_is_not_trusted(path_config):
+    """A portrait match that disagrees with the badge colours is dropped."""
+    space = ScriptSpace.for_screen(Size(1280, 720))
+    artwork = _student_artwork()
+    _write_student_art(path_config, 10033, artwork)
+    _students_db(
+        path_config,
+        [
+            {
+                "id": 10033,
+                "name": "Wakamo",
+                "BulletType": "Mystic",
+                "ArmorType": "Light",
+            },
+            {
+                "id": 10010,
+                "name": "Shiroko",
+                "BulletType": "Explosive",
+                "ArmorType": "Heavy",
+            },
+        ],
+    )
+    image = np.zeros((720, 1280, 3), dtype=np.uint8)
+    _plant(
+        image,
+        space.locations.StudentSearchPattern.PORTRAIT,
+        artwork,
+        space.transform.scale * 1.2,
+    )
+    # The portrait is Wakamo's, but the badges show Shiroko's types.
+    _paint_badges(image, space, "Explosive", "Heavy")
+
+    match = identify_student(image, space, name="")
+
+    assert match.student_id is None
+
+
 def test_student_name_decides_when_picture_is_blank(path_config):
     space = ScriptSpace.for_screen(Size(1280, 720))
     _write_student_art(path_config, 10033, _student_artwork())
@@ -284,6 +321,35 @@ def test_combat_types_pick_between_students_with_the_same_name(path_config):
     assert match.from_name
     assert match.student_id == 10043
     assert (match.bullet_type, match.armor_type) == ("Piercing", "Heavy")
+
+
+def test_name_fallback_prefers_the_exact_name_over_a_lookalike(path_config):
+    """'Ayane' must not resolve to 'Akane' just because Akane's id is lower."""
+    space = ScriptSpace.for_screen(Size(1280, 720))
+    _students_db(
+        path_config,
+        [
+            {
+                "id": 13000,
+                "name": "Akane",
+                "BulletType": "Piercing",
+                "ArmorType": "Light",
+            },
+            {
+                "id": 23005,
+                "name": "Ayane",
+                "BulletType": "Piercing",
+                "ArmorType": "Light",
+            },
+        ],
+    )
+    image = np.zeros((720, 1280, 3), dtype=np.uint8)
+    _paint_badges(image, space, "Piercing", "Light")
+
+    match = identify_student(image, space, name="Ayane")
+
+    assert match.from_name
+    assert match.student_id == 23005
 
 
 def test_icon_name_decides_when_picture_is_blank(path_config):

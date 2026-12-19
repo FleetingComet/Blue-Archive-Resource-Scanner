@@ -1,4 +1,3 @@
-
 from src.core.paths import Path_Config
 from src.enums.extraction_mode import ExtractionMode
 from src.locations.space import ScriptSpace

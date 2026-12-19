@@ -88,10 +88,16 @@ class StudentSearchPattern(Enum):
     )
 
     # The student portrait (matched against student/collection/<id>.webp).
+    # PORTRAIT = AspectRegion(
+    #     standard=by(Region(205, -668, 320, 380)),
+    #     wide_18_9=by(Region(230, -702, 354, 417)),
+    #     max_wide=by(Region(280, -710, 360, 425)),
+    # )
+
     PORTRAIT = AspectRegion(
-        standard=by(Region(201, -633, 250, 279)),
-        wide_18_9=by(Region(226, -667, 284, 316)),
-        max_wide=by(Region(276, -675, 290, 324)),
+        standard=by(Region(100, -676, 470, 457)),
+        wide_18_9=by(Region(230, -702, 354, 417)),
+        max_wide=by(Region(153, -673, 524, 452)),
     )
 
     # The attack/armour type under the portrait (colour-coded bars).

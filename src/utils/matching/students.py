@@ -128,13 +128,18 @@ def _ids_by_name(
             meta.get("ArmorType") == armor_type
         )
 
-    named = [student_id for student_id in fitting if student_id in ordered]
+    # The name's own order is the tie-break after the badges: sorting these by
+    # the database's row order would let a lookalike name ("Akane" for
+    # "Ayane") win just because its id comes first in the file.
+    name_rank = {student_id: rank for rank, student_id in enumerate(ordered)}
+    named = [student_id for student_id in fitting if student_id in name_rank]
+    named.sort(key=lambda student_id: (-agreement(student_id), name_rank[student_id]))
     rest = sorted(
-        (student_id for student_id in fitting if student_id not in ordered),
+        (student_id for student_id in fitting if student_id not in name_rank),
         key=lambda student_id: (agreement(student_id), -student_id),
         reverse=True,
     )
-    return sorted(named, key=agreement, reverse=True) + rest
+    return named + rest
 
 
 def _rank(
@@ -230,7 +235,14 @@ def identify_student(
     by_image = _identify_by_image(roi, list(meta_by_id), space.transform.scale)
     if by_image is not None:
         best_score, best_id, runner_up = by_image
-        if best_score >= threshold and best_score - runner_up >= margin:
+        # Don't trust a picture match that contradicts the atk/armor colours
+        if (
+            best_score >= threshold
+            and best_score - runner_up >= margin
+            and _type_fits(
+                meta_by_id.get(best_id, {}), types.bullet_type, types.armor_type
+            )
+        ):
             return StudentMatch(
                 best_id,
                 best_score,

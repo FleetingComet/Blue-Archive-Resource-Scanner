@@ -65,6 +65,7 @@ def item_grid(
     )
 
     captured_images: list[np.ndarray] = []
+    results: dict[str, int] = {}
 
     while True:
         screenshot = device.capture_screenshot()
@@ -99,14 +100,21 @@ def item_grid(
 
             if detail_img is not None:
                 captured_images.append(detail_img)
+
+        # OCR this page now and release its screenshots: a full inventory
+        # would otherwise sit in memory until the very end.
+        for name, count in process_ocr_results(
+            captured_images, grid_type, ocr_workers, space
+        ).items():
+            results.setdefault(name, count)
+        captured_images.clear()
+
         # Swipe
         if not swipe_from_slots(device, grid_region, slots, space.transform):
             logger.info("Reached the bottom of the inventory. Done!")
             break
 
         wait(1.5)
-
-    results = process_ocr_results(captured_images, grid_type, ocr_workers, space)
 
     if results:
         logger.info(

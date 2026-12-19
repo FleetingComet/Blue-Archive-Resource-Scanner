@@ -27,6 +27,9 @@ NAME_THRESHOLD = 0.6
 
 _KINDS = {"item": "ITEM", "equipment": "EQUIPMENT"}
 
+# How many icons the quick first pass keeps for the full-scale re-rank.
+_SHORTLIST_SIZE = 10
+
 
 @dataclass(frozen=True)
 class IconMatch:
@@ -73,6 +76,23 @@ def _rank(roi: np.ndarray, icons: list[str], kind: str, scales: list[float]):
     return scored
 
 
+def _identify_by_image(
+    roi: np.ndarray, icons: list[str], kind: str, base: float
+) -> list[tuple[float, str]]:
+    """``(score, icon)`` best first: every icon at one scale, then the shortlist at all scales."""
+    shortlist = _rank(roi, icons, kind, scales_around(base, 0.0, SCALE_STEP))[
+        :_SHORTLIST_SIZE
+    ]
+    if not shortlist:
+        return []
+    return _rank(
+        roi,
+        [icon for _, icon in shortlist],
+        kind,
+        scales_around(base, SCALE_SPAN, SCALE_STEP),
+    )
+
+
 def identify_icon(
     image: np.ndarray,
     space,
@@ -103,9 +123,12 @@ def identify_icon(
     if roi.size == 0:
         return None
 
-    scales = scales_around(space.transform.scale * ICON_SCALE, SCALE_SPAN, SCALE_STEP)
-
-    scored = _rank(roi, [row["icon"] for row in rows], kind, scales)
+    scored = _identify_by_image(
+        roi,
+        [row["icon"] for row in rows],
+        kind,
+        space.transform.scale * ICON_SCALE,
+    )
     if scored:
         best_score, best_icon = scored[0]
         runner_up = scored[1][0] if len(scored) > 1 else 0.0

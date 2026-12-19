@@ -45,14 +45,12 @@ def wait(seconds: float, nav: bool = False) -> None:
     The sleep pauses with the run: while paused, no time passes.
     """
     duration = seconds * _multiplier(nav)
-    logger.debug(
-        f"wait: sleeping {duration:.2f}s (base={seconds}, nav={nav})"
-    )
+    logger.debug(f"wait: sleeping {duration:.2f}s (base={seconds}, nav={nav})")
     run_control.sleep(duration)
 
 
 def wait_until(
-    condition: Callable[..., bool], 
+    condition: Callable[..., bool],
     timeout: float = 5.0,
     interval: float = 0.2,
     nav: bool = False,

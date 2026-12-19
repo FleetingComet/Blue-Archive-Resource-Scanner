@@ -32,7 +32,7 @@ def is_empty_slot(
     rh = int(region.bottom)
 
     roi = image[ry:rh, rx:rw]
-    
+
     if roi is None or roi.size == 0:
         return True
 

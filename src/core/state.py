@@ -147,9 +147,7 @@ class ScreenState:
 
             # If current screen is enabled in config, set as target immediately
             if detected is not None and detected in self.config:
-                self.logger.info(
-                    f"Starting from current screen: {detected}"
-                )
+                self.logger.info(f"Starting from current screen: {detected}")
                 self.target_screen = detected
                 progress.update(
                     task_id, description=f"[cyan]Targeting:[/cyan] {self.target_screen}"
@@ -182,9 +180,7 @@ class ScreenState:
 
             try:
                 if self._already_at_target(spec):
-                    self.logger.info(
-                        f"Already on {spec.screen}. Skipping navigation."
-                    )
+                    self.logger.info(f"Already on {spec.screen}. Skipping navigation.")
                     if spec.home_screen:
                         self.navigator.ensure_menu_state(should_open=False)
                     return NavState.PROCESSING
@@ -209,9 +205,7 @@ class ScreenState:
 
                 return NavState.PROCESSING
             except Exception as e:  # noqa: BLE001
-                self.logger.error(
-                    f"Error: Abandoning {self.target_screen} - {e!s}"
-                )
+                self.logger.error(f"Error: Abandoning {self.target_screen} - {e!s}")
                 self.attempted.add(self.target_screen)
                 progress.advance(task_id)
                 # Ensure we return home to clear any stuck menus before trying the next screen
@@ -232,9 +226,7 @@ class ScreenState:
                 # Nothing to read on the list screen itself: enter the
                 # sub-screen. The container only counts as read once that
                 # sub-screen has actually been scanned.
-                self.logger.info(
-                    f"Reached {spec.screen} List. Entering detail view..."
-                )
+                self.logger.info(f"Reached {spec.screen} List. Entering detail view...")
                 res = self.navigator.navigate_to_target(
                     self.config[children[0]].menu_location, in_menu_tab=False
                 )

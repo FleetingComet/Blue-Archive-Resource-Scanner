@@ -50,7 +50,9 @@ class DataUpdateManager:
                 local_path = self.local_paths.get(key)
 
                 if local_path is None:
-                    console.print(f"[yellow][DataUpdate] Unknown dataset: {key}[/yellow]")
+                    console.print(
+                        f"[yellow][DataUpdate] Unknown dataset: {key}[/yellow]"
+                    )
                     all_successful = False
                     continue
 
