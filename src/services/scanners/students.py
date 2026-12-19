@@ -15,58 +15,12 @@ from src.utils.data.student_skill_helper import map_student_data_to_character
 from src.utils.device.interfaces import DeviceController
 from src.utils.log import get_logger
 from src.utils.matching import identify_student
-from src.utils.ocr.extract import crop_image, extract_from_region
-from src.utils.wait_utils import wait_until
+from src.utils.ocr.extract import extract_from_region
 
 logger = get_logger("students")
 
-# Portrait difference that counts as a different student, and the wait limits.
-_PROFILE_DIFF = 0.02
-_PROFILE_TIMEOUT_S = 1.5
-_PROFILE_POLL_S = 0.02
-
 # OCR runs in slices while capturing, so a full roster is never held in memory.
 _OCR_CHUNK = 25
-
-
-def _portrait_differs(
-    before: np.ndarray, after: np.ndarray, space: ScriptSpace
-) -> bool:
-    """Whether two screenshots show a different portrait."""
-    region = space.locations.StudentSearchPattern.PORTRAIT
-    a = crop_image(before, region, space.transform)
-    b = crop_image(after, region, space.transform)
-    if a.size == 0 or a.shape != b.shape:
-        return True
-    diff = np.abs(a.astype(np.int16) - b.astype(np.int16))
-    return float(diff.mean()) / 255.0 > _PROFILE_DIFF
-
-
-def _wait_for_next_profile(
-    device: DeviceController, previous: np.ndarray, space: ScriptSpace
-) -> np.ndarray | None:
-    """Wait until the next profile is drawn and holding still.
-
-    Returns the settled capture (the last one on timeout), or None on failure.
-    """
-    last = previous
-    changed = False
-    latest: np.ndarray | None = None
-
-    def settled() -> bool:
-        nonlocal last, changed, latest
-        shot = device.capture_screenshot()
-        if shot is None:
-            return False
-        latest = shot
-        if _portrait_differs(previous, shot, space):
-            changed = True
-        stable = not _portrait_differs(last, shot, space)
-        last = shot
-        return changed and stable
-
-    wait_until(settled, timeout=_PROFILE_TIMEOUT_S, interval=_PROFILE_POLL_S)
-    return latest
 
 
 def get_student_info(
@@ -90,12 +44,12 @@ def get_student_info(
         finally:
             captured_images.clear()
 
-    image = device.capture_screenshot()
-    if image is None:
-        logger.error("Failed to capture screenshot.")
-        return False
-
     for captured_count in range(1, MAX_STUDENT_CAPTURES + 1):
+        image = device.capture_screenshot()
+        if image is None:
+            logger.error("Failed to capture screenshot.")
+            return False
+
         # Lightweight check ONLY for loop termination. The portrait id (when
         # matching succeeds) identifies a student more precisely than the name:
         # alternate styles of one student share their name but not their id.
@@ -131,14 +85,11 @@ def get_student_info(
             f"current_name={current_name!r}[/dim]"
         )
 
-        # Tap Next, then wait only until the profile changes (a stale capture
-        # would read the same student twice).
+        # Tap Next and capture right away on the next pass: no wait for the
+        # profile to redraw, so a slow redraw can read the same student twice
+        # (the save step skips the repeat).
         next_button = space.locations.StudentInfo.BUTTONS.NEXT
         device.tap(int(next_button.x), int(next_button.y))
-        image = _wait_for_next_profile(device, image, space)
-        if image is None:
-            logger.error("Failed to capture screenshot.")
-            return False
 
         if Config.settings.debug and captured_count >= 5:
             logger.debug("get_student_info: debug mode, stopping early")

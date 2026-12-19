@@ -13,6 +13,7 @@ import cv2
 import numpy as np
 
 from src.core.paths import Path_Config
+from src.utils.matching.template import TemplateMatch, best_match_loaded
 
 # The extensions a local collection may use, in the order they are preferred.
 _IMAGE_SUFFIXES = (".webp", ".png", ".jpg", ".jpeg")
@@ -23,12 +24,22 @@ def artwork_root() -> Path:
     return Path_Config.local_images
 
 
+# Found artwork paths, keyed by root + parts. Only hits are remembered, so a
+# file added later is still found on the next lookup.
+_found_paths: dict[tuple[str, ...], Path] = {}
+
+
 def _find(*parts: str) -> Path | None:
+    key = (str(artwork_root()), *parts)
+    cached = _found_paths.get(key)
+    if cached is not None:
+        return cached
     base = artwork_root().joinpath(*parts)
     for suffix in _IMAGE_SUFFIXES:
         path = base.with_suffix(suffix)
         try:
             if path.is_file():
+                _found_paths[key] = path
                 return path
         except OSError:  # unreadable folder - treat as missing
             continue
@@ -59,11 +70,35 @@ def _load(path: str, mtime_ns: int) -> tuple[np.ndarray, np.ndarray | None] | No
     return image, mask
 
 
-def load_artwork(path: Path | None) -> tuple[np.ndarray, np.ndarray | None] | None:
-    """Decoded ``(image, alpha mask or None)`` for ``path``, or None.
+@lru_cache(maxsize=4096)
+def _scaled(
+    path: str, mtime_ns: int, scale: float
+) -> tuple[np.ndarray, np.ndarray | None] | None:
+    loaded = _load(path, mtime_ns)
+    if loaded is None:
+        return None
+    image, mask = loaded
+    if scale != 1.0:
+        image = cv2.resize(
+            image, None, fx=scale, fy=scale, interpolation=cv2.INTER_AREA
+        )
+        if mask is not None:
+            mask = cv2.resize(
+                mask,
+                (image.shape[1], image.shape[0]),
+                interpolation=cv2.INTER_NEAREST,
+            )
+    return image, mask
+
+
+def load_artwork(
+    path: Path | None, scale: float = 1.0
+) -> tuple[np.ndarray, np.ndarray | None] | None:
+    """Decoded ``(image, alpha mask or None)`` for ``path`` at ``scale``, or None.
 
     ``mtime_ns`` is part of the cache key so a replaced artwork file is not
-    served from an old decode.
+    served from an old decode. Scaled copies are cached too: a scan matches the
+    same artwork at the same scales on every image.
     """
     if path is None:
         return None
@@ -71,4 +106,11 @@ def load_artwork(path: Path | None) -> tuple[np.ndarray, np.ndarray | None] | No
         mtime_ns = path.stat().st_mtime_ns
     except OSError:
         return None
-    return _load(str(path), mtime_ns)
+    return _scaled(str(path), mtime_ns, scale)
+
+
+def best_artwork_match(
+    roi: np.ndarray, path: Path | None, scales: list[float] | tuple[float, ...]
+) -> TemplateMatch:
+    """Best match of the artwork at ``path`` over ``scales``, reusing resizes."""
+    return best_match_loaded(roi, lambda scale: load_artwork(path, scale), scales)

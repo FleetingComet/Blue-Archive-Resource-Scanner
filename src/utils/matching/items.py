@@ -7,14 +7,16 @@ silhouette still fall back to the text that read the tier number.
 """
 
 from dataclasses import dataclass
+from functools import lru_cache
+from pathlib import Path
 
 import numpy as np
 
 from src.core.paths import Path_Config
 from src.utils.data.io import read_json_or
 from src.utils.data.text_matcher import closest_key
-from src.utils.matching.artwork import icon_artwork, load_artwork
-from src.utils.matching.template import best_match, crop_region, scales_around
+from src.utils.matching.artwork import best_artwork_match, icon_artwork
+from src.utils.matching.template import crop_region, scales_around, to_gray
 
 # Artwork pixels per script pixel, relative to the session's UI scale.
 ICON_SCALE = 0.42
@@ -46,12 +48,22 @@ class IconMatch:
     from_name: bool = False
 
 
+@lru_cache(maxsize=8)
+def _rows_at(path: str, mtime_ns: int) -> tuple[dict, ...]:
+    return tuple(row for row in read_json_or(Path(path), []) if row.get("icon"))
+
+
 def _rows(kind: str) -> list[dict]:
+    """Icons of one collection (re-read when the data file changes)."""
     attr = {
         "item": Path_Config.items_data,
         "equipment": Path_Config.equipment_data,
     }[kind]
-    return [row for row in read_json_or(attr, []) if row.get("icon")]
+    try:
+        mtime_ns = attr.stat().st_mtime_ns
+    except OSError:
+        return []
+    return list(_rows_at(str(attr), mtime_ns))
 
 
 def name_for_icon(kind: str, icon: str) -> str | None:
@@ -64,12 +76,12 @@ def name_for_icon(kind: str, icon: str) -> str | None:
 
 def _rank(roi: np.ndarray, icons: list[str], kind: str, scales: list[float]):
     """``(score, icon)`` per matching artwork, best first."""
+    # Convert once: match_template would otherwise re-convert the same ROI for
+    # every candidate.
+    gray_roi = to_gray(roi)
     scored: list[tuple[float, str]] = []
     for icon in icons:
-        artwork = load_artwork(icon_artwork(kind, icon))
-        if artwork is None:
-            continue
-        match = best_match(roi, artwork[0], artwork[1], scales)
+        match = best_artwork_match(gray_roi, icon_artwork(kind, icon), scales)
         if match.found:
             scored.append((match.score, icon))
     scored.sort(reverse=True)

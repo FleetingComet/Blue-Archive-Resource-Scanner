@@ -31,10 +31,6 @@ def _run(monkeypatch, space, keys):
     )
     # The OCR step is not what these tests are about; keep it cheap and empty.
     monkeypatch.setattr(scanner, "process_ocr_results", lambda *a, **k: [])
-    # Nor is the wait between taps: reuse the capture we already have.
-    monkeypatch.setattr(
-        scanner, "_wait_for_next_profile", lambda device, image, space: image
-    )
 
     device = _NeverWrapsDevice()
     assert scanner.get_student_info(device, space) is False
@@ -70,19 +66,6 @@ def test_capture_loop_keys_on_the_portrait_id(monkeypatch, set_game_area):
     assert device.taps == 2
 
 
-def test_wait_for_next_profile_stops_once_settled(monkeypatch, set_game_area):
-    """Polling ends as soon as the new profile has stopped changing."""
-    space = set_game_area(1280, 720)
-    previous, first_frame, settled = object(), object(), object()
-    shots = iter([first_frame, settled, settled])
-    device = _NeverWrapsDevice()
-    device.capture_screenshot = lambda: next(shots)
-    # Any two distinct objects count as different pictures.
-    monkeypatch.setattr(scanner, "_portrait_differs", lambda a, b, s: a is not b)
-
-    assert scanner._wait_for_next_profile(device, previous, space) is settled
-
-
 def _record(name: str, student_id: int) -> dict:
     """A worker result satisfying every field the mapping helper reads."""
     record = {field.key: "" for field in STUDENT_FIELDS}
@@ -96,9 +79,6 @@ def _save(monkeypatch, path_config, space, records) -> dict:
     monkeypatch.setattr(scanner, "extract_from_region", lambda *a, **k: "")
     monkeypatch.setattr(
         scanner, "identify_student", lambda *a, **k: StudentMatch(1, 0, 0)
-    )
-    monkeypatch.setattr(
-        scanner, "_wait_for_next_profile", lambda device, image, space: image
     )
     monkeypatch.setattr(scanner, "process_ocr_results", lambda *a, **k: records)
 

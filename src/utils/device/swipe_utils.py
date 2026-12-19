@@ -1,3 +1,4 @@
+import cv2
 import numpy as np
 from tenacity import Retrying, retry_if_result, stop_after_attempt, wait_fixed
 
@@ -82,8 +83,9 @@ def _screens_are_different(
     if before_crop.shape != after_crop.shape:
         return True
 
-    diff = np.abs(before_crop.astype(float) - after_crop.astype(float))
-    diff_ratio = np.mean(diff) / 255.0
+    # uint8 arithmetic in C: no two float64 copies of the whole grid.
+    diff = cv2.absdiff(before_crop, after_crop)
+    diff_ratio = float(diff.mean()) / 255.0
 
     logger.info(
         f"[bold yellow]Swipe: [/bold yellow] diff_ratio = {diff_ratio:.4f}  (threshold = {threshold})"

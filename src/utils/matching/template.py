@@ -5,6 +5,7 @@ higher is better. Alpha masks are honoured with masked squared-difference
 matching (a transparent border must not vote on the background behind it).
 """
 
+from collections.abc import Callable
 from dataclasses import dataclass
 
 import cv2
@@ -97,6 +98,31 @@ def best_match(
             height = int(template.shape[0] * scale)
             width = int(template.shape[1] * scale)
             best = TemplateMatch(score, scale, location, (width, height))
+    return best
+
+
+def best_match_loaded(
+    roi: np.ndarray,
+    load: Callable[[float], tuple[np.ndarray, np.ndarray | None] | None],
+    scales: list[float] | tuple[float, ...],
+) -> TemplateMatch:
+    """Best match where ``load(scale)`` supplies the ``(template, mask)``.
+
+    Same result as :func:`best_match`, but the caller decides how a scaled
+    template is obtained - so it can be cached instead of resized for every
+    comparison.
+    """
+    best = TemplateMatch(-1.0, scales[0] if scales else 1.0, None, (0, 0))
+    for scale in scales:
+        loaded = load(scale)
+        if loaded is None:
+            continue
+        template, mask = loaded
+        score, location = match_template(roi, template, mask)
+        if score > best.score:
+            best = TemplateMatch(
+                score, scale, location, (template.shape[1], template.shape[0])
+            )
     return best
 
 

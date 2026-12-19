@@ -9,6 +9,8 @@ those that can be the student on screen.
 """
 
 from dataclasses import dataclass
+from functools import lru_cache
+from pathlib import Path
 
 import cv2
 import numpy as np
@@ -16,13 +18,13 @@ import numpy as np
 from src.core.paths import Path_Config
 from src.utils.data.io import read_json_or
 from src.utils.data.text_matcher import closest_candidates
-from src.utils.matching.artwork import load_artwork, student_artwork
+from src.utils.matching.artwork import best_artwork_match, student_artwork
 from src.utils.matching.combat_types import extract_combat_types
 from src.utils.matching.template import (
     TemplateMatch,
-    best_match,
     crop_region,
     scales_around,
+    to_gray,
 )
 
 # Artwork pixels per script pixel, relative to the session's UI scale.
@@ -57,9 +59,11 @@ class StudentMatch:
     armor_type: str | None = None
 
 
-def _student_index() -> tuple[dict[str, list[int]], dict[int, dict]]:
-    """Database rows indexed by exact name and by id."""
-    rows = read_json_or(Path_Config.students_data, [])
+@lru_cache(maxsize=4)
+def _student_index_at(
+    path: str, mtime_ns: int
+) -> tuple[dict[str, list[int]], dict[int, dict]]:
+    rows = read_json_or(Path(path), [])
     by_name: dict[str, list[int]] = {}
     meta_by_id: dict[int, dict] = {}
     for row in rows:
@@ -70,6 +74,16 @@ def _student_index() -> tuple[dict[str, list[int]], dict[int, dict]]:
         by_name.setdefault(row.get("name") or "", []).append(student_id)
         meta_by_id[student_id] = row
     return by_name, meta_by_id
+
+
+def _student_index() -> tuple[dict[str, list[int]], dict[int, dict]]:
+    """Database rows indexed by exact name and by id (re-read when it changes)."""
+    path = Path_Config.students_data
+    try:
+        mtime_ns = path.stat().st_mtime_ns
+    except OSError:
+        return {}, {}
+    return _student_index_at(str(path), mtime_ns)
 
 
 def _type_fits(meta: dict, bullet_type: str | None, armor_type: str | None) -> bool:
@@ -152,12 +166,14 @@ def _rank(
         )
         scales = [scale / shrink for scale in scales]
 
+    # Convert once: match_template would otherwise re-convert the same ROI for
+    # every candidate.
+    gray_roi = to_gray(roi)
     scored: list[tuple[float, int, float]] = []
     for student_id in ids:
-        artwork = load_artwork(student_artwork(student_id))
-        if artwork is None:
-            continue
-        match: TemplateMatch = best_match(roi, artwork[0], artwork[1], scales)
+        match: TemplateMatch = best_artwork_match(
+            gray_roi, student_artwork(student_id), scales
+        )
         if match.found:
             scored.append((match.score, student_id, match.scale * shrink))
     scored.sort(reverse=True)
@@ -192,12 +208,11 @@ def _identify_by_image(
     runner_up = ranked[1][0] if len(ranked) > 1 else 0.0
 
     # Refine the winner's scale at full resolution.
-    artwork = load_artwork(student_artwork(best_id))
-    if artwork is not None:
-        fine = scales_around(best_scale, 0.08, 0.02)
-        refined = best_match(roi, artwork[0], artwork[1], fine)
-        if refined.found and refined.score > best_score:
-            best_score = refined.score
+    refined = best_artwork_match(
+        to_gray(roi), student_artwork(best_id), scales_around(best_scale, 0.08, 0.02)
+    )
+    if refined.found and refined.score > best_score:
+        best_score = refined.score
     return best_score, best_id, runner_up
 
 
