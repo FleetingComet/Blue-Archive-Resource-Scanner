@@ -10,13 +10,13 @@ from src.core.run_control import run_control
 from src.locations.space import ScriptSpace
 from src.utils.data.student_matching import index_students
 from src.utils.log import get_logger
-from src.utils.matching import identify_icon, identify_student
+from src.utils.matching import StudentMatch, identify_icon, identify_student
 from src.utils.ocr.extract import (
     extract_from_region,
     extract_item_name,
     extract_owned_count,
 )
-from src.utils.ocr.student_fields import STUDENT_FIELDS
+from src.utils.ocr.student_fields import NAME_FIELD, STUDENT_FIELDS
 
 logger = get_logger("workers")
 
@@ -138,27 +138,39 @@ def _student_name(student_id: int) -> str | None:
     return (by_id.get(student_id) or {}).get("name")
 
 
-def student_ocr_worker(image: np.ndarray, space: ScriptSpace):
+def student_ocr_worker(
+    image: np.ndarray,
+    space: ScriptSpace,
+    name: str | None = None,
+    match: StudentMatch | None = None,
+):
     """Runs full student OCR on a single saved screenshot.
 
     The fields (and therefore the result keys) come from ``STUDENT_FIELDS``,
     the same table the mapping helper consumes. Image matching adds the
     student id and the colour-coded combat types, which the text path cannot
     read reliably.
+
+    ``name`` and ``match`` are the name text and picture match the capture
+    loop already read for this image; when given they are reused instead of
+    read a second time.
     """
     if image is None:
         return None
 
     transform = space.transform
 
-    result = {
-        field.key: extract_from_region(
-            image, field.region(space), transform, mode=field.mode
-        )
-        for field in STUDENT_FIELDS
-    }
+    result = {}
+    for field in STUDENT_FIELDS:
+        if field.key == NAME_FIELD.key and name is not None:
+            result[field.key] = name
+        else:
+            result[field.key] = extract_from_region(
+                image, field.region(space), transform, mode=field.mode
+            )
 
-    match = identify_student(image, space, name=result.get("Name"))
+    if match is None:
+        match = identify_student(image, space, name=result.get("Name"))
     result["id"] = match.student_id
     # What the text said before the picture's answer replaced it, kept for the
     # scan loop's diagnostics (extra keys are not part of the stored data).

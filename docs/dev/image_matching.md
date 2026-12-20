@@ -28,15 +28,30 @@ Everything lives in `src/utils/matching/`.
 
 | File             | What it does                                                                 |
 | ---------------- | ---------------------------------------------------------------------------- |
-| `artwork.py`     | Finds artwork files in `assets/images/local` and loads them (with caching).   |
+| `artwork.py`     | Finds artwork files in `assets/images/local` and loads them (decoded and scaled copies are cached). |
 | `template.py`    | The low-level matching helpers (compare a small picture inside a bigger one). |
+| `identifier.py`  | The shared two-pass search: quick look at every candidate, careful look at the shortlist. |
 | `students.py`    | Matches a student portrait to a student id.                                   |
 | `items.py`       | Matches an item/equipment icon to an icon name.                               |
 | `combat_types.py`| Reads attack/armour type from the badge colours.                              |
 
 All of them return plain dataclasses (`StudentMatch`, `IconMatch`,
-`CombatTypes`) or `None`. They never raise for missing artwork - a broken or
-empty artwork folder just means "no match".
+`CombatTypes`, `ArtworkMatch`) or `None`. They never raise for missing
+artwork - a broken or empty artwork folder just means "no match".
+
+## Two passes, not one
+
+Comparing one picture against a whole collection is the expensive part, so it
+runs in two steps (`identifier.best_artwork`):
+
+1. **Quick pass**: every artwork is compared at one likely scale, on a shrunk
+   copy of the region (`_QUICK_PASS_SHRINK`). It only has to be good enough to
+   order the candidates.
+2. **Careful pass**: the best few (`_SHORTLIST_SIZE`) are compared across the
+   whole scale range at full size. The score and margin that decide anything
+   come from here.
+
+Students and items pass their own settings; the search itself exists once.
 
 ## Artwork layout
 
@@ -92,12 +107,11 @@ identified the student.
 The low-level helpers, if you need your own matcher:
 
 ```python
-from src.utils.matching.artwork import icon_artwork, load_artwork
-from src.utils.matching.template import best_match, scales_around
+from src.utils.matching.artwork import best_artwork_match, icon_artwork
+from src.utils.matching.template import scales_around
 
-picture, mask = load_artwork(icon_artwork("item", "item_icon_raidcoin"))
 scales = scales_around(space.transform.scale * 0.42, 0.15, 0.05)
-match = best_match(crop, picture, mask, scales)
+match = best_artwork_match(crop, icon_artwork("item", "item_icon_raidcoin"), scales)
 ```
 
 Images are ordinary OpenCV numpy arrays (`cv2.imread` style, BGR). `mask` is
@@ -157,10 +171,10 @@ The limits are constants at the top of `students.py` / `items.py`
 
 1. Put the target's region in `src/locations/search.py`.
 2. Add artwork lookup (or reuse `icon_artwork`/`student_artwork`) in `artwork.py`.
-3. Write a small module next to `students.py`: crop the region, rank every
-   known artwork with `best_match` (quick pass first, then refine), check score
-   and margin, fall back to `closest_key` / `closest_candidates` on the OCR name
-   when unsure, and return a dataclass or `None`.
+3. Write a small module next to `students.py`: crop the region, search it with
+   `identifier.best_artwork`, check score and margin, fall back to
+   `closest_key` / `closest_candidates` on the OCR name when unsure, and
+   return a dataclass or `None`.
 4. Export it from `__init__.py`.
 5. Add a fixture test in `tests/test_matching.py`.
 

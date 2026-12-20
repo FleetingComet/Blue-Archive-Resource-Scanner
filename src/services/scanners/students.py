@@ -14,7 +14,7 @@ from src.utils.data.student_matching import index_students
 from src.utils.data.student_skill_helper import map_student_data_to_character
 from src.utils.device.interfaces import DeviceController
 from src.utils.log import get_logger
-from src.utils.matching import identify_student
+from src.utils.matching import StudentMatch, identify_student
 from src.utils.ocr.extract import extract_from_region
 
 logger = get_logger("students")
@@ -30,19 +30,21 @@ def get_student_info(
 ) -> bool:
     # The key of the first student, used to notice that the list wrapped around.
     first_key: int | str | None = None
-    captured_images: list[np.ndarray] = []
+    # Each capture keeps the name text and picture match read for it, so the
+    # OCR pass does not have to read them again.
+    captures: list[tuple[np.ndarray, str, StudentMatch]] = []
     captured_count = 0
     results: list[dict] = []
 
     def flush_captures() -> None:
-        """OCR the buffered screenshots and release them."""
-        if not captured_images:
+        """OCR the buffered captures and release them."""
+        if not captures:
             return
 
         try:
-            results.extend(process_ocr_results(captured_images, ocr_workers, space))
+            results.extend(process_ocr_results(captures, ocr_workers, space))
         finally:
-            captured_images.clear()
+            captures.clear()
 
     for captured_count in range(1, MAX_STUDENT_CAPTURES + 1):
         image = device.capture_screenshot()
@@ -77,8 +79,8 @@ def get_student_info(
             logger.info("Encountered the first student again. Ending capture loop.")
             break
 
-        captured_images.append(image)
-        if len(captured_images) >= _OCR_CHUNK:
+        captures.append((image, current_name, portrait))
+        if len(captures) >= _OCR_CHUNK:
             flush_captures()
         logger.debug(
             f"[dim]get_student_info: captured={captured_count}, "
@@ -172,17 +174,24 @@ def get_student_info(
 
 
 def process_ocr_results(
-    captured_images: list, ocr_workers: int, space: ScriptSpace
+    captures: list[tuple[np.ndarray, str, StudentMatch]],
+    ocr_workers: int,
+    space: ScriptSpace,
 ) -> list[dict]:
-    """OCR the captured screenshots, keeping only records with a name.
+    """OCR the buffered captures, keeping only records with a name.
 
-    Always returns a list: an empty capture yields ``[]`` so callers decide
-    what to do instead of crashing on a falsy non-list.
+    Each capture carries the name text and picture match the capture loop
+    already read, so the worker reuses them instead of reading them again.
+    Always returns a list: an empty capture yields ``[]``.
     """
     worker = partial(student_ocr_worker, space=space)
     return [
         data
-        for data in run_ocr(captured_images, worker, ocr_workers)
+        for data in run_ocr(
+            captures,
+            lambda capture: worker(capture[0], name=capture[1], match=capture[2]),
+            ocr_workers,
+        )
         if data.get("Name")
     ]
 
