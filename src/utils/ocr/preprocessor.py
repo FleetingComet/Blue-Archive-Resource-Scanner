@@ -85,12 +85,12 @@ def preprocess_image_for_ocr(image, mode: ExtractionMode = None):
     return binary
 
 
+# Built once: filter2D does not modify the kernel.
+_SHARPEN_KERNEL = np.array([[0, -1, 0], [-1, 5, -1], [0, -1, 0]])
+
+
 def sharpen_image(image):
-    # Define a sharpening kernel
-    kernel = np.array([[0, -1, 0], [-1, 5, -1], [0, -1, 0]])
-    # Apply filter
-    sharpened = cv2.filter2D(image, -1, kernel)
-    return sharpened
+    return cv2.filter2D(image, -1, _SHARPEN_KERNEL)
 
 
 def unsharp_mask(image, alpha=1.5, beta=-0.5, gamma=0):

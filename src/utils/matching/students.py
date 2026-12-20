@@ -12,7 +12,6 @@ from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
 
-import cv2
 import numpy as np
 
 from src.core.paths import Path_Config
@@ -20,12 +19,8 @@ from src.utils.data.io import read_json_or
 from src.utils.data.text_matcher import closest_candidates
 from src.utils.matching.artwork import best_artwork_match, student_artwork
 from src.utils.matching.combat_types import extract_combat_types
-from src.utils.matching.template import (
-    TemplateMatch,
-    crop_region,
-    scales_around,
-    to_gray,
-)
+from src.utils.matching.identifier import best_artwork
+from src.utils.matching.template import crop_region, scales_around, to_gray
 
 # Artwork pixels per script pixel, relative to the session's UI scale.
 PORTRAIT_SCALE = 1.2
@@ -156,64 +151,31 @@ def _ids_by_name(
     return named + rest
 
 
-def _rank(
-    roi: np.ndarray, ids: list[int], scales: list[float], shrink: int = 1
-) -> list[tuple[float, int, float]]:
-    """``(score, id, scale)`` per matching artwork, best first."""
-    if shrink != 1:
-        roi = cv2.resize(
-            roi, None, fx=1 / shrink, fy=1 / shrink, interpolation=cv2.INTER_AREA
-        )
-        scales = [scale / shrink for scale in scales]
-
-    # Convert once: match_template would otherwise re-convert the same ROI for
-    # every candidate.
-    gray_roi = to_gray(roi)
-    scored: list[tuple[float, int, float]] = []
-    for student_id in ids:
-        match: TemplateMatch = best_artwork_match(
-            gray_roi, student_artwork(student_id), scales
-        )
-        if match.found:
-            scored.append((match.score, student_id, match.scale * shrink))
-    scored.sort(reverse=True)
-    return scored
-
-
 def _identify_by_image(
     roi: np.ndarray, ids: list[int], base: float
 ) -> tuple[float, int, float] | None:
-    """Best ``(score, id, scale)`` at full resolution, or None.
-
-    Every id is first compared at half resolution with a single scale; only
-    the shortlist is then compared at full resolution across the scale span.
-    """
-    shortlist = _rank(
+    """Best ``(score, id, runner-up)`` at full resolution, or None."""
+    found = best_artwork(
         roi,
         ids,
-        scales_around(base * PORTRAIT_SCALE, 0.0, SCALE_STEP),
-        shrink=_QUICK_PASS_SHRINK,
-    )[:_SHORTLIST_SIZE]
-    if not shortlist:
-        return None
-
-    ranked = _rank(
-        roi,
-        [student_id for _, student_id, _ in shortlist],
-        scales_around(base * PORTRAIT_SCALE, SCALE_SPAN, SCALE_STEP),
+        student_artwork,
+        base * PORTRAIT_SCALE,
+        span=SCALE_SPAN,
+        step=SCALE_STEP,
+        shortlist=_SHORTLIST_SIZE,
+        quick_shrink=_QUICK_PASS_SHRINK,
     )
-    if not ranked:
+    if found is None:
         return None
-    best_score, best_id, best_scale = ranked[0]
-    runner_up = ranked[1][0] if len(ranked) > 1 else 0.0
 
+    best_score = found.score
     # Refine the winner's scale at full resolution.
     refined = best_artwork_match(
-        to_gray(roi), student_artwork(best_id), scales_around(best_scale, 0.08, 0.02)
+        to_gray(roi), student_artwork(found.key), scales_around(found.scale, 0.08, 0.02)
     )
     if refined.found and refined.score > best_score:
         best_score = refined.score
-    return best_score, best_id, runner_up
+    return best_score, found.key, found.runner_up
 
 
 def identify_student(

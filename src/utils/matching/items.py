@@ -7,7 +7,7 @@ silhouette still fall back to the text that read the tier number.
 """
 
 from dataclasses import dataclass
-from functools import lru_cache
+from functools import lru_cache, partial
 from pathlib import Path
 
 import numpy as np
@@ -15,8 +15,9 @@ import numpy as np
 from src.core.paths import Path_Config
 from src.utils.data.io import read_json_or
 from src.utils.data.text_matcher import closest_key
-from src.utils.matching.artwork import best_artwork_match, icon_artwork
-from src.utils.matching.template import crop_region, scales_around, to_gray
+from src.utils.matching.artwork import icon_artwork
+from src.utils.matching.identifier import best_artwork
+from src.utils.matching.template import crop_region
 
 # Artwork pixels per script pixel, relative to the session's UI scale.
 ICON_SCALE = 0.42
@@ -74,37 +75,6 @@ def name_for_icon(kind: str, icon: str) -> str | None:
     return None
 
 
-def _rank(roi: np.ndarray, icons: list[str], kind: str, scales: list[float]):
-    """``(score, icon)`` per matching artwork, best first."""
-    # Convert once: match_template would otherwise re-convert the same ROI for
-    # every candidate.
-    gray_roi = to_gray(roi)
-    scored: list[tuple[float, str]] = []
-    for icon in icons:
-        match = best_artwork_match(gray_roi, icon_artwork(kind, icon), scales)
-        if match.found:
-            scored.append((match.score, icon))
-    scored.sort(reverse=True)
-    return scored
-
-
-def _identify_by_image(
-    roi: np.ndarray, icons: list[str], kind: str, base: float
-) -> list[tuple[float, str]]:
-    """``(score, icon)`` best first: every icon at one scale, then the shortlist at all scales."""
-    shortlist = _rank(roi, icons, kind, scales_around(base, 0.0, SCALE_STEP))[
-        :_SHORTLIST_SIZE
-    ]
-    if not shortlist:
-        return []
-    return _rank(
-        roi,
-        [icon for _, icon in shortlist],
-        kind,
-        scales_around(base, SCALE_SPAN, SCALE_STEP),
-    )
-
-
 def identify_icon(
     image: np.ndarray,
     space,
@@ -135,22 +105,22 @@ def identify_icon(
     if roi.size == 0:
         return None
 
-    scored = _identify_by_image(
+    found = best_artwork(
         roi,
         [row["icon"] for row in rows],
-        kind,
+        partial(icon_artwork, kind),
         space.transform.scale * ICON_SCALE,
+        span=SCALE_SPAN,
+        step=SCALE_STEP,
+        shortlist=_SHORTLIST_SIZE,
     )
-    if scored:
-        best_score, best_icon = scored[0]
-        runner_up = scored[1][0] if len(scored) > 1 else 0.0
-        if best_score >= threshold and best_score - runner_up >= margin:
-            return IconMatch(
-                icon=best_icon,
-                name=names_by_icon.get(best_icon),
-                score=best_score,
-                margin=best_score - runner_up,
-            )
+    if found is not None and found.score >= threshold and found.margin >= margin:
+        return IconMatch(
+            icon=found.key,
+            name=names_by_icon.get(found.key),
+            score=found.score,
+            margin=found.margin,
+        )
 
     # The picture was not sure enough: let the OCR name decide.
     icons_by_name: dict[str, list[str]] = {}

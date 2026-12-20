@@ -106,9 +106,9 @@ def retain_colors(image, hex_colors, tolerance=5):
             combined_mask = cv2.bitwise_or(combined_mask, mask)
 
     # Create a black background
-    result = np.full_like(image, (0, 0, 0))
+    result = np.zeros_like(image)
     # Copy over only the pixels that match the specified colors
-    result[combined_mask != 0] = image[combined_mask != 0]
+    cv2.copyTo(image, combined_mask, result)
 
     return result, combined_mask
 
@@ -142,10 +142,8 @@ def remove_non_white(image, tolerance=0):
     # Create a mask of pixels that are considered white.
     white_mask = cv2.inRange(image, lower, upper)
 
-    # Create a copy of the image. Replace pixels that are NOT white (mask==0) with black.
-    result = image.copy()
-    # result[white_mask == 0] = [255, 255, 255]
-    result[white_mask == 0] = [0, 0, 0]
+    # Keep the white pixels, zero everything else.
+    result = cv2.bitwise_and(image, image, mask=white_mask)
 
     return result
 
@@ -180,12 +178,9 @@ def retain_specific_color(image, hex_color, tolerance=5, black_bg=False):
     # Create a mask: pixels within bounds will be 255, others 0
     mask = cv2.inRange(image, lower, upper)
 
-    # Create a result image: start with a white background
-    if black_bg:
-        result = np.full_like(image, (0, 0, 0))
-    else:
-        result = np.full_like(image, (255, 255, 255))
+    # Create a result image: start with a white (or black) background
+    result = np.zeros_like(image) if black_bg else np.full_like(image, 255)
     # Copy the original color pixels where the mask is non-zero
-    result[mask != 0] = image[mask != 0]
+    cv2.copyTo(image, mask, result)
 
     return result, mask
