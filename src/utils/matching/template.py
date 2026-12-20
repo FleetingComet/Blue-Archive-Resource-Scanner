@@ -131,18 +131,3 @@ def scales_around(center: float, span: float, step: float) -> list[float]:
     start = max(0.05, center - span)
     stop = center + span
     return [round(float(value), 4) for value in np.arange(start, stop + step / 2, step)]
-
-
-def crop_region(image: np.ndarray, region, transform) -> np.ndarray:
-    """Crop a script-space region out of a device-space image.
-
-    Kept here (instead of importing the OCR package) so the matchers stay a
-    self-contained utility; the arithmetic is the same as ``crop_image``.
-    """
-    device = transform.to_device_region(region)
-    height, width = image.shape[:2]
-    x1 = max(0, min(width, int(device.x)))
-    x2 = max(0, min(width, int(device.right)))
-    y1 = max(0, min(height, int(device.y)))
-    y2 = max(0, min(height, int(device.bottom)))
-    return image[y1:y2, x1:x2]

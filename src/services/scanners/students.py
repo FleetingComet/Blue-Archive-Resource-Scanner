@@ -8,7 +8,8 @@ from src.core.config import Config
 from src.core.paths import Path_Config
 from src.enums.extraction_mode import ExtractionMode
 from src.locations.space import ScriptSpace
-from src.services.workers import run_ocr, student_ocr_worker
+from src.services.ocr_batch import run_ocr
+from src.services.workers import student_ocr_worker
 from src.utils.data.io import write_json
 from src.utils.data.student_matching import index_students
 from src.utils.data.student_skill_helper import map_student_data_to_character
@@ -42,7 +43,7 @@ def get_student_info(
             return
 
         try:
-            results.extend(process_ocr_results(captures, ocr_workers, space))
+            results.extend(ocr_captured_students(captures, ocr_workers, space))
         finally:
             captures.clear()
 
@@ -173,7 +174,7 @@ def get_student_info(
     return True
 
 
-def process_ocr_results(
+def ocr_captured_students(
     captures: list[tuple[np.ndarray, str, StudentMatch]],
     ocr_workers: int,
     space: ScriptSpace,

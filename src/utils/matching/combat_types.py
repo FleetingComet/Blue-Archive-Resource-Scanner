@@ -12,7 +12,7 @@ import cv2
 import numpy as np
 
 from src.constant import ARMOR_COLORS, ATTACK_COLORS
-from src.utils.matching.template import crop_region
+from src.core.image import crop_image
 from src.utils.ocr.color_util import hex_to_bgr
 
 # Colour distance tolerance per channel and minimum blob area in script pixels.
@@ -60,7 +60,7 @@ def extract_combat_types(image: np.ndarray, space) -> CombatTypes:
     if image is None or not hasattr(image, "shape"):
         return CombatTypes(None, None)
 
-    crop = crop_region(
+    crop = crop_image(
         image, space.locations.StudentSearchPattern.COMBAT_TYPES, space.transform
     )
     if crop.size == 0:

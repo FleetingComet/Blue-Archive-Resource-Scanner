@@ -4,8 +4,8 @@ import pytest
 
 from src.core.area import Size
 from src.locations.space import ScriptSpace
-from src.services.scanners.students import process_ocr_results as student_ocr_results
-from src.services.workers import OcrResult, run_ocr, run_ocr_batch
+from src.services.ocr_batch import OcrResult, run_ocr, run_ocr_batch
+from src.services.scanners.students import ocr_captured_students as student_ocr_results
 
 
 def _slow_double(image: int) -> int:

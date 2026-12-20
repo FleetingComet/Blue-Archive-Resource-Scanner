@@ -5,6 +5,7 @@ import numpy as np
 
 from src.core.area import Region
 from src.utils.log import get_logger
+from src.utils.matching.template import match_template
 
 logger = get_logger("matchers")
 
@@ -141,20 +142,9 @@ def find_template_location(
         if reference_image.ndim == 3:
             reference_image = cv2.cvtColor(reference_image, cv2.COLOR_BGR2GRAY)
 
-    if mask is not None:
-        result = cv2.matchTemplate(
-            input_image, reference_image, cv2.TM_SQDIFF_NORMED, mask=mask
-        )
-        # Masked CCORR_NORMED can produce NaN/inf (uniform regions) or values >1.
-        result = np.nan_to_num(result, nan=0.0, posinf=0.0, neginf=0.0)
-        result = np.clip(result, 0.0, 1.0)
-        # SQDIFF: lower is better, so convert to a "higher is better" score
-        # to keep the same threshold semantics as the rest of the function.
-        min_val, _max_val, min_loc, _max_loc = cv2.minMaxLoc(result)
-        max_val, max_loc = 1.0 - min_val, min_loc
-    else:
-        result = cv2.matchTemplate(input_image, reference_image, cv2.TM_CCOEFF_NORMED)
-        _min_val, max_val, _min_loc, max_loc = cv2.minMaxLoc(result)
+    # One matching primitive: the same masked/unmasked score as the artwork
+    # matchers, including how NaN/inf results are treated.
+    max_val, max_loc = match_template(input_image, reference_image, mask)
 
     logger.debug(
         f"Match score for {reference_image_path.name}: {max_val:.4f} (threshold={threshold})"

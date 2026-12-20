@@ -1,9 +1,9 @@
-import cv2
 import numpy as np
 
 from src.constant import Screen
 from src.core.area import Region
 from src.core.config import Config
+from src.core.image import crop_image
 from src.core.paths import Path_Config
 from src.core.script_transform import ScriptTransform
 from src.enums.extraction_mode import ExtractionMode
@@ -22,20 +22,78 @@ from src.utils.ocr.text_util import get_tier_level
 logger = get_logger("extract")
 
 
-def crop_image(image, region: Region, transform: ScriptTransform) -> np.ndarray:
-    """Crop the image to the specified script-space region."""
-    region = transform.to_device_region(region)
-
-    h, w = image.shape[:2]
-    x1, x2 = max(0, min(w, int(region.x))), max(0, min(w, int(region.right)))
-    y1, y2 = max(0, min(h, int(region.y))), max(0, min(h, int(region.bottom)))
-
-    return image[y1:y2, x1:x2]
-
-
 def crop_image_legacy(image, region: Region):
     """Crop the image to the specified region."""
     return image[region.y : region.bottom, region.x : region.right]
+
+
+def _clean_text(text: str) -> str:
+    """One line, with the typographic quotes the OCR likes replaced."""
+    return (
+        text.replace("\r", "")
+        .replace("\n", " ")
+        .replace("\u2018", "'")
+        .replace("\u2019", "'")
+    )
+
+
+def _read_text(crop_img: np.ndarray, mode: ExtractionMode | None):
+    """Default reader: preprocess, OCR, then convert the text for the mode."""
+    processed_img = preprocess_image_for_ocr(crop_img, mode)
+    if processed_img is None:
+        return None
+
+    if mode == ExtractionMode.MULTI_LINE_NAME:
+        return extract_multiline_text(processed_img)
+
+    text = extract_text(processed_img)
+    if text is None:
+        return None
+
+    if mode == ExtractionMode.GEAR:
+        return get_tier_level(text)
+
+    if mode == ExtractionMode.SKILL_LEVEL and find_closest(text.upper(), ["MAX"]):
+        return "MAX"
+
+    return _clean_text(text)
+
+
+def _read_stars(crop_img: np.ndarray, transform: ScriptTransform):
+    """STAR: count the yellow rarity stars."""
+    cleaned, _ = retain_colors(crop_img, ["fee424"], tolerance=20)
+    return count_stars(cleaned)
+
+
+def _read_ue_stars(crop_img: np.ndarray, transform: ScriptTransform):
+    """UE_STAR: count the unique-equipment stars (they are blue)."""
+    return count_blue_stars_adaptive(crop_img, debug=False)
+
+
+def _read_talent(crop_img: np.ndarray, transform: ScriptTransform):
+    """TALENT: keep the yellow/white text, then read the talent level."""
+    masked, _ = retain_colors(crop_img, ["fffc00", "ffffff"], tolerance=6)
+    return extract_text_talent(masked)
+
+
+def _read_skill_level(crop_img: np.ndarray, transform: ScriptTransform):
+    """SKILL_LEVEL: the "MAX" template first, then the text (which may say MAX)."""
+    template_path = Path_Config.TEMPLATES_DIR / "max.png"
+    matched = find_template_location(
+        crop_img, template_path, threshold=0.78, scale=transform.scale
+    )
+    if matched is not None:
+        return "MAX"
+    return _read_text(crop_img, ExtractionMode.SKILL_LEVEL)
+
+
+# Readers that do more than plain text OCR, keyed by mode.
+_SPECIAL_READERS = {
+    ExtractionMode.STAR: _read_stars,
+    ExtractionMode.UE_STAR: _read_ue_stars,
+    ExtractionMode.TALENT: _read_talent,
+    ExtractionMode.SKILL_LEVEL: _read_skill_level,
+}
 
 
 def extract_from_region(
@@ -44,93 +102,36 @@ def extract_from_region(
     transform: ScriptTransform,
     mode: ExtractionMode = None,
 ):
+    """Read one region of the screen with the method its mode asks for.
+
+    Modes (the full enum is in src/enums/extraction_mode.py):
+        STAR: rarity stars, counted as yellow shapes.
+        UE_STAR: unique-equipment stars, counted as blue shapes.
+        TALENT: talent level, from the yellow/white text.
+        SKILL_LEVEL: skill level - the "MAX" template first, then OCR.
+        GEAR: gear tier from the OCR text ("T8" -> 8).
+        MULTI_LINE_NAME: item name - split into lines, OCR each, join.
+        NAME / TEXT: single-line label, cleaned up.
+        LEVEL, NUMBER, BOND_LEVEL, UE_LEVEL: plain OCR of one value, each
+            with its own preprocessing.
+
+    Modes with a reader in ``_SPECIAL_READERS`` use it; the rest go through
+    ``_read_text``. Returns the value, or None when nothing was read.
     """
-    Extract text from a specific region in the screenshot.
-
-    Args:
-        image: OpenCV image (a NumPy array).
-        region (Region): The region to extract text from.
-        mode (ExtractionMode): The type of image. Supported types include:
-            - BOND_LEVEL = "number_in_circle": For numeric values inside a circle (like bond level).
-            - SKILL_LEVEL = "skill_level_indicator": For skill level indicators, hybrid type (e.g., matching "MAX" image then extract text).
-            - LEVEL = "level_indicator" or NUMBER = "number": For level indicators or numbers.
-            - MULTI_LINE_NAME = "multi_line_name": For multi line text labels (e.g. Names on Equipment and Items).
-            - NAME = "name" or TEXT = "text": For text labels.
-            - GEAR = "gear": For gear tiers (e.g., "T9", "T7").
-            - UE_LEVEL = "ue_level": For removing non-white colors
-            - TALENT = "talent": Special extract text method
-            ## Shape-based modes (Counting)
-            - STAR = "star"
-            - UE_STAR = "ue_star"
-            - Otherwise, default processing is applied.
-
-    Returns:
-        str: The extracted text, or None if extraction fails.
-    """
-    mode_name = mode.name if mode else "DEFAULT"
-    label = f"{mode_name} region={region}"
-
-    def done(value):
-        """Log one outcome line, attributable to its mode and region."""
-        logger.debug(f"extract_from_region: {label} -> {value!r}")
-        return value
-
     crop_img = crop_image(image, region, transform)
 
     if crop_img is None:
-        logger.debug("extract_from_region: empty crop, aborting")
-        return done(None)
+        value = None
+    elif (reader := _SPECIAL_READERS.get(mode)) is not None:
+        value = reader(crop_img, transform)
+    else:
+        value = _read_text(crop_img, mode)
 
-    # * Non OCR Counting (shape-based, not text-based)
-    if mode == ExtractionMode.STAR:
-        hex_colors = ["fee424"]
-        cleaned, _ = retain_colors(crop_img, hex_colors, tolerance=20)
-        return done(count_stars(cleaned))
-
-    if mode == ExtractionMode.UE_STAR:
-        return done(count_blue_stars_adaptive(crop_img, debug=False))
-
-    # * Match Template (image-based)
-    if mode == ExtractionMode.SKILL_LEVEL:
-        TEMPLATE_PATH = Path_Config.TEMPLATES_DIR / "max.png"
-        matched = find_template_location(
-            crop_img, TEMPLATE_PATH, threshold=0.78, scale=transform.scale
-        )
-        if matched is not None:
-            return done("MAX")
-
-    if mode == ExtractionMode.TALENT:
-        hex_colors = ["fffc00", "ffffff"]
-        image, _ = retain_colors(image=crop_img, hex_colors=hex_colors, tolerance=6)
-        return done(extract_text_talent(image))
-
-    processed_img = preprocess_image_for_ocr(crop_img, mode)
-
-    if processed_img is None:
-        return done(None)
-
-    # * Multi-line Text OCR
-    if mode == ExtractionMode.MULTI_LINE_NAME:
-        return done(extract_multiline_text(processed_img))
-
-    text = extract_text(processed_img)
-
-    if text is None:
-        return done(None)
-
-    if mode == ExtractionMode.GEAR:
-        return done(get_tier_level(text))
-
-    if mode == ExtractionMode.SKILL_LEVEL and find_closest(text.upper(), ["MAX"]):
-        return done("MAX")
-
-    return done(
-        text.replace("\r", "")
-        .replace("\n", " ")
-        # for replacing left and right single quotes to '
-        .replace("\u2018", "'")
-        .replace("\u2019", "'")
+    logger.debug(
+        f"extract_from_region: {mode.name if mode else 'DEFAULT'} "
+        f"region={region} -> {value!r}"
     )
+    return value
 
 
 def extract_item_name(
@@ -237,15 +238,6 @@ def extract_multiline_text(processed_img: np.ndarray):
 
     line_bounds = split_text_lines(processed_img)
 
-    if Config.settings.debug:
-        _debug_img = cv2.resize(
-            processed_img,
-            None,
-            fx=2,
-            fy=4,
-            interpolation=cv2.INTER_NEAREST,
-        )
-
     # No lines detected -> OCR the entire region.
     if not line_bounds:
         text = extract_text(processed_img)
@@ -263,14 +255,6 @@ def extract_multiline_text(processed_img: np.ndarray):
 
         if Config.settings.debug:
             logger.debug(f"OCR band: y={y1}:{y2}, shape={band.shape}")
-
-            _debug_band = cv2.resize(
-                band,
-                None,
-                fx=2,
-                fy=4,
-                interpolation=cv2.INTER_NEAREST,
-            )
 
         text = extract_text(band)
 

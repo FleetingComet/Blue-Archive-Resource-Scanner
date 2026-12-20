@@ -9,7 +9,8 @@ from src.core.config import Config
 from src.core.paths import Path_Config
 from src.core.script_transform import ScriptTransform
 from src.locations.space import ScriptSpace
-from src.services.workers import item_ocr_worker, run_ocr
+from src.services.ocr_batch import run_ocr
+from src.services.workers import item_ocr_worker
 from src.utils.data.io import read_json_or, write_json
 from src.utils.device.interfaces import DeviceController
 from src.utils.device.swipe_utils import swipe_from_slots
@@ -103,7 +104,7 @@ def item_grid(
 
         # OCR this page now and release its screenshots: a full inventory
         # would otherwise sit in memory until the very end.
-        for name, count in process_ocr_results(
+        for name, count in ocr_captured_items(
             captured_images, grid_type, ocr_workers, space
         ).items():
             results.setdefault(name, count)
@@ -221,7 +222,7 @@ def process_grid(
     return slots
 
 
-def process_ocr_results(
+def ocr_captured_items(
     captured_images: list, grid_type: str, ocr_workers: int, space: ScriptSpace
 ) -> dict:
     """

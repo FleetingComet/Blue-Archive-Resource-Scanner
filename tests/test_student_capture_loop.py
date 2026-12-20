@@ -30,7 +30,7 @@ def _run(monkeypatch, space, keys):
         scanner, "identify_student", lambda *a, **k: StudentMatch(next(seen), 0, 0)
     )
     # The OCR step is not what these tests are about; keep it cheap and empty.
-    monkeypatch.setattr(scanner, "process_ocr_results", lambda *a, **k: [])
+    monkeypatch.setattr(scanner, "ocr_captured_students", lambda *a, **k: [])
 
     device = _NeverWrapsDevice()
     assert scanner.get_student_info(device, space) is False
@@ -80,7 +80,7 @@ def _save(monkeypatch, path_config, space, records) -> dict:
     monkeypatch.setattr(
         scanner, "identify_student", lambda *a, **k: StudentMatch(1, 0, 0)
     )
-    monkeypatch.setattr(scanner, "process_ocr_results", lambda *a, **k: records)
+    monkeypatch.setattr(scanner, "ocr_captured_students", lambda *a, **k: records)
 
     assert scanner.get_student_info(_NeverWrapsDevice(), space) is True
     return json.loads(path_config.scanned_students.read_text(encoding="utf-8"))

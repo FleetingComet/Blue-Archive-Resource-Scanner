@@ -2,8 +2,8 @@
 
 1. Capture: `device.capture_screenshot()` returns the screen in device pixels
    (desktop: the window's client area; adb: the device screen).
-2. Crop: `crop_image(image, region, transform)` converts the script-space
-   region to device pixels once, then cuts that part out.
+2. Crop: `crop_image(image, region, transform)` (`src/core/image.py`) converts
+   the script-space region to device pixels once, then cuts that part out.
 3. Read: `extract_from_region` picks a method based on `ExtractionMode`:
    - OCR (clean up the image, then `extract_text`);
    - template match (for example the skill "MAX");

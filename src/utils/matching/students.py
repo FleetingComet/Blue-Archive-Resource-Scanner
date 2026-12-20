@@ -14,13 +14,14 @@ from pathlib import Path
 
 import numpy as np
 
+from src.core.image import crop_image
 from src.core.paths import Path_Config
 from src.utils.data.io import read_json_or
 from src.utils.data.text_matcher import closest_candidates
 from src.utils.matching.artwork import best_artwork_match, student_artwork
 from src.utils.matching.combat_types import extract_combat_types
 from src.utils.matching.identifier import best_artwork
-from src.utils.matching.template import crop_region, scales_around, to_gray
+from src.utils.matching.template import scales_around, to_gray
 
 # Artwork pixels per script pixel, relative to the session's UI scale.
 PORTRAIT_SCALE = 1.2
@@ -201,7 +202,7 @@ def identify_student(
     if image is None or not hasattr(image, "shape"):
         return fallback
 
-    roi = crop_region(
+    roi = crop_image(
         image, space.locations.StudentSearchPattern.PORTRAIT, space.transform
     )
     if roi.size == 0:

@@ -12,12 +12,12 @@ from pathlib import Path
 
 import numpy as np
 
+from src.core.image import crop_image
 from src.core.paths import Path_Config
 from src.utils.data.io import read_json_or
 from src.utils.data.text_matcher import closest_key
 from src.utils.matching.artwork import icon_artwork
 from src.utils.matching.identifier import best_artwork
-from src.utils.matching.template import crop_region
 
 # Artwork pixels per script pixel, relative to the session's UI scale.
 ICON_SCALE = 0.42
@@ -101,7 +101,7 @@ def identify_icon(
 
     region_name = _KINDS[kind]
     region = getattr(space.locations.SearchPattern, region_name).ICON
-    roi = crop_region(image, region, space.transform)
+    roi = crop_image(image, region, space.transform)
     if roi.size == 0:
         return None
 

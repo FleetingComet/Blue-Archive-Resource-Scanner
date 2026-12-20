@@ -383,6 +383,6 @@ def test_grid_results_use_the_matched_icon_name(path_config, monkeypatch):
         ],
     )
 
-    results = grids.process_ocr_results([object()], "Equipment", 1, space=None)
+    results = grids.ocr_captured_items([object()], "Equipment", 1, space=None)
 
     assert results == {"Canonical Name": 3}
