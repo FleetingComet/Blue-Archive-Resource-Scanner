@@ -1,3 +1,4 @@
+import threading
 from ctypes import windll
 
 import mss
@@ -7,6 +8,10 @@ import win32gui
 from windows_capture import Frame, InternalCaptureControl, WindowsCapture
 
 from src.core.area import Region
+
+# How long the first frame of a new capture session may take (it is a one-off
+# per run; the window capture can take a couple of seconds to warm up).
+FIRST_FRAME_TIMEOUT_S = 3.0
 
 
 class WindowManager:
@@ -26,6 +31,16 @@ class WindowManager:
         self.hwnd = self._find_window()
         self._last_known_region: Region | None = None
         self._bring_to_front()
+
+        # One capture thread for the whole run: starting a session per
+        # screenshot costs 60-300ms each. Frames are copied into a reused
+        # buffer as they arrive, and a screenshot just returns the latest one.
+        self._capture: WindowsCapture | None = None
+        self._capture_control = None
+        self._frame_lock = threading.Lock()
+        self._latest_frame: np.ndarray | None = None
+        self._frame_ready = threading.Event()
+        self._capture_closed = False
 
     def _find_window(self):
         hwnd = win32gui.FindWindow(None, self.window_name)
@@ -62,37 +77,49 @@ class WindowManager:
 
         return region
 
-    def get_screenshot(self) -> np.ndarray:
-        """Try the first capture method, fallback to MSS."""
+    def _start_capture(self) -> bool:
+        """Start the capture thread once. False when it cannot be started."""
+        if self._capture is not None:
+            return not self._capture_closed
         try:
-            return self._capture()
-        except Exception:  # noqa: BLE001
-            return self._capture_mss()
+            capture = WindowsCapture(
+                window_hwnd=self.hwnd, cursor_capture=False, draw_border=False
+            )
 
-    def _capture(self):
+            @capture.event
+            def on_frame_arrived(frame: Frame, control: InternalCaptureControl):
+                # The native buffer is only valid inside this callback, so the
+                # frame is copied out. A fresh copy per frame (never written to
+                # again) keeps readers safe without holding the lock.
+                image = frame.convert_to_bgr().frame_buffer.copy()
+                with self._frame_lock:
+                    self._latest_frame = image
+                self._frame_ready.set()
+
+            @capture.event
+            def on_closed():
+                self._capture_closed = True
+                self._frame_ready.set()
+
+            self._capture_control = capture.start_free_threaded()
+            self._capture = capture
+            return True
+        except Exception:  # noqa: BLE001 - fall back to mss below
+            self._capture = None
+            self._capture_closed = True
+            return False
+
+    def get_screenshot(self) -> np.ndarray:
+        """The latest frame of the window, captured continuously in the background."""
+        if self._start_capture() and self._frame_ready.wait(FIRST_FRAME_TIMEOUT_S):
+            with self._frame_lock:
+                image = self._latest_frame
+            if image is not None:
+                return self._crop_to_client(image)
+        return self._capture_mss()
+
+    def _crop_to_client(self, image: np.ndarray) -> np.ndarray:
         client = self.get_client_region()
-        # capture = WindowsCapture(window_name=self.window_name, cursor_capture=False)
-        capture = WindowsCapture(
-            window_hwnd=self.hwnd, cursor_capture=False, draw_border=False
-        )
-
-        image = None
-
-        @capture.event
-        def on_frame_arrived(frame: Frame, control: InternalCaptureControl):
-            nonlocal image
-            image = frame.convert_to_bgr().frame_buffer
-            control.stop()
-
-        @capture.event
-        def on_closed():
-            pass  # Required even if you don't use it
-
-        capture.start()
-
-        if image is None:
-            return np.zeros((client.height, client.width, 3), dtype=np.uint8)
-
         img_h, img_w = image.shape[:2]
 
         diff_w = max(img_w - client.width, 0)
@@ -102,7 +129,8 @@ class WindowManager:
         offset_y = max(diff_h - 1, 0)
 
         return image[
-            offset_y : offset_y + client.height, offset_x : offset_x + client.width
+            offset_y : offset_y + client.height,
+            offset_x : offset_x + client.width,
         ].copy()
 
     def _capture_mss(self):

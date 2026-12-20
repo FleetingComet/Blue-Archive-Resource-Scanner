@@ -158,7 +158,7 @@ The limits are constants at the top of `students.py` / `items.py`
 1. Put the target's region in `src/locations/search.py`.
 2. Add artwork lookup (or reuse `icon_artwork`/`student_artwork`) in `artwork.py`.
 3. Write a small module next to `students.py`: crop the region, rank every
-   known artwork with `best_match` (coarse pass first, then refine), check score
+   known artwork with `best_match` (quick pass first, then refine), check score
    and margin, fall back to `closest_key` / `closest_candidates` on the OCR name
    when unsure, and return a dataclass or `None`.
 4. Export it from `__init__.py`.

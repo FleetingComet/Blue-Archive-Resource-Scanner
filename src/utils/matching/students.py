@@ -37,8 +37,8 @@ MIN_MARGIN = 0.05
 # How well the OCR name must match a database name to be trusted.
 NAME_THRESHOLD = 0.6
 
-_COARSE_SHRINK = 2
-_COARSE_CANDIDATES = 10
+_QUICK_PASS_SHRINK = 4
+_SHORTLIST_SIZE = 5
 
 
 @dataclass(frozen=True)
@@ -192,8 +192,8 @@ def _identify_by_image(
         roi,
         ids,
         scales_around(base * PORTRAIT_SCALE, 0.0, SCALE_STEP),
-        shrink=_COARSE_SHRINK,
-    )[:_COARSE_CANDIDATES]
+        shrink=_QUICK_PASS_SHRINK,
+    )[:_SHORTLIST_SIZE]
     if not shortlist:
         return None
 

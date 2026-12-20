@@ -15,7 +15,7 @@
    (`get_tier_level` for gear, `find_closest` for values like "MAX").
 6. Identify: when local artwork exists, `src/utils/matching/` matches the
    portrait/icon against `assets/images/local` **first** - every artwork is
-   ranked (`best_match`, coarse pass then refine) and a confident winner decides.
+   ranked (`best_match`, quick pass then refine) and a confident winner decides.
    When the score is low or the winner is too close to the runner-up, the OCR
    name decides instead (fuzzy-matched against the database:
    `closest_candidates` for students, `closest_key` for icons). Matching adds
