@@ -7,7 +7,8 @@ import win32con
 import win32gui
 from windows_capture import Frame, InternalCaptureControl, WindowsCapture
 
-from src.core.area import Region
+from src.core.area import Region, Size
+from src.core.script_transform import ScriptTransform
 
 # How long the first frame of a new capture session may take (it is a one-off
 # per run; the window capture can take a couple of seconds to warm up).
@@ -31,6 +32,8 @@ class WindowManager:
         self.hwnd = self._find_window()
         self._last_known_region: Region | None = None
         self._bring_to_front()
+        self._transform: ScriptTransform | None = None
+        self._transform_size: tuple[int, int] | None = None
 
         # One capture thread for the whole run: starting a session per
         # screenshot costs 60-300ms each. Frames are copied into a reused
@@ -76,6 +79,19 @@ class WindowManager:
         self._last_known_region = region
 
         return region
+
+    def get_transform(self) -> ScriptTransform:
+        """Script mapping for the current client area.
+
+        Rebuilt when the client size changes, so taps and swipes stay correct
+        after the window is resized.
+        """
+        region = self.get_client_region()
+        size = (region.width, region.height)
+        if self._transform is None or self._transform_size != size:
+            self._transform = ScriptTransform.for_screen(Size(*size))
+            self._transform_size = size
+        return self._transform
 
     def _start_capture(self) -> bool:
         """Start the capture thread once. False when it cannot be started."""

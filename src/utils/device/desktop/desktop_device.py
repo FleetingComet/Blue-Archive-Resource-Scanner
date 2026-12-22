@@ -1,6 +1,5 @@
 import pyautogui
 
-from src.core.area import Size
 from src.core.run_control import run_control
 from src.core.script_transform import ScriptTransform
 from src.utils.device.desktop.window_manager import WindowManager
@@ -12,20 +11,19 @@ pyautogui.FAILSAFE = True
 class DesktopDevice(DeviceController):
     def __init__(self, window_name="Blue Archive"):
         self.wm = WindowManager(window_name)
-        self._transform: ScriptTransform | None = None
+        self._connected = False
 
     @property
     def transform(self) -> ScriptTransform:
-        if self._transform is None:
+        if not self._connected:
             raise RuntimeError("DesktopDevice is not connected: call connect() first")
-        return self._transform
+        # Asked every time: the mapping follows the window when it is resized.
+        return self.wm.get_transform()
 
     def connect(self, _retries=0):
         """Desktop doesn't need this so we return True"""
-        client = self.wm.get_client_region()
-        self._transform = ScriptTransform.for_screen(
-            Size(client.width, client.height),
-        )
+        self.wm.get_transform()  # fails early if the window has no usable area
+        self._connected = True
         return True
 
     def capture_screenshot(self):
