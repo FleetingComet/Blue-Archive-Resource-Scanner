@@ -201,12 +201,17 @@ def prepare_image(
 
 
 def _resample(box: int) -> Image.Resampling:
-    """LANCZOS when the result is big enough to show the extra sharpness.
+    """BICUBIC for card-sized art; LANCZOS only for large previews.
 
-    Small icons are most of the load time and cannot show the difference, so
-    they use the much cheaper bilinear filter.
+    Card thumbs (156 px) are most of the decode work while scrolling, and
+    BICUBIC is ~2x faster than LANCZOS there with no visible loss at that size.
+    Tiny icons use the cheaper BILINEAR filter.
     """
-    return Image.Resampling.LANCZOS if box >= 96 else Image.Resampling.BILINEAR
+    if box >= 256:
+        return Image.Resampling.LANCZOS
+    if box >= 64:
+        return Image.Resampling.BICUBIC
+    return Image.Resampling.BILINEAR
 
 
 def cache_key(
@@ -275,6 +280,9 @@ class ImageService:
         ] = {}
 
         self._icon_misses: set[tuple[str, int, str, str | None]] = set()
+        # Finished loads are coalesced into one main-loop callback per batch.
+        self._deliveries: list[tuple[str, int, dict]] = []
+        self._delivery_scheduled = False
 
     @property
     def local_dir(self) -> Path:
@@ -305,6 +313,7 @@ class ImageService:
             self._images.clear()
             self._icons.clear()
             self._icon_misses.clear()
+            self._deliveries.clear()
 
         return True
 
@@ -439,6 +448,7 @@ class ImageService:
         with self._lock:
             self._waiting.clear()
             self._images.clear()
+            self._deliveries.clear()
         self._pool.shutdown()
         # Pictures whose Python owner died on a worker while we waited. The
         # Tk side must go now, on the main thread, before the widgets do.
@@ -476,12 +486,30 @@ class ImageService:
             # a bad picture must never kill a worker
             logger.debug("image unavailable (%s): %s", asset, exc)
             prepared, error = {}, exc  # noqa: F841
-        if self._closed:
-            return
+        if not self._closed:
+            self._schedule_delivery(asset, generation, prepared)
+
+    def _schedule_delivery(self, asset: str, generation: int, prepared: dict) -> None:
+        """Coalesce worker completions into one main-loop callback per batch."""
+        with self._lock:
+            self._deliveries.append((asset, generation, prepared))
+            if self._delivery_scheduled or self._closed:
+                return
+            self._delivery_scheduled = True
         try:
-            self._post(lambda: self._deliver(asset, generation, prepared))
+            self._post(self._flush_deliveries)
         except Exception:  # noqa: BLE001 - the main loop is gone (closing)
             self._closed = True
+
+    def _flush_deliveries(self) -> None:
+        """Deliver finished pictures in one Tk event instead of one each."""
+        with self._lock:
+            self._delivery_scheduled = False
+            batch = self._deliveries
+            self._deliveries = []
+        delete_orphaned_photos()
+        for asset, generation, prepared in batch:
+            self._deliver(asset, generation, prepared)
 
     def _read_image(
         self,

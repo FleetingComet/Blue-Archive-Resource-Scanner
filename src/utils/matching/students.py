@@ -9,14 +9,11 @@ those that can be the student on screen.
 """
 
 from dataclasses import dataclass
-from functools import lru_cache
-from pathlib import Path
 
 import numpy as np
 
 from src.core.image import crop_image
-from src.core.paths import Path_Config
-from src.utils.data.io import read_json_or
+from src.utils.data.game_tables import students as student_rows
 from src.utils.data.text_matcher import closest_candidates
 from src.utils.matching.artwork import best_artwork_match, student_artwork
 from src.utils.matching.combat_types import extract_combat_types
@@ -55,14 +52,11 @@ class StudentMatch:
     armor_type: str | None = None
 
 
-@lru_cache(maxsize=4)
-def _student_index_at(
-    path: str, mtime_ns: int
-) -> tuple[dict[str, list[int]], dict[int, dict]]:
-    rows = read_json_or(Path(path), [])
+def _student_index() -> tuple[dict[str, list[int]], dict[int, dict]]:
+    """Database rows indexed by exact name and by id (re-read when it changes)."""
     by_name: dict[str, list[int]] = {}
     meta_by_id: dict[int, dict] = {}
-    for row in rows:
+    for row in student_rows():
         try:
             student_id = int(row.get("id"))
         except (TypeError, ValueError):
@@ -70,16 +64,6 @@ def _student_index_at(
         by_name.setdefault(row.get("name") or "", []).append(student_id)
         meta_by_id[student_id] = row
     return by_name, meta_by_id
-
-
-def _student_index() -> tuple[dict[str, list[int]], dict[int, dict]]:
-    """Database rows indexed by exact name and by id (re-read when it changes)."""
-    path = Path_Config.students_data
-    try:
-        mtime_ns = path.stat().st_mtime_ns
-    except OSError:
-        return {}, {}
-    return _student_index_at(str(path), mtime_ns)
 
 
 def _type_fits(meta: dict, bullet_type: str | None, armor_type: str | None) -> bool:

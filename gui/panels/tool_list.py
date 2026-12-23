@@ -1,7 +1,7 @@
 """The tool-selection pane of the Tools tab.
 
-A Treeview gives selection highlighting and Up/Down keyboard navigation for
-free; each tool carries its Bootstrap icon.
+Uses its own ``ToolList.Treeview`` style so it never overrides the compact row
+height of the Data tab's table view.
 """
 
 from __future__ import annotations
@@ -24,8 +24,14 @@ class ToolList(ttk.Frame):
         self._on_select = on_select
         self._current: str | None = None
 
-        self._tree = ttk.Treeview(self, show="tree", selectmode="browse", padding=4)
-        self._tree.column("#0", width=190, stretch=True)
+        self._tree = ttk.Treeview(
+            self,
+            show="tree",
+            selectmode="browse",
+            padding=4,
+            style="ToolList.Treeview",
+        )
+        self._tree.column("#0", width=196, stretch=True)
         self._tree.pack(fill="both", expand=True)
         for tool in self._tools:
             self._tree.insert("", "end", iid=tool.key, text=f"  {tool.label}")
@@ -34,10 +40,14 @@ class ToolList(ttk.Frame):
 
     def restyle(self) -> None:
         """Row height and icon colours are per-theme: run again after a switch."""
-        ttk.Style().configure("Treeview", rowheight=34)
+        style = ttk.Style()
+        style.configure("ToolList.Treeview", rowheight=36)
+        style.map(
+            "ToolList.Treeview",
+            background=[("selected", style.colors.info)],
+            foreground=[("selected", "#ffffff")],
+        )
         for tool in self._tools:
-            # ``ttk.Icon`` caches by (name, size, colour) and keeps the image
-            # alive, so the tree can hold the name directly.
             self._tree.item(tool.key, image=ttk.Icon(tool.icon, 18))
 
     def select(self, key: str) -> None:

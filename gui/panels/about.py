@@ -1,12 +1,4 @@
-"""About dialog: what this application is, which build is running, the links
-that ship with the project, and the third-party dependencies it uses.
-
-A compact modal dialog (the conventional desktop choice) rather than another
-tab, since the main notebook is reserved for work. Everything shown here is
-read from the project itself - ``pyproject.toml`` for the name/version/
-description/links/dependencies and the installed distributions for the
-dependency versions and licenses.
-"""
+"""About dialog: build info, links, and third-party dependencies."""
 
 from __future__ import annotations
 
@@ -25,23 +17,23 @@ from src.utils.hotkeys import HotkeySettings
 
 
 def about_hotkey_hint() -> str:
-    """The hotkey line, with the stop/pause keys as configured."""
+    """The hotkey line, matching the keys bound in gui/app.py."""
     hotkeys = HotkeySettings.load()
     return (
-        f"F5 scanner · F6 tool · {hotkeys.pause} pause · "
-        f"{hotkeys.stop} / Esc stop · Ctrl+1/2/3 tabs · Ctrl+, settings"
+        f"F5 scanner · {hotkeys.pause} pause · "
+        f"{hotkeys.stop} / Esc stop · Ctrl+1/2/3 pages · Ctrl+, settings"
     )
 
 
 def _row(parent, row: int, label: str, value: str, *, mono: bool = False) -> None:
-    ttk.Label(parent, text=label).grid(
+    ttk.Label(parent, text=label, style=MUTED).grid(
         row=row, column=0, sticky="nw", padx=(0, 14), pady=2
     )
     ttk.Label(
         parent,
         text=value,
         font=MONO_FONT if mono else None,
-        wraplength=380,
+        wraplength=440,
         justify="left",
     ).grid(row=row, column=1, sticky="w", pady=2)
 
@@ -75,41 +67,45 @@ class AboutDialog(ttk.Toplevel):
         self._build_details(body, meta)
         self._build_links(body, meta)
         self._build_dependencies(body)
-        ttk.Separator(body).pack(fill="x", pady=(14, 10))
+        ttk.Separator(body).pack(fill="x", pady=(12, 8))
         ttk.Label(body, text=about_hotkey_hint(), style=MUTED).pack(anchor="w")
 
         actions = ttk.Frame(self, padding=(22, 0, 22, 16))
         actions.pack(fill="x")
-        button(actions, "Close", "x-lg", command=self.close, tip="Close (Esc)").pack(
-            side="right"
-        )
-        button(
-            actions,
-            "Config folder",
-            "folder2-open",
-            command=lambda: self._open_folder("config"),
-            tip="Open the configuration folder",
-        ).pack(side="right", padx=(0, 6))
         button(
             actions,
             "Project folder",
             "folder2-open",
+            style="outline",
             command=lambda: self._open_folder("project"),
             tip="Open the project root",
-        ).pack(side="right", padx=(0, 6))
+        ).pack(side="left")
+        button(
+            actions,
+            "Config folder",
+            "folder2-open",
+            style="outline",
+            command=lambda: self._open_folder("config"),
+            tip="Open the configuration folder",
+        ).pack(side="left", padx=(6, 0))
+        button(
+            actions,
+            "Close",
+            "x-lg",
+            style="primary",
+            command=self.close,
+            tip="Close (Esc)",
+        ).pack(side="right")
 
         self.protocol("WM_DELETE_WINDOW", self.close)
         self.bind("<Escape>", local_hotkey(self.close))
 
         self.update_idletasks()
-        self.geometry(f"{max(560, self.winfo_reqwidth())}x{self.winfo_reqheight()}")
+        self.geometry(f"{max(620, self.winfo_reqwidth())}x{self.winfo_reqheight()}")
         center_on_parent(self, parent)
         self.grab_set()
         self.focus_set()
 
-    # ------------------------------------------------------------------
-    # Sections
-    # ------------------------------------------------------------------
     def _build_header(self, body, meta) -> None:
         header = ttk.Frame(body)
         header.pack(fill="x")
@@ -123,21 +119,21 @@ class AboutDialog(ttk.Toplevel):
         )
         ttk.Label(titles, text=f"Version {meta.version}", style=MUTED).pack(anchor="w")
 
-        ttk.Label(body, text=meta.description, wraplength=500, justify="left").pack(
-            anchor="w", pady=(14, 4)
+        ttk.Label(body, text=meta.description, wraplength=560, justify="left").pack(
+            anchor="w", pady=(12, 3)
         )
         ttk.Label(
             body,
-            text="Automates navigation of the game client and reads the inventory screens "
-            "with OCR. It does not modify the game, its files, memory or network traffic.",
+            text="Automates navigation and reads inventory screens with OCR. "
+            "Does not modify the game, its files, memory, or network traffic.",
             style=MUTED,
-            wraplength=500,
+            wraplength=560,
             justify="left",
         ).pack(anchor="w")
 
     def _build_details(self, body, meta) -> None:
         details = ttk.Frame(body)
-        details.pack(fill="x", pady=(14, 0))
+        details.pack(fill="x", pady=(12, 0))
         details.columnconfigure(1, weight=1)
         rows = [
             ("Package", meta.name),
@@ -169,13 +165,14 @@ class AboutDialog(ttk.Toplevel):
         if not repository and not documentation:
             return
         links = ttk.Frame(body)
-        links.pack(fill="x", pady=(12, 0))
+        links.pack(fill="x", pady=(10, 0))
         ttk.Label(links, text="Links", style=MUTED).pack(side="left", padx=(0, 10))
         if repository:
             button(
                 links,
                 "Repository",
                 "github",
+                style="outline",
                 command=lambda: self._open_url(repository),
                 tip=repository,
             ).pack(side="left")
@@ -184,6 +181,7 @@ class AboutDialog(ttk.Toplevel):
                 links,
                 "Documentation",
                 "book",
+                style="outline",
                 command=lambda: self._open_url(documentation),
                 tip=documentation,
             ).pack(side="left", padx=(6, 0))
@@ -192,27 +190,25 @@ class AboutDialog(ttk.Toplevel):
         card = ttk.Labelframe(
             body, text=f"Dependencies ({len(self._deps)})", padding=(10, 8)
         )
-        card.pack(fill="x", pady=(14, 0))
+        card.pack(fill="x", pady=(12, 0))
         card.columnconfigure(0, weight=1)
 
         tree_frame = ttk.Frame(card)
         tree_frame.grid(row=0, column=0, sticky="ew")
         tree_frame.columnconfigure(0, weight=1)
-        # A dedicated style keeps this table compact: the tool list sets the
-        # global "Treeview" row height to 34 for its icon rows.
         ttk.Style().configure("Dependencies.Treeview", rowheight=24)
         self._dep_tree = ttk.Treeview(
             tree_frame,
             columns=("name", "version", "license"),
             show="headings",
-            height=7,
+            height=5,
             selectmode="browse",
             style="Dependencies.Treeview",
         )
         for name, title, width in (
-            ("name", "Package", 190),
-            ("version", "Version", 90),
-            ("license", "License", 190),
+            ("name", "Package", 210),
+            ("version", "Version", 95),
+            ("license", "License", 220),
         ):
             self._dep_tree.heading(name, text=title)
             self._dep_tree.column(name, width=width, stretch=name == "license")
@@ -232,23 +228,21 @@ class AboutDialog(ttk.Toplevel):
         self._dep_tree.bind("<Return>", lambda _e: self._show_license())
 
         actions = ttk.Frame(card)
-        actions.grid(row=1, column=0, columnspan=2, sticky="w", pady=(8, 0))
+        actions.grid(row=1, column=0, sticky="w", pady=(8, 0))
         button(
             actions,
             "Show license",
             "journal-text",
+            style="outline",
             command=self._show_license,
             tip="Show the license of the selected dependency",
         ).pack(side="left")
         ttk.Label(
             actions,
-            text="Select a dependency (or double-click it) to read its license.",
+            text="Select or double-click a package to read its license.",
             style=MUTED,
         ).pack(side="left", padx=(10, 0))
 
-    # ------------------------------------------------------------------
-    # Actions
-    # ------------------------------------------------------------------
     def _open_folder(self, key: str) -> None:
         self._on_open_folder(key)
 
@@ -256,11 +250,9 @@ class AboutDialog(ttk.Toplevel):
         try:
             webbrowser.open(url)
         except Exception:  # noqa: BLE001, S110
-            # a missing browser must not crash the dialog
             pass
 
     def _show_license(self) -> None:
-        # One license window at a time: re-focus it instead of stacking another.
         if self._license_dialog is not None and self._license_dialog.winfo_exists():
             self._license_dialog.lift()
             self._license_dialog.focus_force()
@@ -287,13 +279,7 @@ class AboutDialog(ttk.Toplevel):
 
 
 class LicenseDialog(ttk.Toplevel):
-    """The selected dependency's license: name, summary and bundled text.
-
-    A package may ship several license files (e.g. per bundled component); the
-    drop-down picks which one is shown. It holds its own grab so the About
-    window behind it cannot be used to open a second copy, and hands the grab
-    back when it closes.
-    """
+    """The selected dependency's license: name, summary and bundled text."""
 
     def __init__(self, parent, dependency: dependencies.Dependency, *, on_closed=None):
         super().__init__(
@@ -349,9 +335,14 @@ class LicenseDialog(ttk.Toplevel):
 
         actions = ttk.Frame(self, padding=(16, 0, 16, 14))
         actions.pack(fill="x")
-        button(actions, "Close", "x-lg", command=self.close, tip="Close (Esc)").pack(
-            side="right"
-        )
+        button(
+            actions,
+            "Close",
+            "x-lg",
+            style="primary",
+            command=self.close,
+            tip="Close (Esc)",
+        ).pack(side="right")
         self.protocol("WM_DELETE_WINDOW", self.close)
         self.bind("<Escape>", local_hotkey(self.close))
 
@@ -363,11 +354,10 @@ class LicenseDialog(ttk.Toplevel):
         self.focus_set()
 
     def close(self) -> None:
-        """Close, then hand the grab back to the About window behind it."""
         try:
             self.grab_release()
             self.destroy()
-        except tk.TclError:  # already gone
+        except tk.TclError:
             pass
         parent = self._parent
         if parent is not None:
@@ -397,7 +387,7 @@ class LicenseDialog(ttk.Toplevel):
 
 
 def show_about(parent, *, on_closed: Callable[[], None], on_open_folder) -> None:
-    """Open the About dialog unless one is already up (see ``app``)."""
+    """Open the About dialog unless one is already up."""
     AboutDialog(parent, on_closed=on_closed, on_open_folder=on_open_folder)
 
 

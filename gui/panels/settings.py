@@ -12,22 +12,32 @@ from collections.abc import Callable
 from pathlib import Path
 
 import ttkbootstrap as ttk
+from ttkbootstrap.widgets.scrolled import ScrolledFrame
 
 from gui import folders
 from gui.components.file_selector import DIRECTORY, FileSelector
 from gui.registry import LANGUAGES, SELECTABLE_SCREENS
-from gui.ui import MUTED, Page, button, confirm, local_hotkey, show_error
+from gui.ui import (
+    MUTED,
+    PANEL,
+    PANEL_LABEL,
+    PANEL_MUTED,
+    button,
+    center_on_parent,
+    confirm,
+    heading,
+    local_hotkey,
+    show_error,
+)
 from src.constant import Screen
 from src.core.config import AppSettings, Config, TargetPlatform, apply_updates
 from src.core.paths import Path_Config
 from src.utils.cli.config_utils import load_screens_from_config
 from src.utils.hotkeys import HotkeySettings, normalize_hotkey
 
-# Screens used when nothing is selected (mirrors the launcher's default).
 DEFAULT_SCREENS = (Screen.EQUIPMENT, Screen.ITEMS)
 DEFAULT_WAIT, DEFAULT_NAV_WAIT = "1.0", "2.0"
 
-# Tk keysym -> the name used in hotkey strings, where they differ.
 _KEYSYM_NAMES = {
     "Escape": "Esc",
     "Return": "Enter",
@@ -36,12 +46,8 @@ _KEYSYM_NAMES = {
     "Next": "PageDown",
     "BackSpace": "Backspace",
 }
-# Tk event.state modifier bits: Shift and Ctrl are the same everywhere,
-# Alt is Mod1 on X11 and its own bit on Windows.
 _ALT_MASK = 0x20000 if sys.platform == "win32" else 0x8
 
-# One section per group of related settings: the dialog shows one at a time
-# instead of a wall of cards.
 SECTIONS = (
     "Connection",
     "Artwork",
@@ -52,11 +58,11 @@ SECTIONS = (
 )
 SECTION_HINTS = {
     "Connection": "Where the game runs and how to reach it.",
-    "Artwork": "Where the card pictures and icons come from.",
+    "Artwork": "Where card pictures and icons come from.",
     "Performance": "How long the scanner waits between actions.",
-    "Hotkeys": "Keys for stopping and pausing a run - they work from any window.",
+    "Hotkeys": "Global keys for stopping and pausing a run.",
     "Targets": "Which inventory screens are scanned.",
-    "Data & language": "Data update, game language and logging.",
+    "Data & language": "Data updates, game language, and debug logging.",
 }
 
 PLATFORM_CHOICES = [
@@ -66,13 +72,13 @@ PLATFORM_CHOICES = [
     ),
     (TargetPlatform.DEVICE, "Real Android phone / tablet over USB or Wi-Fi"),
 ]
-if sys.platform == "win32":  # desktop mode uses Windows-only APIs
+if sys.platform == "win32":
     PLATFORM_CHOICES.insert(
         0, (TargetPlatform.DESKTOP, "PC client / desktop window (Blue Archive PC app)")
     )
 
 
-class SettingsPage(Page):
+class SettingsPage(ttk.Frame):
     def __init__(
         self,
         master,
@@ -81,11 +87,10 @@ class SettingsPage(Page):
         on_detect: Callable[[], None],
         on_open_folder: Callable[[str], None],
     ):
-        super().__init__(
-            master,
-            "Settings",
-            "Writes config/settings.json and config/screen_config.json, the files the terminal flow uses.",
-        )
+        super().__init__(master)
+        self.columnconfigure(0, weight=1)
+        self.rowconfigure(0, weight=1)
+
         self._on_save = on_save
         self.dirty = False
         self._loading = False
@@ -105,8 +110,23 @@ class SettingsPage(Page):
         self.local_dir = tk.StringVar()
         self.screens = {s: tk.BooleanVar() for s in SELECTABLE_SCREENS}
 
-        self._dirty_label = ttk.Label(self.title_row, bootstyle="warning")
+        scroll = ScrolledFrame(self, auto_hide=True, padding=(20, 16))
+        scroll.grid(row=0, column=0, sticky="nsew")
+        self._scroll = scroll
+
+        # Dynamic header shows the active section (no duplicate "Settings" title).
+        header = ttk.Frame(scroll)
+        header.pack(fill="x")
+        self._section_title = ttk.Label(header, text=SECTIONS[0], font=heading(15))
+        self._section_title.pack(side="left")
+        self._dirty_label = ttk.Label(header, bootstyle="warning")
         self._dirty_label.pack(side="left", padx=12)
+
+        self._section_hint = ttk.Label(
+            scroll, text=SECTION_HINTS[SECTIONS[0]], style=MUTED
+        )
+        self._section_hint.pack(anchor="w", pady=(2, 0))
+        ttk.Separator(scroll, orient="horizontal").pack(fill="x", pady=(10, 12))
 
         self._build_platform()
         self._build_adb(on_detect)
@@ -117,12 +137,25 @@ class SettingsPage(Page):
         self._build_extras()
         self.show_section(SECTIONS[0])
 
-        self.actions = footer = self.footer()
+        ttk.Separator(self, orient="horizontal").grid(row=1, column=0, sticky="ew")
+        self.actions = footer = ttk.Frame(self, padding=(16, 10))
+        footer.grid(row=2, column=0, sticky="ew")
+
+        button(
+            footer,
+            "Config folder",
+            "folder2-open",
+            style="outline",
+            command=lambda: on_open_folder(folders.CONFIG),
+            tip="Open the config folder",
+        ).pack(side="left")
+
+        # Right side packed right-to-left (Close is appended by SettingsDialog).
         self._save = button(
             footer,
             "Save",
             "check-lg",
-            style="success",
+            style="outline",
             command=self.save,
             tip="Save (Ctrl+S)",
         )
@@ -130,19 +163,12 @@ class SettingsPage(Page):
             footer,
             "Revert",
             "arrow-counterclockwise",
-            style="warning",
+            style="outline",
             command=self.reload,
             tip="Discard unsaved edits",
         )
-        self._save.pack(side="left")
-        self._revert.pack(side="left", padx=6)
-        button(
-            footer,
-            "Config folder",
-            "folder2-open",
-            command=lambda: on_open_folder(folders.CONFIG),
-            tip="Open the config folder",
-        ).pack(side="left", padx=(12, 0))
+        self._save.pack(side="right", padx=(6, 0))
+        self._revert.pack(side="right", padx=(6, 0))
 
         for var in (
             self.platform,
@@ -163,25 +189,26 @@ class SettingsPage(Page):
         self.local_dir.trace_add("write", self._images_changed)
         self.reload()
 
-    # ------------------------------------------------------------------
-    # Form
-    # ------------------------------------------------------------------
+    @property
+    def active_section(self) -> str:
+        return self._active_section
+
     def card(self, title: str, section: str = SECTIONS[0]) -> ttk.Labelframe:
-        """A card living under ``section`` (only that section is shown)."""
         host = self._section_frames.get(section)
         if host is None:
             host = ttk.Frame(self._scroll)
             self._section_frames[section] = host
         card = ttk.Labelframe(host, text=title, padding=(16, 12))
-        card.pack(fill="x", pady=(0, 14))
+        card.pack(fill="x", pady=(0, 12))
         card.columnconfigure(1, weight=1)
         return card
 
     def show_section(self, section: str) -> None:
-        """Show one section's cards, hiding the others."""
         if section not in self._section_frames:
             return
         self._active_section = section
+        self._section_title.configure(text=section)
+        self._section_hint.configure(text=SECTION_HINTS.get(section, ""))
         for name, frame in self._section_frames.items():
             if name == section:
                 frame.pack(fill="x")
@@ -214,17 +241,17 @@ class SettingsPage(Page):
         self._adb_card = card = self.card("ADB connection", "Connection")
         ttk.Label(
             card, text="MuMu: 16384  ·  LDPlayer / BlueStacks: 5555", style=MUTED
-        ).grid(row=0, column=0, columnspan=3, sticky="w")
+        ).grid(row=0, column=0, columnspan=3, sticky="w", pady=(0, 4))
         ttk.Label(card, text="Serial (host:port or USB serial)").grid(
             row=1, column=0, sticky="w", pady=3
         )
-        # Editable: doubles as a dropdown of the last detected devices.
         self._serial_combo = ttk.Combobox(card, textvariable=self.serial, width=26)
         self._serial_combo.grid(row=1, column=1, sticky="w", padx=(12, 0), pady=3)
         button(
             card,
             "Detect",
             "search",
+            style="outline",
             command=on_detect,
             tip="List connected ADB devices",
         ).grid(row=1, column=2, padx=(8, 0))
@@ -232,7 +259,6 @@ class SettingsPage(Page):
 
     def _build_images(self) -> None:
         card = self.card("Local artwork", "Artwork")
-
         ttk.Label(
             card,
             text=(
@@ -241,14 +267,9 @@ class SettingsPage(Page):
                 "Missing files show placeholders."
             ),
             style=MUTED,
-            wraplength=560,
+            wraplength=500,
             justify="left",
-        ).grid(
-            row=0,
-            column=0,
-            columnspan=3,
-            sticky="w",
-        )
+        ).grid(row=0, column=0, columnspan=3, sticky="w")
 
         self._local_selector = FileSelector(
             card,
@@ -258,40 +279,22 @@ class SettingsPage(Page):
             on_change=self._images_changed,
         )
         self._local_selector.grid(
-            row=1,
-            column=0,
-            columnspan=3,
-            sticky="ew",
-            pady=(10, 0),
+            row=1, column=0, columnspan=3, sticky="ew", pady=(10, 0)
         )
 
         self._images_status = ttk.Label(
-            card,
-            style=MUTED,
-            wraplength=560,
-            justify="left",
+            card, style=MUTED, wraplength=500, justify="left"
         )
-        self._images_status.grid(
-            row=2,
-            column=0,
-            columnspan=3,
-            sticky="w",
-            pady=(6, 0),
-        )
+        self._images_status.grid(row=2, column=0, columnspan=3, sticky="w", pady=(6, 0))
 
         button(
             card,
             "Use default folder",
             "arrow-counterclockwise",
+            style="outline",
             command=self._default_images_dir,
             tip="assets/images/local next to the scanner",
-        ).grid(
-            row=3,
-            column=0,
-            columnspan=3,
-            sticky="w",
-            pady=(8, 0),
-        )
+        ).grid(row=3, column=0, columnspan=3, sticky="w", pady=(8, 0))
 
     def _default_images_dir(self) -> None:
         self.local_dir.set(str(Path_Config.local_images))
@@ -305,63 +308,59 @@ class SettingsPage(Page):
 
     def _images_changed(self, *_args) -> None:
         folder = self._resolved_images_dir()
-
         try:
             exists = folder.is_dir()
         except OSError:
             exists = False
-
         text = (
-            f"Loading artwork from {folder}. " "Missing files show placeholders."
+            f"Loading artwork from {folder}. Missing files show placeholders."
             if exists
-            else f"{folder} does not exist. " "Cards will show placeholders."
+            else f"{folder} does not exist. Cards will show placeholders."
         )
-
         self._images_status.configure(text=text)
 
     def _build_performance(self) -> None:
-        card = self.card("Performance", "Performance")
+        card = self.card("Wait multipliers", "Performance")
         ttk.Label(
             card,
-            text="1.0 = normal  ·  1.5 = 50% slower  ·  2.0 = double the waits. "
+            text="1.0 = normal  ·  1.5 = 50% slower  ·  2.0 = double waits. "
             "Raise navigation first if screens are misread.",
             style=MUTED,
-        ).grid(row=0, column=0, columnspan=3, sticky="w")
+            wraplength=500,
+            justify="left",
+        ).grid(row=0, column=0, columnspan=3, sticky="w", pady=(0, 6))
         self._spin(card, 1, "Wait multiplier", self.wait, 0.1, 10.0, 0.1, "%.1f")
         self._spin(
             card, 2, "Screen navigation multiplier", self.nav, 0.1, 10.0, 0.1, "%.1f"
         )
         button(
             card,
-            "Reset",
+            "Defaults",
             "arrow-counterclockwise",
+            style="outline",
             command=self._reset_waits,
-            tip="Back to 1.0 / 2.0",
+            tip="Reset to 1.0 / 2.0",
         ).grid(row=1, column=2, rowspan=2, padx=(8, 0))
 
     def _build_hotkeys(self) -> None:
-        card = self.card("Hotkeys", "Hotkeys")
+        card = self.card("Global hotkeys", "Hotkeys")
         ttk.Label(
             card,
-            text="Global keys - they work even while the game window is focused. "
-            "Click a box and press the combo you want (e.g. F5 or Ctrl+P). "
-            "Add Ctrl/Alt/Shift to a letter key so it doesn't fire while typing.",
+            text="Work even while the game window is focused. Click a box and press "
+            "the combo you want (e.g. F5 or Ctrl+P). Add Ctrl/Alt/Shift to letter keys.",
             style=MUTED,
-            wraplength=560,
+            wraplength=500,
             justify="left",
-        ).grid(row=0, column=0, columnspan=2, sticky="w")
+        ).grid(row=0, column=0, columnspan=2, sticky="w", pady=(0, 6))
         for row, (label, var) in enumerate(
             (("Stop", self.stop_key), ("Pause / resume", self.pause_key)), start=1
         ):
             ttk.Label(card, text=label).grid(row=row, column=0, sticky="w", pady=3)
             box = ttk.Entry(card, textvariable=var, width=16)
             box.grid(row=row, column=1, sticky="w", padx=(12, 0), pady=3)
-            box.bind(
-                "<KeyPress>", lambda event, v=var: self._capture_hotkey(event, v)
-            )
+            box.bind("<KeyPress>", lambda event, v=var: self._capture_hotkey(event, v))
 
     def _capture_hotkey(self, event, var) -> str:
-        """Record the pressed combo in the box instead of typing it."""
         key = _KEYSYM_NAMES.get(event.keysym, event.keysym)
         modifiers = []
         if event.state & 0x4:
@@ -370,17 +369,16 @@ class SettingsPage(Page):
             modifiers.append("Alt")
         if event.state & 0x1:
             modifiers.append("Shift")
-
         hotkey = normalize_hotkey("+".join([*modifiers, key]))
         if hotkey is not None:
             var.set(hotkey)
-        return "break"  # the box never holds raw typed text
+        return "break"
 
     def _build_targets(self) -> None:
         card = self.card("Scan targets", "Targets")
         for index, screen in enumerate(SELECTABLE_SCREENS):
             ttk.Checkbutton(card, text=str(screen), variable=self.screens[screen]).grid(
-                row=index // 2, column=index % 2, sticky="w", padx=(0, 28), pady=2
+                row=index // 2, column=index % 2, sticky="w", padx=(0, 28), pady=3
             )
         buttons = ttk.Frame(card)
         buttons.grid(
@@ -388,7 +386,7 @@ class SettingsPage(Page):
             column=0,
             columnspan=2,
             sticky="w",
-            pady=(8, 0),
+            pady=(10, 0),
         )
         for text, icon, state in (
             ("Select all", "check2-all", True),
@@ -398,6 +396,7 @@ class SettingsPage(Page):
                 buttons,
                 text,
                 icon,
+                style="outline",
                 command=lambda s=state: [v.set(s) for v in self.screens.values()],
             ).pack(side="left", padx=(0, 6))
 
@@ -405,18 +404,18 @@ class SettingsPage(Page):
         card = self.card("Data, language & debug", "Data & language")
         ttk.Checkbutton(
             card,
-            text="Update the data on start (download community data)",
+            text="Update data on start (download community data)",
             variable=self.update_data,
             bootstyle="round toggle",
-        ).grid(row=0, column=0, columnspan=2, sticky="w", pady=2)
+        ).grid(row=0, column=0, columnspan=2, sticky="w", pady=3)
         ttk.Checkbutton(
             card,
             text="Debug mode (verbose logging)",
             variable=self.debug,
             bootstyle="round toggle",
-        ).grid(row=1, column=0, columnspan=2, sticky="w", pady=2)
+        ).grid(row=1, column=0, columnspan=2, sticky="w", pady=3)
         ttk.Label(card, text="Game language").grid(
-            row=2, column=0, sticky="w", pady=(8, 0)
+            row=2, column=0, sticky="w", pady=(10, 0)
         )
         ttk.Combobox(
             card,
@@ -424,21 +423,24 @@ class SettingsPage(Page):
             values=LANGUAGES,
             state="readonly",
             width=6,
-        ).grid(row=2, column=1, sticky="w", padx=(12, 0), pady=(8, 0))
+        ).grid(row=2, column=1, sticky="w", padx=(12, 0), pady=(10, 0))
         ttk.Label(
             card,
             text="Used to recognise the menu tab (en / jp / kr / zh).",
             style=MUTED,
-        ).grid(row=3, column=0, columnspan=2, sticky="w")
+        ).grid(row=3, column=0, columnspan=2, sticky="w", pady=(2, 0))
 
     # ------------------------------------------------------------------
     # State
     # ------------------------------------------------------------------
     def _set_dirty(self, dirty: bool) -> None:
         self.dirty = dirty
-        self._dirty_label.configure(text="● unsaved changes" if dirty else "")
+        self._dirty_label.configure(text="● unsaved" if dirty else "")
         state = "normal" if dirty else "disabled"
-        self._save.configure(state=state)
+        self._save.configure(
+            state=state,
+            bootstyle="primary" if dirty else "outline",
+        )
         self._revert.configure(state=state)
 
     def _mark_dirty(self, *_args) -> None:
@@ -446,7 +448,6 @@ class SettingsPage(Page):
             self._set_dirty(True)
 
     def reload(self) -> None:
-        """Fill the form from the saved configuration (discards edits)."""
         settings = Config.settings
         enabled = load_screens_from_config() or list(SELECTABLE_SCREENS)
         self._loading = True
@@ -474,7 +475,6 @@ class SettingsPage(Page):
         self._set_dirty(False)
 
     def _toggle_platform(self) -> None:
-        """Desktop mode does not use ADB: keep the card, but disable its fields."""
         desktop = self.platform.get() == TargetPlatform.DESKTOP.value
         self._adb_card.configure(
             text=(
@@ -487,7 +487,7 @@ class SettingsPage(Page):
         for child in self._adb_card.winfo_children():
             try:
                 child.configure(state=state)
-            except tk.TclError:  # a widget without a state option
+            except tk.TclError:
                 pass
 
     def _reset_waits(self) -> None:
@@ -499,11 +499,7 @@ class SettingsPage(Page):
         if selected:
             self.serial.set(selected)
 
-    # Save
     def collect(self) -> tuple[AppSettings, list[Screen], HotkeySettings]:
-        """Validate the form into ``(settings, screens, hotkeys)``; raises
-        ValueError with one line per problem. Screens may be empty (the app
-        picks the default)."""
         problems: list[str] = []
 
         def number(var, label: str, cast, minimum):
@@ -527,7 +523,6 @@ class SettingsPage(Page):
         serial = self.serial.get().strip()
 
         if platform is TargetPlatform.DESKTOP:
-            # ADB is unused: keep the last known values without validating them.
             retries = Config.settings.adb_retries
         else:
             if not serial:
@@ -553,8 +548,6 @@ class SettingsPage(Page):
         if problems:
             raise ValueError("\n".join(f"• {p}" for p in problems))
 
-        # A change set: only the fields this form shows are replaced, so
-        # options it does not know about survive the save.
         settings = apply_updates(
             Config.settings,
             {
@@ -570,12 +563,13 @@ class SettingsPage(Page):
             },
         )
         hotkeys = HotkeySettings(stop=normalized_stop, pause=normalized_pause)
-        return settings, [
-            screen for screen, selected in self.screens.items() if selected.get()
-        ], hotkeys
+        return (
+            settings,
+            [screen for screen, selected in self.screens.items() if selected.get()],
+            hotkeys,
+        )
 
     def save(self) -> bool:
-        """Validate and hand the values to the app; True when saved."""
         try:
             settings, screens, hotkeys = self.collect()
         except ValueError as exc:
@@ -587,11 +581,7 @@ class SettingsPage(Page):
 
 
 class SettingsDialog(ttk.Toplevel):
-    """Modal settings window. ``on_closed`` runs once it has been destroyed.
-
-    The list on the left switches the cards on the right, so you see a few
-    related settings at a time instead of all of them.
-    """
+    """Modal settings window with a tinted left section rail."""
 
     def __init__(
         self,
@@ -604,20 +594,20 @@ class SettingsDialog(ttk.Toplevel):
         debug: bool = False,
     ):
         super().__init__(
-            title="Settings", master=parent, transient=parent, minsize=(720, 520)
+            title="Settings", master=parent, transient=parent, minsize=(720, 500)
         )
         self._on_closed = on_closed
 
         shell = ttk.Frame(self)
         shell.pack(fill="both", expand=True)
-        shell.columnconfigure(1, weight=1)
+        shell.columnconfigure(2, weight=1)
         shell.rowconfigure(0, weight=1)
 
-        nav = ttk.Frame(shell, padding=(12, 14), width=180)
+        nav = ttk.Frame(shell, style=PANEL, padding=(10, 14), width=176)
         nav.grid(row=0, column=0, sticky="ns")
         nav.grid_propagate(False)
-        ttk.Label(nav, text="Settings", font=("Segoe UI", 12, "bold")).pack(
-            anchor="w", pady=(0, 10)
+        ttk.Label(nav, text="Settings", style=PANEL_LABEL, font=heading(11)).pack(
+            anchor="w", padx=8, pady=(0, 10)
         )
         self._nav_buttons: dict[str, ttk.Button] = {}
         for name in SECTIONS:
@@ -625,54 +615,51 @@ class SettingsDialog(ttk.Toplevel):
                 nav,
                 text=name,
                 bootstyle="ghost",
+                padding=(10, 6),
                 command=lambda n=name: self._show(n),
             )
             nav_button.pack(fill="x", pady=1)
             self._nav_buttons[name] = nav_button
         ttk.Label(
             nav,
-            text="Changes apply to\nsettings.json and\nscreen_config.json.",
-            style=MUTED,
+            text="Saves to config/\nsettings.json &\nscreen_config.json",
+            style=PANEL_MUTED,
             justify="left",
-        ).pack(side="bottom", anchor="w", pady=(10, 0))
+        ).pack(side="bottom", anchor="w", padx=8, pady=(10, 0))
+
+        ttk.Separator(shell, orient="vertical").grid(row=0, column=1, sticky="ns")
 
         self.page = SettingsPage(
             shell, on_save=on_save, on_detect=on_detect, on_open_folder=on_open_folder
         )
-        self.page.grid(row=0, column=1, sticky="nsew")
+        self.page.grid(row=0, column=2, sticky="nsew")
         button(
             self.page.actions,
             "Close",
             "x-lg",
+            style="outline",
             command=self.request_close,
             tip="Close (Esc)",
-        ).pack(side="right")
-        if debug:  # presets the checkbox; it still needs an explicit Save
+        ).pack(side="right", padx=(6, 0))
+        if debug:
             self.page.debug.set(True)
 
-        self._show(self.page._active_section)
+        self._show(self.page.active_section)
         self.protocol("WM_DELETE_WINDOW", self.request_close)
         self.bind("<Escape>", local_hotkey(self.request_close))
         self.bind(
             "<Control-s>", local_hotkey(lambda: self.page.dirty and self.page.save())
         )
 
-        # Centre over the main window, within the screen.
-        self.update_idletasks()
-        width = 780
-        height = min(720, self.winfo_screenheight() - 120)
-        x = parent.winfo_rootx() + max(0, (parent.winfo_width() - width) // 2)
-        y = parent.winfo_rooty() + max(0, (parent.winfo_height() - height) // 3)
-        self.geometry(f"{width}x{height}+{x}+{y}")
+        self.geometry(f"780x{min(640, self.winfo_screenheight() - 120)}")
+        center_on_parent(self, parent)
         self.grab_set()
         self.focus_set()
 
     def _show(self, section: str) -> None:
         self.page.show_section(section)
         for name, nav_button in self._nav_buttons.items():
-            nav_button.configure(
-                bootstyle="primary" if name == section else "ghost"
-            )
+            nav_button.configure(bootstyle="primary" if name == section else "ghost")
 
     @property
     def dirty(self) -> bool:
@@ -682,7 +669,6 @@ class SettingsDialog(ttk.Toplevel):
         self.page.set_detected_devices(serials, selected)
 
     def request_close(self) -> bool:
-        """Close, asking first when there are unsaved edits; False if cancelled."""
         if self.page.dirty and not confirm(
             self,
             "Unsaved settings",

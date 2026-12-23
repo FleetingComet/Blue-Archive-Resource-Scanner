@@ -178,9 +178,11 @@ class AssetCard(ttk.Frame):
         palette: dict[str, str],
         on_select: Callable[[str], None] | None = None,
         on_scroll: Callable[[tk.Event], None] | None = None,
+        min_height: int = 0,
     ):
-        super().__init__(master, width=CARD_WIDTH, height=CARD_HEIGHT)
-        self._height = CARD_HEIGHT
+        super().__init__(master, width=CARD_WIDTH, height=max(CARD_HEIGHT, min_height))
+        self._height = max(CARD_HEIGHT, min_height)
+        self._min_height = int(min_height)
         self.pack_propagate(False)
         self.grid_propagate(False)
         self._images = images
@@ -686,7 +688,12 @@ class AssetCard(ttk.Frame):
         return _card_font(6 if digits >= 3 else 7, "bold")
 
     def _resize(self, height: int) -> None:
-        """Fit the card (and its border) to the text it actually drew."""
+        """Fit the card (and its border) to the text it actually drew.
+
+        ``min_height`` keeps cards in a virtualized grid aligned to one row
+        pitch, so their positions never shift when you scroll.
+        """
+        height = max(height, self._min_height)
         if height == self._height:
             return
         self._height = height

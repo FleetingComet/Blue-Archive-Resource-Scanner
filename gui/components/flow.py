@@ -1,10 +1,9 @@
 """A tiny flow layout: widgets pack left-to-right and wrap onto new rows.
 
 Tk's ``pack``/``grid`` cannot wrap, and a filter toolbar with a variable
-number of categories otherwise overflows a narrow pane.  This frame measures
-its children and places them row by row whenever the available width changes.
-It is intentionally small: it does not manage children's geometry options
-beyond ``place`` and it does not grow wider than its parent.
+number of categories otherwise overflows a narrow pane. This frame measures
+its children, wraps them into rows, and centers shorter items (like count
+labels) vertically within each row.
 """
 
 from __future__ import annotations
@@ -15,7 +14,7 @@ import ttkbootstrap as ttk
 
 
 class FlowFrame(ttk.Frame):
-    """Lay children out in wrapping rows, left aligned."""
+    """Lay children out in wrapping rows, left aligned, vertically centered."""
 
     def __init__(
         self,
@@ -86,38 +85,42 @@ class FlowFrame(ttk.Frame):
         if width <= 1:  # not mapped yet: wait for the first Configure
             return
 
-        # A freshly built container (the filter dropdown frame) can still report
-        # its fallback request size of 1x1 until Tk has run its geometry pass.
-        # Measuring in that state laid every new filter button out one pixel
-        # wide, which looked exactly like "the filters disappeared" after
-        # loading another file.  Flush only when a child still looks unmeasured.
         items = [widget for widget in self._items if widget.winfo_exists()]
         if any(
             widget.winfo_reqwidth() <= 1 or widget.winfo_reqheight() <= 1
             for widget in items
         ):
             self.update_idletasks()
-            # The idle flush can run a queued relayout that replaces the items;
-            # only place widgets that are still alive and still current.
             items = [widget for widget in self._items if widget.winfo_exists()]
 
+        # Group items into rows first so we know each row's tallest height
+        # and can vertically center shorter widgets (labels next to buttons).
+        rows: list[list[tuple[tk.Widget, int, int]]] = []
+        current_row: list[tuple[tk.Widget, int, int]] = []
         x = 0
-        y = 0
-        row_height = 0
-        max_height = 0
         for widget in items:
-            widget_width = max(1, widget.winfo_reqwidth())
-            widget_height = max(1, widget.winfo_reqheight())
-            if x and x + widget_width > width:
-                y += row_height + self._row_spacing
+            w = max(1, widget.winfo_reqwidth())
+            h = max(1, widget.winfo_reqheight())
+            if current_row and x + w > width:
+                rows.append(current_row)
+                current_row = []
                 x = 0
-                row_height = 0
-            widget.place(x=x, y=y, width=widget_width, height=widget_height)
-            x += widget_width + self._spacing
-            row_height = max(row_height, widget_height)
-            max_height = max(max_height, y + row_height)
+            current_row.append((widget, w, h))
+            x += w + self._spacing
+        if current_row:
+            rows.append(current_row)
 
-        height = max(1, max_height)
+        y = 0
+        for row in rows:
+            row_height = max(h for _w_obj, _w, h in row)
+            row_x = 0
+            for widget, w, h in row:
+                item_y = y + (row_height - h) // 2
+                widget.place(x=row_x, y=item_y, width=w, height=h)
+                row_x += w + self._spacing
+            y += row_height + self._row_spacing
+
+        height = max(1, y - self._row_spacing if rows else 1)
         if height != self._height:
             self._height = height
             self.configure(height=height)

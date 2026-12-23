@@ -13,12 +13,21 @@ import ttkbootstrap as ttk
 from ttkbootstrap.dialogs import Messagebox
 from ttkbootstrap.widgets.scrolled import ScrolledFrame, ScrolledText
 
+from gui.theme import muted_color, surface_colors
+
 __all__ = [
+    "CARD",
+    "CARD_LABEL",
+    "CARD_MUTED",
     "MONO_FONT",
     "MUTED",
     "OUTCOME_STYLE",
+    "PANEL",
+    "PANEL_LABEL",
+    "PANEL_MUTED",
     "CommandPreview",
     "Page",
+    "RailNav",
     "RunStrip",
     "ScrolledText",
     "apply_muted",
@@ -29,11 +38,28 @@ __all__ = [
     "confirm",
     "heading",
     "local_hotkey",
+    "panel_status_style",
     "show_error",
 ]
 
 MONO_FONT = ("Consolas" if sys.platform == "win32" else "DejaVu Sans Mono", 10)
 MUTED = "Muted.TLabel"  # dim helper text; contrast follows the active theme
+
+# Surface styles for the outer shell (top bar, sidebar, status bar) and lifted
+# summary tiles inside pages.
+PANEL = "Panel.TFrame"
+PANEL_LABEL = "Panel.TLabel"
+PANEL_MUTED = "PanelMuted.TLabel"
+CARD = "Card.TFrame"
+CARD_LABEL = "Card.TLabel"
+CARD_MUTED = "CardMuted.TLabel"
+
+PANEL_STATUS_STYLES = {
+    "success": "PanelSuccess.TLabel",
+    "warning": "PanelWarning.TLabel",
+    "danger": "PanelDanger.TLabel",
+    "info": "PanelInfo.TLabel",
+}
 
 # Process outcome tag -> ttkbootstrap colour name (shared by every status text).
 OUTCOME_STYLE = {
@@ -47,6 +73,11 @@ OUTCOME_STYLE = {
 def heading(size: int = 14) -> tuple:
     """Bold variant of the theme's UI font (needs a running Tk root)."""
     return (tkfont.nametofont("TkDefaultFont").actual("family"), size, "bold")
+
+
+def panel_status_style(colour: str) -> str:
+    """Colored label style that shares the PANEL background (no box mismatch)."""
+    return PANEL_STATUS_STYLES.get(colour, PANEL_LABEL)
 
 
 def apply_role_styles(style: ttk.Style | None = None) -> None:
@@ -64,22 +95,67 @@ def apply_role_styles(style: ttk.Style | None = None) -> None:
 
 
 def apply_muted() -> None:
-    """(Re)define muted and custom styles; runs at start and on theme switches."""
+    """Apply the visual tokens; runs at startup and on every theme switch."""
     style = ttk.Style()
     bg = style.colors.bg
     try:
         bg_lum = (int(bg[1:3], 16) + int(bg[3:5], 16) + int(bg[5:7], 16)) / 3
     except Exception:  # noqa: BLE001
         bg_lum = 0
+    dark = bg_lum < 100
+    surf = surface_colors(dark)
+    muted = muted_color(dark)
 
-    if bg_lum < 100:
-        # Dark mode floor: clean slate silver (#9da8b6) so text is always legible
-        muted_color = "#9da8b6"
-    else:
-        # Light mode floor: graphite (#5c6675)
-        muted_color = "#5c6675"
+    style.configure(MUTED, foreground=muted)
 
-    style.configure(MUTED, foreground=muted_color)
+    # Outer shell surfaces (top bar, sidebar, status bar).
+    style.configure(PANEL, background=surf["panel"])
+    style.configure(PANEL_LABEL, background=surf["panel"], foreground=style.colors.fg)
+    style.configure(PANEL_MUTED, background=surf["panel"], foreground=muted)
+    for colour_name, style_name in PANEL_STATUS_STYLES.items():
+        style.configure(
+            style_name,
+            background=surf["panel"],
+            foreground=getattr(style.colors, colour_name),
+        )
+
+    # Lifted summary tiles / cards.
+    style.configure(
+        CARD,
+        background=surf["card"],
+        bordercolor=surf["border"],
+        relief="solid",
+        borderwidth=1,
+    )
+    style.configure(CARD_LABEL, background=surf["card"], foreground=style.colors.fg)
+    style.configure(CARD_MUTED, background=surf["card"], foreground=muted)
+
+    # One spacing and type vocabulary across controls, tabs, and tables.
+    style.configure("TButton", padding=(10, 5))
+    style.configure("TEntry", padding=(6, 4))
+    style.configure("TCombobox", padding=(6, 4))
+    style.configure("TCheckbutton", padding=(2, 2))
+    style.configure("TNotebook.Tab", padding=(14, 6))
+    style.configure("TLabelframe.Label", font=heading(9), foreground=muted)
+    style.configure(
+        "Treeview",
+        rowheight=28,
+        font=("TkDefaultFont", 10),
+        background=bg,
+        fieldbackground=bg,
+        foreground=style.colors.fg,
+        bordercolor=surf["border"],
+    )
+    style.configure(
+        "Treeview.Heading",
+        font=heading(9),
+        padding=(8, 6),
+    )
+    style.map(
+        "Treeview",
+        background=[("selected", style.colors.info)],
+        foreground=[("selected", "#ffffff")],
+    )
     apply_role_styles(style)
 
 
@@ -103,6 +179,7 @@ def button(
     """
     if icon and not text:
         options["icon_only"] = True
+        options.setdefault("padding", (6, 5))
     effective_style = (bootstyle or style).replace("-", " ")
     widget = ttk.Button(
         master,
@@ -207,16 +284,69 @@ def show_error(parent, title: str, message: str) -> None:
     Messagebox.show_error(message, title, parent=parent)
 
 
-class RunStrip(ttk.Frame):
-    """The window's primary run controls, pinned above the workspace.
+class RailNav(ttk.Frame):
+    """Fixed-width left navigation rail with one button per workspace page."""
 
-    One obvious primary action - the scanner - plus the single Stop that
-    applies to whichever command is running. Tools run from their own page,
-    so this strip never makes the user pick between two Run buttons.
-    """
+    def __init__(
+        self,
+        master,
+        labels: tuple[tuple[str, str], ...],
+        on_change,
+        *,
+        width: int = 164,
+    ):
+        super().__init__(master, style=PANEL, padding=(10, 14), width=width)
+        self.grid_propagate(False)
+        self._on_change = on_change
+        self._current = 0
+        self._buttons: list[ttk.Button] = []
+        self.columnconfigure(0, weight=1)
+
+        ttk.Label(
+            self,
+            text="PAGES",
+            style=PANEL_MUTED,
+            font=heading(8),
+        ).grid(row=0, column=0, sticky="w", padx=8, pady=(0, 8))
+
+        for index, (label, icon) in enumerate(labels):
+            btn = ttk.Button(
+                self,
+                text=f" {label}",
+                icon=icon,
+                bootstyle="ghost",
+                padding=(12, 7),
+                command=lambda i=index: self.select(i),
+            )
+            btn.grid(row=1 + index, column=0, sticky="ew", pady=(0, 4))
+            ttk.ToolTip(btn, text=f"{label} (Ctrl+{index + 1})")
+            self._buttons.append(btn)
+        self._sync()
+
+    @property
+    def current(self) -> int:
+        return self._current
+
+    def select(self, index: int) -> None:
+        if not 0 <= index < len(self._buttons) or index == self._current:
+            return
+        self._current = index
+        self._sync()
+        self.event_generate("<<NotebookTabChanged>>")
+
+    def set_icon(self, index: int, icon: str) -> None:
+        self._buttons[index].configure(icon=icon)
+
+    def _sync(self) -> None:
+        for index, btn in enumerate(self._buttons):
+            btn.configure(bootstyle="primary" if index == self._current else "ghost")
+
+
+class RunStrip(ttk.Frame):
+    """The window's primary run controls, pinned in the top bar."""
 
     def __init__(self, master, *, on_run_scanner, on_stop, on_pause):
-        super().__init__(master, padding=(16, 2, 16, 8))
+        super().__init__(master, style=PANEL)
         self.scanner_run = button(
             self,
             "Run Scanner",
@@ -229,6 +359,7 @@ class RunStrip(ttk.Frame):
             self,
             "Pause",
             "pause-fill",
+            style="outline",
             command=on_pause,
             tip="Pause or resume the running command (hotkey in Settings)",
         )
@@ -236,7 +367,7 @@ class RunStrip(ttk.Frame):
             self,
             "Stop",
             "stop-fill",
-            style="danger",
+            style="danger outline",
             command=on_stop,
             tip="Stop the running command (hotkey in Settings / Esc)",
         )
@@ -248,15 +379,19 @@ class RunStrip(ttk.Frame):
 
     def set_running(self, running: bool, pausable: bool) -> None:
         self.scanner_run.configure(state="disabled" if running else "normal")
-        self.pause.configure(
-            state="normal" if running and pausable else "disabled"
+        self.pause.configure(state="normal" if running and pausable else "disabled")
+        self.stop.configure(
+            state="normal" if running else "disabled",
+            bootstyle="danger" if running else "danger outline",
         )
-        self.stop.configure(state="normal" if running else "disabled")
         if not running:
             self.set_paused(False)
 
     def set_paused(self, paused: bool) -> None:
-        self.pause.configure(text="Resume" if paused else "Pause")
+        self.pause.configure(
+            text="Resume" if paused else "Pause",
+            icon="play-fill" if paused else "pause-fill",
+        )
 
 
 class Page(ttk.Frame):
@@ -276,26 +411,27 @@ class Page(ttk.Frame):
 
         self.title_row = ttk.Frame(scroll)
         self.title_row.pack(fill="x")
-        ttk.Label(self.title_row, text=title, font=heading(17)).pack(side="left")
-        ttk.Separator(scroll, orient="horizontal").pack(fill="x", pady=(11, 12))
+        ttk.Label(self.title_row, text=title, font=heading(16)).pack(side="left")
         if subtitle:
             ttk.Label(
                 scroll,
                 text=subtitle,
                 style=MUTED,
-                wraplength=800,
+                wraplength=820,
                 justify="left",
-            ).pack(anchor="w", pady=(0, 15))
+            ).pack(anchor="w", pady=(3, 0))
+        ttk.Separator(scroll, orient="horizontal").pack(fill="x", pady=(12, 14))
 
     def footer(self) -> ttk.Frame:
         """A bar pinned under the scrolling area (always visible)."""
-        bar = ttk.Frame(self, padding=(18, 8))
-        bar.grid(row=1, column=0, sticky="ew")
+        ttk.Separator(self, orient="horizontal").grid(row=1, column=0, sticky="ew")
+        bar = ttk.Frame(self, padding=(18, 9))
+        bar.grid(row=2, column=0, sticky="ew")
         return bar
 
     def card(self, title: str) -> ttk.Labelframe:
         frame = ttk.Labelframe(self._scroll, text=title, padding=(16, 12))
-        frame.pack(fill="x", pady=(0, 14))
+        frame.pack(fill="x", pady=(0, 12))
         frame.columnconfigure(1, weight=1)
         return frame
 

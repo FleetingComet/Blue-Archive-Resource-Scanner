@@ -5,7 +5,7 @@ from pathlib import Path
 from typing import Any
 
 from src.core.paths import Path_Config
-from src.utils.data.io import read_json_or
+from src.utils.data.game_tables import read_table
 
 UNKNOWN_ORDER = 10**9  # sorts below every known DefaultOrder
 
@@ -14,10 +14,9 @@ UNKNOWN_ORDER = 10**9  # sorts below every known DefaultOrder
 def _index_at(
     path: str, mtime_ns: int
 ) -> tuple[dict[int, dict[str, Any]], dict[str, dict[str, Any]]]:
-    rows = read_json_or(Path(path), [])
     by_id: dict[int, dict[str, Any]] = {}
     by_name: dict[str, dict[str, Any]] = {}
-    for row in rows:
+    for row in read_table(Path(path)):
         if (sid := row.get("id")) is not None:
             try:
                 by_id[int(sid)] = row

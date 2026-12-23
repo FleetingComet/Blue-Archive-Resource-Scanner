@@ -586,17 +586,22 @@ class FilterBar(ttk.Frame):
                 value=value,
                 variable=self._role_var,
                 command=self._role_changed,
+                padding=(10, 5),
                 **rb_kw,
             ).pack(side="left", padx=(0 if index == 0 else 1, 0))
 
         self._bond_var = tk.BooleanVar(value=False)
         self._bond_check = ttk.Checkbutton(
             self._flow,
-            text="Has Bond Gear",
+            text="Bond Gear",
             variable=self._bond_var,
-            bootstyle="round toggle",
+            bootstyle="info outline toolbutton",
             command=self._bond_changed,
-            padding=(1, 5),
+            padding=(10, 5),
+        )
+        ttk.ToolTip(
+            self._bond_check,
+            text="Only show students with Bond Gear unlocked",
         )
 
         self._count = ttk.Label(self._flow, style=MUTED)

@@ -85,9 +85,7 @@ MAX_TARGET_YUZU = Option(
     "Max target",
     "Set target stats to MAX for every character.",
 )
-UPDATE_DATA = Option(
-    "update", ("-u", "--update"), "Update data first", UPDATE_HELP
-)
+UPDATE_DATA = Option("update", ("-u", "--update"), "Update data first", UPDATE_HELP)
 ALPHABETICAL_HTML = Option(
     "alphabetical",
     ("-a", "--alphabetical"),

@@ -14,7 +14,7 @@ from __future__ import annotations
 from functools import lru_cache
 
 from src.core.paths import Path_Config
-from src.utils.data.io import read_json
+from src.utils.data import game_tables
 
 # Equipment categories whose final-values key is *not* a tier.
 _ENHANCEMENT = "Exp"
@@ -81,8 +81,8 @@ def equipment(category: object, key: object) -> dict | None:
 def _students_by_name() -> dict[str, dict]:
     return {
         str(entry["name"]).strip(): entry
-        for entry in _load(Path_Config.students_data)
-        if isinstance(entry, dict) and entry.get("name")
+        for entry in game_tables.students()
+        if entry.get("name")
     }
 
 
@@ -97,6 +97,26 @@ def student(student_id: object) -> dict | None:
     """The processed entry for a student ID (``students.json``)."""
     key = _as_int(student_id)
     return _students().get(key) if key is not None else None
+
+
+def students() -> list[dict]:
+    """All student entries from ``students.json`` (read-only)."""
+    return list(game_tables.students())
+
+
+def items() -> list[dict]:
+    """All item entries from ``items.json`` (read-only)."""
+    return list(_items().values())
+
+
+def equipment_list() -> list[dict]:
+    """All equipment entries from ``equipment.json`` (read-only)."""
+    return [entry for entries in _equipment().values() for entry in entries]
+
+
+def currencies() -> list[dict]:
+    """All currency entries from ``currency.json`` (read-only)."""
+    return list(_currencies().values())
 
 
 def reset_cache() -> None:
@@ -123,37 +143,22 @@ def _as_int(value: object) -> int | None:
 
 @lru_cache(maxsize=1)
 def _items() -> dict[int, dict]:
-    return _by_id(_load(Path_Config.items_data))
+    return game_tables.items_by_id()
 
 
 @lru_cache(maxsize=1)
 def _currencies() -> dict[int, dict]:
-    return _by_id(_load(Path_Config.currency_data))
+    return game_tables.by_id(Path_Config.currency_data)
 
 
 @lru_cache(maxsize=1)
 def _students() -> dict[int, dict]:
-    return _by_id(_load(Path_Config.students_data))
+    return game_tables.students_by_id()
 
 
 @lru_cache(maxsize=1)
 def _equipment() -> dict[str, list[dict]]:
     grouped: dict[str, list[dict]] = {}
-    for entry in _load(Path_Config.equipment_data):
+    for entry in game_tables.equipment():
         grouped.setdefault(str(entry.get("category", "")), []).append(entry)
     return grouped
-
-
-def _load(path) -> list[dict]:
-    data = read_json(path)
-    return (
-        [entry for entry in data if isinstance(entry, dict)]
-        if isinstance(data, list)
-        else []
-    )
-
-
-def _by_id(entries: list[dict]) -> dict[int, dict]:
-    return {
-        key: entry for entry in entries if (key := _as_int(entry.get("id"))) is not None
-    }

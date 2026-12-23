@@ -52,7 +52,7 @@ class LogPanel(ttk.Frame):
         on_toggle_collapse: Callable[[], None],
         on_open_folder: Callable[[str], None],
     ):
-        super().__init__(master, padding=(6, 4))
+        super().__init__(master, padding=(8, 4))
         self.columnconfigure(0, weight=1)
         self.rowconfigure(1, weight=1)
 
@@ -78,8 +78,8 @@ class LogPanel(ttk.Frame):
             foreground=LOG_FG,
             insertbackground=LOG_FG,
             relief="flat",
-            padx=6,
-            pady=4,
+            padx=8,
+            pady=6,
         )
         for tag, colour in TAG_COLOURS.items():
             self._text.tag_configure(tag, foreground=colour)
@@ -89,7 +89,7 @@ class LogPanel(ttk.Frame):
         header = ttk.Frame(self)
         header.grid(row=0, column=0, sticky="ew", pady=(0, 4))
 
-        ttk.Label(header, text="LOG", style=MUTED, font=heading(9)).pack(
+        ttk.Label(header, text="LOG", style=MUTED, font=heading(8)).pack(
             side="left", padx=(2, 10)
         )
         combo = ttk.Combobox(
@@ -114,29 +114,32 @@ class LogPanel(ttk.Frame):
             bootstyle="round toggle",
         ).pack(side="left", padx=(12, 0))
 
-        # Packed right-to-left, so they read: Clear Copy Save Logs | Max Hide
+        # Packed right-to-left: Clear Copy Save Logs | Max Collapse
         self._collapse_button = button(
             header,
             "",
             "chevron-down",
             command=collapse,
-            tip="Collapse the log (Ctrl+L)",
+            tip="Collapse or expand the log (Ctrl+L)",
         )
         self._collapse_button.pack(side="right")
         button(
             header, "", "arrows-fullscreen", command=maximize, tip="Maximize the log"
-        ).pack(side="right", padx=4)
+        ).pack(side="right", padx=(0, 4))
+        ttk.Separator(header, orient="vertical").pack(
+            side="right", fill="y", padx=8, pady=3
+        )
         button(
             header,
             "",
             "folder2-open",
             command=lambda: open_folder(folders.LOGS),
             tip="Open the logs folder",
-        ).pack(side="right", padx=(0, 4))
+        ).pack(side="right")
         button(
             header,
             "",
-            "floppy-fill",
+            "floppy",
             command=self.save_to_file,
             tip="Save the shown log to logs/",
         ).pack(side="right", padx=(0, 4))
@@ -150,8 +153,8 @@ class LogPanel(ttk.Frame):
         button(
             header,
             "",
-            "trash3-fill",
-            style="danger",
+            "trash3",
+            style="danger outline",
             command=self.clear,
             tip="Clear the log",
         ).pack(side="right", padx=(0, 4))

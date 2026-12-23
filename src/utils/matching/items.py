@@ -7,14 +7,13 @@ silhouette still fall back to the text that read the tier number.
 """
 
 from dataclasses import dataclass
-from functools import lru_cache, partial
-from pathlib import Path
+from functools import partial
 
 import numpy as np
 
 from src.core.image import crop_image
 from src.core.paths import Path_Config
-from src.utils.data.io import read_json_or
+from src.utils.data.game_tables import read_table
 from src.utils.data.text_matcher import closest_key
 from src.utils.matching.artwork import icon_artwork
 from src.utils.matching.identifier import best_artwork
@@ -49,22 +48,13 @@ class IconMatch:
     from_name: bool = False
 
 
-@lru_cache(maxsize=8)
-def _rows_at(path: str, mtime_ns: int) -> tuple[dict, ...]:
-    return tuple(row for row in read_json_or(Path(path), []) if row.get("icon"))
-
-
-def _rows(kind: str) -> list[dict]:
+def _rows(kind: str) -> tuple[dict, ...]:
     """Icons of one collection (re-read when the data file changes)."""
-    attr = {
+    path = {
         "item": Path_Config.items_data,
         "equipment": Path_Config.equipment_data,
     }[kind]
-    try:
-        mtime_ns = attr.stat().st_mtime_ns
-    except OSError:
-        return []
-    return list(_rows_at(str(attr), mtime_ns))
+    return tuple(row for row in read_table(path) if row.get("icon"))
 
 
 def name_for_icon(kind: str, icon: str) -> str | None:

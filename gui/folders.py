@@ -44,6 +44,23 @@ def open_folder(key: str) -> str | None:
     return None
 
 
+def open_file(path: Path) -> str | None:
+    """Open a file with the OS default application; returns an error text or None."""
+    target = Path(path)
+    if not target.is_file():
+        return f"File does not exist: {target}"
+    try:
+        if sys.platform == "win32":
+            os.startfile(str(target))
+        elif sys.platform == "darwin":
+            subprocess.Popen(["open", str(target)])
+        else:
+            subprocess.Popen(["xdg-open", str(target)])
+    except OSError as exc:
+        return f"Could not open {target.name}: {exc}"
+    return None
+
+
 def reveal(path: Path) -> str | None:
     """Open the file's folder, selecting the file where the OS supports it."""
     path = Path(path)
