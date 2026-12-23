@@ -1,6 +1,7 @@
 from src.core.paths import Path_Config
 from src.utils.data.processors.base import BaseProcessor
 from src.utils.data.shapes import Item
+from src.utils.data.text_matcher import assign_names
 
 
 class ItemProcessor(BaseProcessor):
@@ -11,18 +12,6 @@ class ItemProcessor(BaseProcessor):
         self.output_file = Path_Config.items_processed
 
     def map_data(self, items: list[Item], name_map: dict) -> dict:
-        available_names = set(name_map)
-
-        result = {}
-        for item in items:
-            # Ask with the database name, not only the item's own name: an
-            # owned name that is a fuzzy variant of a sibling ("Low-Purity"
-            # vs "High-Purity") can claim the owned entry first, and with
-            # available_names it would then be gone for the real item.
-            value = self.get_closest_value(item.name, name_map)
-            if not value:
-                value = self.get_closest_value(
-                    item.name, name_map, available_names=available_names
-                )
-            result[item.id] = value
-        return result
+        pairs = assign_names(name_map, [item.name for item in items])
+        # pop: a name shared by two ids must not be counted twice.
+        return {item.id: name_map.get(pairs.pop(item.name, None), 0) for item in items}

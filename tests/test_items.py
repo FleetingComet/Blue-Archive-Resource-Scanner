@@ -59,3 +59,27 @@ def test_item_matching(path_config):
         result = json.load(f)
 
     assert result["123"] == 2  # Should match via rapidfuzz
+
+
+def test_unowned_item_does_not_borrow_a_similar_items_count(path_config):
+    shared = {
+        "rarity": "N",
+        "icon": "icon",
+        "category": "Material",
+        "sub_category": None,
+        "tags": [],
+    }
+    items = [
+        {"id": 4000, "name": "Beginner Tech Notes (Hyakkiyako)"} | shared,
+        {"id": 4003, "name": "Superior Tech Notes (Hyakkiyako)"} | shared,
+    ]
+    path_config.items_data.write_text(json.dumps(items))
+    path_config.scanned_counts.write_text(
+        json.dumps({"Beginner Tech Notes (Hyakkiyako)": 9})
+    )
+
+    processor = ItemProcessor()
+    processor.process()
+
+    result = json.loads(processor.output_file.read_text())
+    assert result == {"4000": 9, "4003": 0}
