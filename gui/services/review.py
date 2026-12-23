@@ -10,7 +10,8 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 
-_REQUIRED_SKILLS = ("ex", "basic", "passive", "sub", "gear1", "gear2", "gear3")
+_SKILLS = ("ex", "basic", "passive", "sub")
+_GEAR = ("gear1", "gear2", "gear3")
 _UNRESOLVED_IDS = {"", "0", "none", "n/a", "na", "-"}
 _MISSING_TEXT = ("", "none", "n/a")
 
@@ -42,14 +43,16 @@ def review_reasons(record: Mapping[str, object]) -> list[str]:
     if star is None or not 1 <= star <= 5:
         reasons.append("star")
 
-    for key in _REQUIRED_SKILLS:
+    for key in _SKILLS + _GEAR:
         value = stats.get(key)
-        if value is None or str(value).strip().lower() in _MISSING_TEXT:
+        missing = value is None or str(value).strip().lower() in _MISSING_TEXT
+        # Skills start at level 1, but gear is 0 when nothing is equipped.
+        if missing or (key in _SKILLS and _as_int(value) == 0):
             reasons.append(key)
 
     return reasons
 
 
 def student_needs_review(record: Mapping[str, object]) -> bool:
-    """True when a student record has a blank, zero, or out-of-range value."""
+    """True when a student record has a value the game would never show."""
     return bool(review_reasons(record))

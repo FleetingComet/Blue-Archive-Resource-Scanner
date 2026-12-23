@@ -42,6 +42,10 @@ def test_blank_or_zero_stats():
     assert student_needs_review(_record(gear2=None))
 
 
+def test_unequipped_gear_is_not_suspicious():
+    assert not student_needs_review(_record(gear1="0", gear2="0", gear3="0"))
+
+
 def test_out_of_range_stats():
     assert student_needs_review(_record(level="99"))
     assert student_needs_review(_record(star=6))
