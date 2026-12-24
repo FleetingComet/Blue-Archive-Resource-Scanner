@@ -61,7 +61,7 @@ def test_item_matching(path_config):
     assert result["123"] == 2  # Should match via rapidfuzz
 
 
-def test_unowned_item_does_not_borrow_a_similar_items_count(path_config):
+def _process(path_config, names: dict[int, str], owned: dict[str, int]) -> dict:
     shared = {
         "rarity": "N",
         "icon": "icon",
@@ -69,17 +69,33 @@ def test_unowned_item_does_not_borrow_a_similar_items_count(path_config):
         "sub_category": None,
         "tags": [],
     }
-    items = [
-        {"id": 4000, "name": "Beginner Tech Notes (Hyakkiyako)"} | shared,
-        {"id": 4003, "name": "Superior Tech Notes (Hyakkiyako)"} | shared,
-    ]
-    path_config.items_data.write_text(json.dumps(items))
-    path_config.scanned_counts.write_text(
-        json.dumps({"Beginner Tech Notes (Hyakkiyako)": 9})
-    )
-
+    rows = [{"id": item_id, "name": name} | shared for item_id, name in names.items()]
+    path_config.items_data.write_text(json.dumps(rows))
+    path_config.scanned_counts.write_text(json.dumps(owned))
     processor = ItemProcessor()
     processor.process()
+    return json.loads(processor.output_file.read_text())
 
-    result = json.loads(processor.output_file.read_text())
+
+def test_unowned_item_does_not_borrow_a_similar_items_count(path_config):
+    names = {
+        4000: "Beginner Tech Notes (Hyakkiyako)",
+        4003: "Superior Tech Notes (Hyakkiyako)",
+    }
+    result = _process(path_config, names, {"Beginner Tech Notes (Hyakkiyako)": 9})
     assert result == {"4000": 9, "4003": 0}
+
+
+def test_credit_card_shards_count_goes_to_the_ordinary_id(path_config):
+    names = {200001: "Credit Card Shards", 200003: "Credit Card Shards"}
+    result = _process(path_config, names, {"Credit Card Shards": 12})
+    assert result == {"200001": 0, "200003": 12}
+
+
+def test_closest_spelling_wins_and_the_loser_stays_unmatched(path_config):
+    names = {122: "Low-Purity Wolfsegg Steel", 123: "High-Purity Wolfsegg Steel"}
+    # Both are closest to 123. The worse spelling comes first, and it is also
+    # close enough to 122, but it must not fall back to it.
+    owned = {"Hgh-Purty Wolfsegg Steel": 5, "High-Purity Wolfsegg Stel": 2}
+    result = _process(path_config, names, owned)
+    assert result == {"122": 0, "123": 2}

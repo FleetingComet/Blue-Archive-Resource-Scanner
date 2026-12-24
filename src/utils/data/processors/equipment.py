@@ -15,7 +15,9 @@ class EquipmentProcessor(BaseProcessor):
 
     def map_data(self, equipment_list: list[Equipment], name_map: dict) -> dict:
         grouped = defaultdict(dict)
-        pairs = assign_names(name_map, [item.name for item in equipment_list])
+        pairs = assign_names(
+            scanned=name_map, known=[item.name for item in equipment_list]
+        )
         for item in equipment_list:
             category = item.category
             key = item.id if category == "Exp" else item.tier
