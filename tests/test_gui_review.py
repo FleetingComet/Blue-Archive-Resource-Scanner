@@ -46,6 +46,19 @@ def test_unequipped_gear_is_not_suspicious():
     assert not student_needs_review(_record(gear1="0", gear2="0", gear3="0"))
 
 
+def test_locked_skills_are_not_suspicious():
+    assert not student_needs_review(_record(star=1, passive="0", sub="0"))
+    assert not student_needs_review(_record(star=2, sub="0"))
+
+
+def test_unlocked_skills_read_as_zero():
+    for star in (1, 2, 3):
+        assert student_needs_review(_record(star=star, ex="0"))
+        assert student_needs_review(_record(star=star, basic="0"))
+    assert student_needs_review(_record(star=2, passive="0"))
+    assert student_needs_review(_record(star=3, sub="0"))
+
+
 def test_out_of_range_stats():
     assert student_needs_review(_record(level="99"))
     assert student_needs_review(_record(star=6))
