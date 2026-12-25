@@ -33,7 +33,10 @@ def test_columns_clamped_to_at_least_one():
 
 def test_top_offset_for_scrolled_window():
     positions, _ = _card_placements([240, 240], columns=2, top=3 * (240 + 16))
-    assert positions == [(CARD_PAD, 8 + 3 * 256), (CARD_PAD + _COLUMN_PITCH, 8 + 3 * 256)]
+    assert positions == [
+        (CARD_PAD, 8 + 3 * 256),
+        (CARD_PAD + _COLUMN_PITCH, 8 + 3 * 256),
+    ]
 
 
 def test_visible_range_top():

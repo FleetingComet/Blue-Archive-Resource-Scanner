@@ -24,6 +24,7 @@ from pathlib import Path
 import ttkbootstrap as ttk
 
 from gui import folders, window_state
+from gui.components.command_palette import show_palette
 from gui.metadata import project_display_name
 from gui.panels.about import show_about
 from gui.panels.log import LogPanel
@@ -167,7 +168,7 @@ class ControlPanel(ttk.Window):
         self._append_log(
             f"Hotkeys: F5 scanner · {hotkeys.pause} pause · "
             f"{hotkeys.stop}/Esc stop · Ctrl+1/2/3 pages · / or Ctrl+F find "
-            "· ↑/↓ step · Ctrl+Enter edit · Ctrl+, settings · Ctrl+O output",
+            "· Ctrl+P commands · ↑/↓ step · Ctrl+Enter edit · Ctrl+, settings · Ctrl+O output",
             "dim",
         )
         self._start_hotkey_listener()
@@ -316,6 +317,7 @@ class ControlPanel(ttk.Window):
             "<Control-f>": self._focus_search,
             "<Control-comma>": self._open_settings,
             "<Control-l>": self._focus_log,
+            "<Control-p>": self._open_palette,
             "<Control-o>": lambda: self._open_folder(folders.OUTPUT),
             "<Control-Key-1>": lambda: self._nav.select(TAB_SCANNER),
             "<Control-Key-2>": lambda: self._nav.select(TAB_DATA),
@@ -327,6 +329,30 @@ class ControlPanel(ttk.Window):
         }
         for sequence, action in bindings.items():
             self.bind_all(sequence, lambda _e, action=action: action())
+
+    def _open_palette(self) -> None:
+        if self._settings_dialog is not None or self._about_open:
+            return
+
+        def open_tool(key: str) -> None:
+            self._nav.select(TAB_TOOLS)
+            self.tools_tab.show(key)
+
+        commands = [
+            ("Run scanner", self._run_scanner),
+            ("Stop the running process", self._processes.stop),
+            *[
+                (f"Go to {label}", lambda i=i: self._nav.select(i))
+                for i, (label, _icon) in enumerate(TAB_LABELS)
+            ],
+            *[(f"Tool: {t.label}", lambda k=t.key: open_tool(k)) for t in TOOLS],
+            ("Open output folder", lambda: self._open_folder(folders.OUTPUT)),
+            ("Open logs folder", lambda: self._open_folder(folders.LOGS)),
+            ("Open config folder", lambda: self._open_folder(folders.CONFIG)),
+            ("Settings", self._open_settings),
+            ("Switch light or dark theme", self._toggle_theme),
+        ]
+        show_palette(self, commands)
 
     def _escape(self) -> None:
         if (

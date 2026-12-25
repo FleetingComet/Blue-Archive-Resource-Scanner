@@ -95,9 +95,7 @@ def make_state(tmp_path, monkeypatch):
     def _make(enabled: list[Screen], navigator: FakeNavigator | None = None):
         config_file = tmp_path / "screen_config.json"
         config_file.write_text(
-            json.dumps(
-                {"screens": {screen: {"enabled": True} for screen in enabled}}
-            )
+            json.dumps({"screens": {screen: {"enabled": True} for screen in enabled}})
         )
         nav = navigator or FakeNavigator()
         return ScreenState(nav, None, str(config_file)), nav

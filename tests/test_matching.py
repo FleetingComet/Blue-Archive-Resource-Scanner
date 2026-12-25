@@ -303,7 +303,12 @@ def test_combat_types_pick_between_students_with_the_same_name(path_config):
     _students_db(
         path_config,
         [
-            {"id": 10033, "name": "Wakamo", "BulletType": "Mystic", "ArmorType": "Light"},
+            {
+                "id": 10033,
+                "name": "Wakamo",
+                "BulletType": "Mystic",
+                "ArmorType": "Light",
+            },
             {
                 "id": 10043,
                 "name": "Wakamo (Swimsuit)",
