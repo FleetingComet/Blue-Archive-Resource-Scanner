@@ -20,8 +20,10 @@ class ItemProcessor(BaseProcessor):
         # One id per name, so a shared name is never counted twice.
         owners = {item.name: item.id for item in reversed(items)} | CANONICAL_IDS
         return {
-            item.id: name_map.get(pairs.get(item.name), 0)
-            if owners[item.name] == item.id
-            else 0
+            item.id: (
+                name_map.get(pairs.get(item.name), 0)
+                if owners[item.name] == item.id
+                else 0
+            )
             for item in items
         }
