@@ -20,6 +20,13 @@ class OCREngine(str, Enum):
     RAPIDOCR = "rapidocr"
 
 
+class GameServer(str, Enum):
+    GLOBAL = "global"
+    JP = "jp"
+    KR = "kr"
+    ZH = "zh"
+
+
 class AppSettings(BaseModel):
     """User-adjustable settings saved in config/settings.json"""
 
@@ -38,6 +45,9 @@ class AppSettings(BaseModel):
     target_platform: TargetPlatform = TargetPlatform.EMULATOR
 
     language: str = "en"
+    # Which game server the connected client belongs to. Only JP has
+    # Deep Consultation EX levels above 5 so far; default stays global.
+    server: GameServer = GameServer.GLOBAL
     debug: bool = False
 
     # GUI artwork is always loaded locally.

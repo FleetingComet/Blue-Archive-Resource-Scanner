@@ -113,3 +113,38 @@ def test_worker_keys_match_mapping_keys(set_game_area, monkeypatch):
             map_student_data_to_character(partial_result)
 
     assert {"id", "BulletType", "ArmorType"} <= set(result)
+
+
+def _mapped_ex(monkeypatch, student_id, name, ex, server="global"):
+    from src.core.config import Config, GameServer
+    from src.utils.ocr.student_fields import STUDENT_FIELDS
+
+    monkeypatch.setattr(Config.settings, "server", GameServer(server))
+    data = {field.key: "" for field in STUDENT_FIELDS}
+    data["Name"] = name
+    data["id"] = student_id
+    data["Skill EX"] = ex
+    _, current = map_student_data_to_character(data)
+    return current["ex"]
+
+
+def test_ex_max_text_uses_deep_consultation_ceiling_for_eligible_students(monkeypatch):
+    assert _mapped_ex(monkeypatch, 10010, "Shiroko", "MAX", "jp") == 6
+    assert _mapped_ex(monkeypatch, 10002, "Haruna", "MAX", "jp") == 6
+    assert _mapped_ex(monkeypatch, None, "Chise", "MAX", "jp") == 6
+
+
+def test_ex_max_text_stays_five_off_jp_even_for_eligible_students(monkeypatch):
+    assert _mapped_ex(monkeypatch, 10010, "Shiroko", "MAX") == 5
+    assert _mapped_ex(monkeypatch, 10010, "Shiroko", "MAX", "kr") == 5
+
+
+def test_ex_max_text_stays_five_for_other_students(monkeypatch):
+    assert _mapped_ex(monkeypatch, 10057, "Haruna (New Year)", "MAX", "jp") == 5
+    assert _mapped_ex(monkeypatch, 20027, "Shiroko (Swimsuit)", "MAX", "jp") == 5
+    assert _mapped_ex(monkeypatch, 10000, "Aru", "MAX", "jp") == 5
+
+
+def test_ex_numeric_reads_pass_through(monkeypatch):
+    assert _mapped_ex(monkeypatch, 10041, "Misaki", "Lv.6", "jp") == 6
+    assert _mapped_ex(monkeypatch, 10000, "Aru", "Lv.5") == 5

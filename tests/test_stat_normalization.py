@@ -1,9 +1,11 @@
 import pytest
 
+from src.core.config import GameServer
 from src.utils.data.stat_normalization import (
     GEAR_LEVEL_CAP,
     MAX_STATS,
     TALENT_LEVEL_CAP,
+    ex_max_level,
     normalize_stats,
     parse_bond,
 )
@@ -67,3 +69,29 @@ def test_normalization_is_idempotent():
 
 def test_max_stats_are_numeric():
     assert all(isinstance(value, int) for value in MAX_STATS.values())
+
+
+@pytest.mark.parametrize(
+    "student_id,name",
+    [(10010, None), ("10002", None), (None, "Haruna"), (13001, "Chise")],
+)
+def test_ex_ceiling_is_six_for_deep_consultation_students(student_id, name):
+    assert ex_max_level(student_id, name, server=GameServer.JP) == 6
+    assert ex_max_level(student_id, name, server="jp") == 6
+
+
+def test_ex_ceiling_stays_five_off_jp_even_for_eligible_students():
+    assert ex_max_level(10010, "Shiroko") == 5
+    assert ex_max_level(10010, "Shiroko", server=GameServer.KR) == 5
+
+
+@pytest.mark.parametrize(
+    "student_id,name",
+    [(10057, "Haruna (New Year)"), (20027, "Shiroko (Swimsuit)"), (None, None)],
+)
+def test_ex_ceiling_is_five_otherwise(student_id, name):
+    assert ex_max_level(student_id, name) == 5
+
+
+def test_ex_level_six_survives_normalization():
+    assert normalize_stats({"ex": "6"})["ex"] == "6"

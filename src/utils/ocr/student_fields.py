@@ -65,6 +65,8 @@ CHARACTER_FIELDS: tuple[StudentField, ...] = (
         ExtractionMode.SKILL_LEVEL,
         lambda s: s.locations.StudentSearchPattern.SKILL.EX,
         "ex",
+        # NOTE: default ceiling only - map_student_data_to_character
+        # resolves "MAX" per student (Deep Consultation level 6 if eligible).
         _skill(5),
     ),
     StudentField(
