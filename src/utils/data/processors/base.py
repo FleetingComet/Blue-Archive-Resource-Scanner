@@ -3,6 +3,7 @@ from pathlib import Path
 from typing import Any
 
 from src.utils.data.io import read_json, read_json_or, write_json
+from src.utils.data.text_matcher import assign_names
 from src.utils.log import get_logger
 
 logger = get_logger("processors")
@@ -38,6 +39,26 @@ class BaseProcessor:
 
     def save_result(self, result: Any):
         write_json(self.output_file, result)
+
+    def assign_counts(
+        self,
+        items: list[Any],
+        name_map: dict,
+        canonical_ids: dict[str, int] | None = None,
+    ) -> dict[int, int]:
+        """Scanned count per item id: pair names once, share a name with one id only."""
+        pairs = assign_names(scanned=name_map, known=[item.name for item in items])
+        owners = {item.name: item.id for item in reversed(items)} | (
+            canonical_ids or {}
+        )
+        return {
+            item.id: (
+                name_map.get(pairs.get(item.name), 0)
+                if owners[item.name] == item.id
+                else 0
+            )
+            for item in items
+        }
 
     def map_data(self, data_items: list[Any], owned_data: dict) -> Any:
         raise NotImplementedError

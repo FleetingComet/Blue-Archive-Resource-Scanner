@@ -3,7 +3,6 @@ from collections import defaultdict
 from src.core.paths import Path_Config
 from src.utils.data.processors.base import BaseProcessor
 from src.utils.data.shapes import Equipment
-from src.utils.data.text_matcher import assign_names
 
 
 class EquipmentProcessor(BaseProcessor):
@@ -15,14 +14,12 @@ class EquipmentProcessor(BaseProcessor):
 
     def map_data(self, equipment_list: list[Equipment], name_map: dict) -> dict:
         grouped = defaultdict(dict)
-        pairs = assign_names(
-            scanned=name_map, known=[item.name for item in equipment_list]
-        )
+        counts = self.assign_counts(equipment_list, name_map)
         for item in equipment_list:
             category = item.category
             key = item.id if category == "Exp" else item.tier
 
-            value = name_map.get(pairs.get(item.name), 0)
+            value = counts[item.id]
 
             if "WeaponExpGrowth" in category:
                 icon_key = int(item.icon.split("_")[-1]) + 1

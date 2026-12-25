@@ -49,3 +49,22 @@ def test_one_scanned_count_is_not_shared_between_blueprints(path_config):
     processor.process()
     result = json.loads(processor.output_file.read_text())
     assert result["Gloves"] == {"0": 1071, "10": 0}
+
+
+def test_duplicate_equipment_name_count_goes_to_first_row_only(path_config):
+    shared = {
+        "category": "Gloves",
+        "rarity": "N",
+        "icon": "icon",
+        "name": "Same Blueprint",
+    }
+    rows = [
+        {"id": 1, "tier": 0} | shared,
+        {"id": 2, "tier": 10} | shared,
+    ]
+    path_config.equipment_data.write_text(json.dumps(rows))
+    path_config.scanned_counts.write_text(json.dumps({"Same Blueprint": 7}))
+    processor = EquipmentProcessor()
+    processor.process()
+    result = json.loads(processor.output_file.read_text())
+    assert result["Gloves"] == {"0": 7, "10": 0}
