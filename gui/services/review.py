@@ -10,8 +10,8 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 
-# Star grade that unlocks each skill; 0 is valid while it is locked.
-_SKILL_UNLOCK_STAR = {"ex": 1, "basic": 1, "passive": 2, "sub": 3}
+from src.utils.data.stat_normalization import SKILL_UNLOCK_STAR, skill_unlocked
+
 _GEAR = ("gear1", "gear2", "gear3")
 _UNRESOLVED_IDS = {"", "0", "none", "n/a", "na", "-"}
 _MISSING_TEXT = ("", "none", "n/a")
@@ -44,12 +44,12 @@ def review_reasons(record: Mapping[str, object]) -> list[str]:
     if star is None or not 1 <= star <= 5:
         reasons.append("star")
 
-    for key in (*_SKILL_UNLOCK_STAR, *_GEAR):
+    ue = _as_int(stats.get("ue")) or 0
+    for key in (*SKILL_UNLOCK_STAR, *_GEAR):
         value = stats.get(key)
         missing = value is None or str(value).strip().lower() in _MISSING_TEXT
         # An unlocked skill is at least level 1. Gear is 0 when not equipped.
-        unlock_star = _SKILL_UNLOCK_STAR.get(key)
-        unlocked = unlock_star is not None and (star or 1) >= unlock_star
+        unlocked = skill_unlocked(key, star, ue)
         if missing or (unlocked and _as_int(value) == 0):
             reasons.append(key)
 

@@ -59,6 +59,11 @@ def test_unlocked_skills_read_as_zero():
     assert student_needs_review(_record(star=3, sub="0"))
 
 
+def test_unique_equipment_unlocks_all_skills():
+    assert student_needs_review(_record(star=1, ue=1, passive="0"))
+    assert student_needs_review(_record(star=1, ue=1, sub="0"))
+
+
 def test_out_of_range_stats():
     assert student_needs_review(_record(level="99"))
     assert student_needs_review(_record(star=6))

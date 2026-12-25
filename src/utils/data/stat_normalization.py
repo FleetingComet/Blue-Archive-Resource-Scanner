@@ -87,6 +87,23 @@ def sanitize_level(value: str | int, cap: int) -> str:
     return str(level)
 
 
+# Star grade that unlocks each skill.
+SKILL_UNLOCK_STAR = {"ex": 1, "basic": 1, "passive": 2, "sub": 3}
+
+
+def skill_unlocked(skill: str, star: int | None = None, ue: int = 0) -> bool:
+    """True if the skill is unlocked at this star.
+
+    Skills unlock by rarity (star) only. UE does not unlock skills itself;
+    owning UE means the rarity must be 5 stars, so ue > 0 counts as 5 here.
+    """
+    unlock_star = SKILL_UNLOCK_STAR.get(skill)
+    if unlock_star is None:
+        return False
+    effective_star = 5 if ue > 0 else (star if star is not None else 1)
+    return effective_star >= unlock_star
+
+
 def format_skill(value: str | int, max_level: int = 10) -> str:
     """Skill level, M for max (default max_level: 10)."""
     level = int(value)
@@ -107,8 +124,8 @@ def normalize_stats(raw_stats: dict[str, Any]) -> dict[str, Any]:
     if ue > 0:
         star_grade = 5
 
-    default_passive = "1" if star_grade >= 2 else "0"
-    default_sub = "1" if star_grade >= 3 else "0"
+    default_passive = "1" if skill_unlocked("passive", star_grade, ue) else "0"
+    default_sub = "1" if skill_unlocked("sub", star_grade, ue) else "0"
     bond_level = parse_bond(raw_stats.get("bond", 1))
 
     return {

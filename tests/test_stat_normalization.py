@@ -8,6 +8,7 @@ from src.utils.data.stat_normalization import (
     ex_max_level,
     normalize_stats,
     parse_bond,
+    skill_unlocked,
 )
 
 
@@ -58,6 +59,21 @@ def test_star_locking():
 
 def test_unique_equipment_implies_five_stars():
     assert normalize_stats({"star": 1, "ue": 2})["star"] == 5
+
+
+def test_skill_unlocked_by_star():
+    assert skill_unlocked("ex", 1)
+    assert skill_unlocked("basic", 1)
+    assert not skill_unlocked("passive", 1)
+    assert skill_unlocked("passive", 2)
+    assert not skill_unlocked("sub", 2)
+    assert skill_unlocked("sub", 3)
+    assert not skill_unlocked("gear1", 5)
+
+
+def test_skill_unlocked_by_unique_equipment():
+    assert skill_unlocked("passive", 1, ue=1)
+    assert skill_unlocked("sub", 1, ue=1)
 
 
 def test_normalization_is_idempotent():
