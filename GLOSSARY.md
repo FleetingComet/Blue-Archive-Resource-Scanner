@@ -57,6 +57,10 @@ failure. Declared on the screen's **Screen graph** entry.
 The processor a successfully scanned screen feeds, run after scanning.
 Declared on the screen's **Screen graph** entry.
 
+**Deep Consultation level**:
+An EX skill level above 5, reachable only by eligible students through
+Deep Consultation.
+
 **Change set**:
 The subset of settings the wizard asked about, merged onto the previous
 settings instead of rebuilding them; options outside it survive untouched.

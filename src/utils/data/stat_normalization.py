@@ -28,6 +28,27 @@ MAX_STATS: dict[str, int] = {
 }
 MAX_BOND_GEAR = 2
 
+EX_MAX_LEVEL = 5
+DEEP_CONSULTATION_EX_MAX_LEVEL = 6
+# TODO: JP Deep Consultation eligibility is hardcoded for now (issue #18).
+# NOTE: Replace with a data-driven list (BA-Scanner-Data field / SchaleDB
+# support) when available; base-form students only, variants excluded.
+DEEP_CONSULTATION_EX_IDS = frozenset({10002, 10010, 10041, 13001})
+_DEEP_CONSULTATION_EX_NAMES = frozenset({"Haruna", "Shiroko", "Misaki", "Chise"})
+
+
+def ex_max_level(student_id: Any = None, name: str | None = None) -> int:
+    """EX skill ceiling: Deep Consultation level (6) for eligible students, else 5."""
+    # TODO: planner "set target to MAX" still uses MAX_STATS["ex"] = 5 for
+    # everyone; make targets per-student once eligibility is data-driven.
+    try:
+        student_id = int(student_id) if student_id is not None else None
+    except (TypeError, ValueError):
+        student_id = None
+    if student_id in DEEP_CONSULTATION_EX_IDS or name in _DEEP_CONSULTATION_EX_NAMES:
+        return DEEP_CONSULTATION_EX_MAX_LEVEL
+    return EX_MAX_LEVEL
+
 
 def parse_bond(value: Any) -> int:
     """Bond level, clamped to the game minimum of 1 for weird readings.
