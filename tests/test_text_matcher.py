@@ -1,4 +1,4 @@
-from src.utils.data.text_matcher import find_closest
+from src.utils.data.text_matcher import assign_names, find_closest
 
 
 class TestFuzzyMatcher:
@@ -38,3 +38,18 @@ class TestFuzzyMatcher:
         assert find_closest("Shirokko", choices, threshold=0.95) is None
         # Find Kuroko
         assert find_closest("Shiroko Terror", choices, threshold=0.95) is None
+
+
+class TestAssignNames:
+    def test_exact_match_beats_a_misspelled_one(self):
+        scanned = ["Skill Bok", "Skill Book"]
+        assert assign_names(scanned, ["Skill Book"]) == {"Skill Book": "Skill Book"}
+
+    def test_misspelled_name_goes_to_its_closest_match(self):
+        known = ["Low-Purity Orb", "High-Purity Orb"]
+        assert assign_names(["Hihg-Purity Orb"], known) == {
+            "High-Purity Orb": "Hihg-Purity Orb"
+        }
+
+    def test_unrelated_names_stay_unmatched(self):
+        assert assign_names(["Leather Boots"], ["Skill Book"]) == {}

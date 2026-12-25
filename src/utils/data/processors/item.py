@@ -1,6 +1,11 @@
 from src.core.paths import Path_Config
 from src.utils.data.processors.base import BaseProcessor
 from src.utils.data.shapes import Item
+from src.utils.data.text_matcher import assign_names
+
+# Database names shared by several ids: the id that gets the scanned count.
+# 200001 is the redeemable version of the shards, 200003 the ordinary one.
+CANONICAL_IDS = {"Credit Card Shards": 200003}
 
 
 class ItemProcessor(BaseProcessor):
@@ -11,18 +16,12 @@ class ItemProcessor(BaseProcessor):
         self.output_file = Path_Config.items_processed
 
     def map_data(self, items: list[Item], name_map: dict) -> dict:
-        available_names = set(name_map)
-
-        result = {}
-        for item in items:
-            # Ask with the database name, not only the item's own name: an
-            # owned name that is a fuzzy variant of a sibling ("Low-Purity"
-            # vs "High-Purity") can claim the owned entry first, and with
-            # available_names it would then be gone for the real item.
-            value = self.get_closest_value(item.name, name_map)
-            if not value:
-                value = self.get_closest_value(
-                    item.name, name_map, available_names=available_names
-                )
-            result[item.id] = value
-        return result
+        pairs = assign_names(scanned=name_map, known=[item.name for item in items])
+        # One id per name, so a shared name is never counted twice.
+        owners = {item.name: item.id for item in reversed(items)} | CANONICAL_IDS
+        return {
+            item.id: name_map.get(pairs.get(item.name), 0)
+            if owners[item.name] == item.id
+            else 0
+            for item in items
+        }

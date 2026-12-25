@@ -3,7 +3,6 @@ from pathlib import Path
 from typing import Any
 
 from src.utils.data.io import read_json, read_json_or, write_json
-from src.utils.data.text_matcher import find_closest
 from src.utils.log import get_logger
 
 logger = get_logger("processors")
@@ -39,27 +38,6 @@ class BaseProcessor:
 
     def save_result(self, result: Any):
         write_json(self.output_file, result)
-
-    def get_closest_value(
-        self,
-        name: str,
-        name_map: dict[str, Any],
-        threshold: float = 0.8,
-        available_names: set[str] | None = None,
-    ) -> Any:
-        """Helper to match a name against dictionary keys using fuzzy matching."""
-        if not isinstance(name_map, dict) or not name_map:
-            return 0
-
-        candidates = available_names if available_names is not None else name_map.keys()
-        matched = find_closest(name, candidates, threshold)
-        if not matched:
-            return 0
-
-        if available_names is not None:
-            available_names.remove(matched)
-
-        return name_map.get(matched, 0)
 
     def map_data(self, data_items: list[Any], owned_data: dict) -> Any:
         raise NotImplementedError
