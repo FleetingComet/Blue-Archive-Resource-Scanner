@@ -1,5 +1,6 @@
 import re
 
+from src.core.config import Config
 from src.utils.data.stat_normalization import ex_max_level
 from src.utils.ocr.student_fields import CHARACTER_FIELDS, NAME_FIELD
 from src.utils.ocr.text_util import normalize_skill_value
@@ -24,7 +25,9 @@ def map_student_data_to_character(student_data):
             # NOTE: "MAX" text resolves to this student's EX ceiling
             # (Deep Consultation level 6 for eligible students, else 5);
             # numeric reads such as "Lv.6" pass through unchanged.
-            ceiling = ex_max_level(student_data.get("id"), name)
+            ceiling = ex_max_level(
+                student_data.get("id"), name, server=Config.settings.server
+            )
             current_data[field.current_key] = normalize_skill_value(
                 student_data[field.key], ceiling
             )

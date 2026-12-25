@@ -30,7 +30,13 @@ from gui.ui import (
     show_error,
 )
 from src.constant import Screen
-from src.core.config import AppSettings, Config, TargetPlatform, apply_updates
+from src.core.config import (
+    AppSettings,
+    Config,
+    GameServer,
+    TargetPlatform,
+    apply_updates,
+)
 from src.core.paths import Path_Config
 from src.utils.cli.config_utils import load_screens_from_config
 from src.utils.hotkeys import HotkeySettings, normalize_hotkey
@@ -77,6 +83,8 @@ if sys.platform == "win32":
         0, (TargetPlatform.DESKTOP, "PC client / desktop window (Blue Archive PC app)")
     )
 
+SERVERS = [server.value for server in GameServer]
+
 
 class SettingsPage(ttk.Frame):
     def __init__(
@@ -105,6 +113,7 @@ class SettingsPage(ttk.Frame):
         self.update_data = tk.BooleanVar()
         self.debug = tk.BooleanVar()
         self.language = tk.StringVar(value=LANGUAGES[0])
+        self.server = tk.StringVar(value=SERVERS[0])
         self.stop_key = tk.StringVar(value=HotkeySettings().stop)
         self.pause_key = tk.StringVar(value=HotkeySettings().pause)
         self.local_dir = tk.StringVar()
@@ -177,6 +186,7 @@ class SettingsPage(ttk.Frame):
             self.wait,
             self.nav,
             self.language,
+            self.server,
             self.stop_key,
             self.pause_key,
             self.update_data,
@@ -429,6 +439,21 @@ class SettingsPage(ttk.Frame):
             text="Used to recognise the menu tab (en / jp / kr / zh).",
             style=MUTED,
         ).grid(row=3, column=0, columnspan=2, sticky="w", pady=(2, 0))
+        ttk.Label(card, text="Game server").grid(
+            row=4, column=0, sticky="w", pady=(10, 0)
+        )
+        ttk.Combobox(
+            card,
+            textvariable=self.server,
+            values=SERVERS,
+            state="readonly",
+            width=8,
+        ).grid(row=4, column=1, sticky="w", padx=(12, 0), pady=(10, 0))
+        ttk.Label(
+            card,
+            text="Which server the connected client belongs to.",
+            style=MUTED,
+        ).grid(row=5, column=0, columnspan=2, sticky="w", pady=(2, 0))
 
     # ------------------------------------------------------------------
     # State
@@ -461,6 +486,11 @@ class SettingsPage(ttk.Frame):
             self.debug.set(settings.debug)
             self.language.set(
                 settings.language if settings.language in LANGUAGES else LANGUAGES[0]
+            )
+            self.server.set(
+                settings.server.value
+                if settings.server.value in SERVERS
+                else SERVERS[0]
             )
             hotkeys = HotkeySettings.load()
             self.stop_key.set(hotkeys.stop)
@@ -558,6 +588,7 @@ class SettingsPage(ttk.Frame):
                 "wait_screen_nav_multiplier": nav,
                 "update_data_on_start": self.update_data.get(),
                 "language": self.language.get(),
+                "server": self.server.get(),
                 "debug": self.debug.get(),
                 "local_image_dir": self.local_dir.get().strip(),
             },
