@@ -161,6 +161,42 @@ def test_identify_icon_matches_local_artwork(path_config):
     assert match.name == "Test Item"
 
 
+def test_exact_icon_name_beats_a_better_looking_picture(path_config):
+    space = ScriptSpace.for_screen(Size(1280, 720))
+    icon_dir = path_config.local_images / "item" / "icon"
+    icon_dir.mkdir(parents=True, exist_ok=True)
+    rng = np.random.default_rng(0)
+    for icon in ("gloves", "heat_pack"):
+        blocks = rng.integers(0, 255, (8, 10, 3), dtype=np.uint8)
+        artwork = cv2.resize(blocks, (100, 80), interpolation=cv2.INTER_NEAREST)
+        assert cv2.imwrite(str(icon_dir / f"{icon}.png"), artwork)
+    path_config.items_data.write_text(
+        json.dumps(
+            [
+                {"id": 1, "name": "Sports Gloves", "icon": "gloves"},
+                {"id": 2, "name": "Heat Pack", "icon": "heat_pack"},
+            ]
+        ),
+        encoding="utf-8",
+    )
+
+    # The panel looks exactly like the heat pack.
+    region = space.locations.SearchPattern.ITEM.ICON
+    image = np.zeros((720, 1280, 3), dtype=np.uint8)
+    scaled = cv2.resize(artwork, None, fx=0.42, fy=0.42)
+    x, y = int(region.x) + 20, int(region.y) + 20
+    image[y : y + scaled.shape[0], x : x + scaled.shape[1]] = scaled
+
+    exact = identify_icon(image, space, "item", name="Sports Gloves")
+    assert exact is not None
+    assert (exact.name, exact.from_name) == ("Sports Gloves", True)
+
+    # A name that is not exact leaves the decision to the picture.
+    misread = identify_icon(image, space, "item", name="Sports Glove")
+    assert misread is not None
+    assert (misread.name, misread.from_name) == ("Heat Pack", False)
+
+
 def test_identify_icon_without_artwork_returns_none(path_config):
     space = ScriptSpace.for_screen(Size(1280, 720))
     image = np.zeros((720, 1280, 3), dtype=np.uint8)

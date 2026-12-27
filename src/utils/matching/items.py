@@ -1,9 +1,9 @@
-"""Identify an item or equipment icon from the detail panel's artwork.
+"""Identify an item or equipment icon from the detail panel.
 
-The icon is matched against ``item/icon`` or ``equipment/icon`` first, without
-any help. Only when that is not confident does OCR's name decide (fuzzy-matched
-against the icon's database name), so tier/rarity variants that share a
-silhouette still fall back to the text that read the tier number.
+A name that OCR read exactly decides at once. Otherwise the icon is matched
+against the ``item/icon`` or ``equipment/icon`` artwork, and only when that is
+not confident does the closest database name decide, so tier/rarity variants
+that share a silhouette still fall back to the text that read the tier number.
 """
 
 from dataclasses import dataclass
@@ -77,9 +77,10 @@ def identify_icon(
 ) -> IconMatch | None:
     """Match the detail-panel icon in ``image``.
 
-    ``kind`` selects the icon collection (``item`` or ``equipment``). The
-    picture is tried first; ``name`` is the OCR hint used only when it is not
-    confident. Returns None when neither can decide.
+    ``kind`` selects the icon collection (``item`` or ``equipment``). ``name``
+    is the OCR text: an exact database name decides at once. Otherwise the
+    picture is tried, then the closest name. Returns None when neither can
+    decide.
     """
     if image is None or not hasattr(image, "shape") or kind not in _KINDS:
         return None
@@ -88,6 +89,14 @@ def identify_icon(
     if not rows:
         return None
     names_by_icon = {row["icon"]: row.get("name") for row in rows}
+    icons_by_name: dict[str, list[str]] = {}
+    for row in rows:
+        icons_by_name.setdefault(row.get("name") or "", []).append(row["icon"])
+
+    # The picture can rate a wrong icon higher: a "Sports Gloves" screenshot
+    # scored 0.933 as "Heat Pack" and 0.905 as itself.
+    if name and name in icons_by_name:
+        return IconMatch(icons_by_name[name][0], name, 0.0, 0.0, from_name=True)
 
     region_name = _KINDS[kind]
     region = getattr(space.locations.SearchPattern, region_name).ICON
@@ -112,10 +121,7 @@ def identify_icon(
             margin=found.margin,
         )
 
-    # The picture was not sure enough: let the OCR name decide.
-    icons_by_name: dict[str, list[str]] = {}
-    for row in rows:
-        icons_by_name.setdefault(row.get("name") or "", []).append(row["icon"])
+    # The picture was not sure enough: let the closest name decide.
     icons = closest_key(name, icons_by_name, name_threshold)
     if icons:
         icon = icons[0]

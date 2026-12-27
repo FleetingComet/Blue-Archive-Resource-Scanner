@@ -5,7 +5,7 @@ OCR reads text. Matching reads pictures. It answers a different question:
 coloured type badges.
 
 It is used as a second opinion, not a replacement, but the picture is asked
-first:
+first, unless OCR read an item or equipment name exactly:
 
 - Matching compares the picture against every known artwork.
 - If it is confident, its answer wins, even when OCR read a different name.
@@ -95,6 +95,7 @@ print(types.bullet_type, types.armor_type)
   to every student whose row fits the badges and rank them by how many badges
   agree (a row that fits beats a closer spelling). A misread badge never loses
   the name's answer: if no row fits, the name's list is used unchanged.
+  `identify_icon` uses an exact database name at once, without the picture.
 - `kind` for `identify_icon` is `"item"` or `"equipment"`.
 
 `identify_student` always returns a `StudentMatch`: `student_id` is None when
