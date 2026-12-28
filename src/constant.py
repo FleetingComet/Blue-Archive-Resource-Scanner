@@ -1,7 +1,6 @@
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from enum import StrEnum
-from pathlib import Path
 from typing import TYPE_CHECKING
 
 from src.core.area import Size
@@ -192,10 +191,12 @@ SCRIPT_SIZE: Size = Size(1280, 720)
 # tapping Next forever. There are far fewer students than this.
 MAX_STUDENT_CAPTURES = 500
 
+# Menu-tab buttons, as paths relative to assets/images/templates/ (see
+# src/utils/matching/templates.py for per-server resolution).
 TEMPLATE_BUTTONS = {
-    "menu_students": Path("assets/images/templates/Icons/student_page.png"),
-    "menu_equipment": Path("assets/images/templates/Icons/equipment_page.png"),
-    "menu_items": Path("assets/images/templates/Icons/item_page.png"),
+    "menu_students": "buttons/menu_students.png",
+    "menu_equipment": "buttons/menu_equipment.png",
+    "menu_items": "buttons/menu_items.png",
 }
 
 MENU_TAB_KEYWORDS: dict[str, tuple[str, ...]] = {

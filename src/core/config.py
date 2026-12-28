@@ -23,8 +23,7 @@ class OCREngine(str, Enum):
 class GameServer(str, Enum):
     GLOBAL = "global"
     JP = "jp"
-    KR = "kr"
-    ZH = "zh"
+    CN = "cn"
 
 
 class AppSettings(BaseModel):

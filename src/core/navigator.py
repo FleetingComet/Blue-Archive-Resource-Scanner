@@ -3,14 +3,13 @@ from dataclasses import dataclass
 from src.constant import KNOWN_SCREENS, MENU_TAB_KEYWORDS, TEMPLATE_BUTTONS, Screen
 from src.core.area import Location, Region
 from src.core.config import Config
-from src.core.paths import Path_Config
 from src.enums.extraction_mode import ExtractionMode
 from src.locations.space import ScriptSpace
 from src.utils.data.text_matcher import find_closest
 from src.utils.device.interfaces import DeviceController
 from src.utils.log import get_logger
+from src.utils.matching import templates
 from src.utils.ocr.extract import crop_image
-from src.utils.ocr.matchers import find_template_location
 from src.utils.ocr.ocr_helper import extract_text
 from src.utils.ocr.preprocessor import preprocess_image_for_ocr
 from src.utils.wait_utils import wait, wait_until
@@ -55,31 +54,94 @@ class ScreenNavigator:
         if image is None:
             return None
 
+        # A real dialog is in the way (the menu tab panel has the same
+        # close glyph/symbol, hence the guard): dismiss it, then re-read the
+        # screen underneath instead of the blocked one.
+        if (
+            self.is_dialog_open(image)
+            and not self._menu_tab_title_visible(image)
+            and self.dismiss_dialog()
+        ):
+            image = self._get_screenshot()
+            if image is None:
+                return None
+
+        detected = self._identify_screen_by_title(image)
+        if detected is not None:
+            return detected
+
         text = self._ocr_region(image, self.space.locations.EntryPointTitles.PAGE)
         first_word = text.split()[0] if text.split() else ""
         matched = find_closest(first_word, self.KNOWN_SCREENS)
         detected = Screen(matched) if matched else None
         logger.debug(
-            f"[dim]identify_screen: raw={text!r} -> matched={detected!r}[/dim]"
+            f"[dim]identify_screen: OCR fallback raw={text!r} -> matched={detected!r}[/dim]"
+        )
+        return detected
+
+    def _identify_screen_by_title(self, image) -> Screen | None:
+        """Page-title templates first; None leaves the caller to OCR."""
+        crop = crop_image(
+            image, self.space.locations.EntryPointTitles.PAGE, self.space.transform
+        )
+        candidates = {
+            screen: f"screens/{screen.value.lower()}.png"
+            for screen in self.KNOWN_SCREENS
+        }
+        result = templates.best_of(crop, candidates, scale=self.space.transform.scale)
+        if result is None:
+            # The list and detail titles are near-identical (one letter in
+            # global, the same word in JP), so best_of leaves this family
+            # undecided. The student-list subheader bar separates them.
+            title = templates.score(
+                crop, candidates[Screen.STUDENTS], scale=self.space.transform.scale
+            )
+            if title.score >= 0.6:
+                return self._students_family_screen(image, title.score)
+            return None
+        detected, score, runner_up = result
+        logger.debug(
+            f"[dim]identify_screen: title template {detected!r} "
+            f"score={score:.3f} runner_up={runner_up:.3f}[/dim]"
+        )
+        if detected is Screen.STUDENTS:
+            return self._students_family_screen(image, score)
+        return detected
+
+    def _students_family_screen(self, image, title_score: float) -> Screen:
+        """Students list vs student detail, by the list subheader bar."""
+        has_list_bar = templates.check(
+            image,
+            "screens/students_list.png",
+            scale=self.space.transform.scale,
+            threshold=0.8,
+        )
+        detected = Screen.STUDENTS if has_list_bar else Screen.STUDENT
+        logger.debug(
+            f"[dim]identify_screen: student family title={title_score:.3f} "
+            f"list_bar={has_list_bar} -> {detected!r}[/dim]"
         )
         return detected
 
     def _check_asset_in_region(
         self, region: Region, asset_name: str, threshold: float
     ) -> bool:
-        """Generic helper for template matching in a specific region."""
+        """Generic helper for template matching in a specific region.
+
+        ``asset_name`` is a template path relative to
+        ``assets/images/templates/`` (resolved per server, see
+        ``src/utils/matching/templates.py``).
+        """
         img = self._get_screenshot()
         if img is None:
             return False
 
-        crop = crop_image(img, region, self.space.transform)
-        asset_path = Path_Config.IMAGES_DIR / f"{asset_name}.png"
-
-        return (
-            find_template_location(
-                crop, asset_path, threshold, scale=self.space.transform.scale
-            )
-            is not None
+        return templates.check_in_region(
+            img,
+            asset_name,
+            region,
+            self.space.transform,
+            threshold=threshold,
         )
 
     def at_home(self) -> bool:
@@ -88,7 +150,7 @@ class ScreenNavigator:
         Returns True if the menu button is detected.
         """
         return self._check_asset_in_region(
-            self.space.locations.Home.MENU_REGION, "menu_button", 0.65
+            self.space.locations.Home.MENU_REGION, "buttons/menu.png", 0.65
         )
 
     def at_page(self) -> bool:
@@ -97,7 +159,7 @@ class ScreenNavigator:
         Returns True if the home button is detected.
         """
         return self._check_asset_in_region(
-            self.space.locations.Page.MENU_REGION, "home_button", 0.8
+            self.space.locations.Page.MENU_REGION, "buttons/home.png", 0.8
         )
 
     def ensure_at_home(self) -> NavigationResult:
@@ -109,11 +171,14 @@ class ScreenNavigator:
             return NavigationResult(success=True, screen_detected="Home")
 
         button = self.determine_button("home")
+        if button is None:
+            return NavigationResult(success=False, error_msg="No home button location")
 
         max_attempts = 10
 
         for attempt in range(max_attempts):
-            self.device.tap(int(button.random_point().x), int(button.random_point().y))
+            point = button.random_point()
+            self.device.tap(int(point.x), int(point.y))
             wait(2.0, nav=True)
 
             # if wait_until(self.at_home, timeout=5.0, nav=True):
@@ -186,9 +251,9 @@ class ScreenNavigator:
             if image is None:
                 return None
 
-            matched = find_template_location(
+            matched = templates.find(
                 image,
-                Path_Config.PROJECT_ROOT / TEMPLATE_BUTTONS[location],
+                TEMPLATE_BUTTONS[location],
                 threshold=0.8,
                 scale=self.space.transform.scale,
             )
@@ -206,7 +271,7 @@ class ScreenNavigator:
         """
         Tap the menu tab button to open the menu tab.
         """
-        button: Region = self.determine_button("menu")
+        button: Region | None = self.determine_button("menu")
         if button:
             point = button.random_point(2)
             self.device.tap(int(point.x), int(point.y))
@@ -222,13 +287,76 @@ class ScreenNavigator:
         if image is None:
             return False
 
+        if self._menu_tab_title_visible(image):
+            logger.debug("is_menu_tab_open: title template matched -> True")
+            return True
+
         text = self._ocr_region(
             image, self.space.locations.EntryPointTitles.MENU_TAB
         ).lower()
-        keywords = MENU_TAB_KEYWORDS[Config.settings.language]
+        keywords = MENU_TAB_KEYWORDS.get(Config.settings.language, ())
         is_open = any(kw in text for kw in keywords)
-        logger.debug(f"is_menu_tab_open: text={text!r} -> {is_open}")
+        logger.debug(f"is_menu_tab_open: OCR fallback text={text!r} -> {is_open}")
         return is_open
+
+    def _menu_tab_title_visible(self, image) -> bool:
+        """Menu tab title template anywhere in ``image``.
+
+        Whole-screen because the panel's height (and so its title's
+        position) varies with its contents.
+        """
+        return templates.check(
+            image,
+            "menu_tab_open.png",
+            scale=self.space.transform.scale,
+            threshold=0.8,
+        )
+
+    def _find_dialog_close(self, image) -> Region | None:
+        """The dialog close glyph in ``image``, in device pixels."""
+        return templates.find(
+            image,
+            "dialog_close.png",
+            scale=self.space.transform.scale,
+            threshold=0.8,
+        )
+
+    def is_dialog_open(self, image=None) -> bool:
+        """Whether a dialog's close glyph is on screen."""
+        if image is None:
+            image = self._get_screenshot()
+        if image is None:
+            return False
+        return self._find_dialog_close(image) is not None
+
+    def dismiss_dialog(self, max_attempts: int = 2) -> bool:
+        """Tap the dialog close glyph until no dialog remains.
+
+        The tap point is the matched glyph region's jittered centre
+        (``Region.random_point``), never the exact centre, so repeated
+        dismissals do not land on one identical pixel. The menu tab
+        panel carries the same glyph: when it is open this is a no-op,
+        because closing it is menu-state handling, not dialog dismissal.
+        """
+        for _ in range(max_attempts):
+            image = self._get_screenshot()
+            if image is None:
+                return False
+            if self._menu_tab_title_visible(image):
+                logger.debug("dismiss_dialog: menu tab open, not a dialog")
+                return False
+            matched = self._find_dialog_close(image)
+            if matched is None:
+                return True
+
+            point = self.space.transform.to_script_region(matched).random_point()
+            logger.debug(f"dismiss_dialog: tapping close glyph at {point}")
+            self.device.tap(int(point.x), int(point.y))
+            wait(1.0, nav=True)
+
+            if not self.is_dialog_open():
+                return True
+        return False
 
     def determine_button(self, name: str) -> Region | None:
         return self.BUTTON_MAP.get(name)

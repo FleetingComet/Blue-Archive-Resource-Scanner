@@ -4,16 +4,15 @@ from src.constant import Screen
 from src.core.area import Region
 from src.core.config import Config
 from src.core.image import crop_image
-from src.core.paths import Path_Config
 from src.core.script_transform import ScriptTransform
 from src.enums.extraction_mode import ExtractionMode
 from src.locations.space import ScriptSpace
 from src.utils.data.text_matcher import find_closest
 from src.utils.log import get_logger
+from src.utils.matching.templates import find as find_template
 from src.utils.ocr.color_util import (
     retain_colors,
 )
-from src.utils.ocr.matchers import find_template_location
 from src.utils.ocr.ocr_helper import extract_text, extract_text_talent
 from src.utils.ocr.preprocessor import preprocess_image_for_ocr
 from src.utils.ocr.star_util import count_blue_stars_adaptive, count_stars
@@ -78,10 +77,7 @@ def _read_talent(crop_img: np.ndarray, transform: ScriptTransform):
 
 def _read_skill_level(crop_img: np.ndarray, transform: ScriptTransform):
     """SKILL_LEVEL: the "MAX" template first, then the text (which may say MAX)."""
-    template_path = Path_Config.TEMPLATES_DIR / "max.png"
-    matched = find_template_location(
-        crop_img, template_path, threshold=0.78, scale=transform.scale
-    )
+    matched = find_template(crop_img, "max.png", threshold=0.78, scale=transform.scale)
     if matched is not None:
         return "MAX"
     return _read_text(crop_img, ExtractionMode.SKILL_LEVEL)

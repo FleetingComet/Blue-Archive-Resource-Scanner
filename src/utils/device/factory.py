@@ -1,6 +1,6 @@
 import sys
 
-from src.core.config import AppSettings, TargetPlatform
+from src.core.config import AppSettings, Config, GameServer, TargetPlatform
 from src.utils.device.adb.adb_device import ADBDevice
 from src.utils.device.interfaces import DeviceController
 from src.utils.log import get_logger
@@ -26,7 +26,15 @@ def create_device(settings: AppSettings) -> DeviceController:
         from src.utils.device.desktop.desktop_device import DesktopDevice
 
         logger.info("Desktop mode selected.")
-        return DesktopDevice()
+        try:
+            server = GameServer(Config.settings.server)
+        except ValueError:
+            server = GameServer.GLOBAL
+        finally:
+            window_name = "ブルーアーカイブ" if server == GameServer.JP else None
+            logger.info(f"Window Name: {window_name}")
+        # TODO: restructure this window selector to be dynamic
+        return DesktopDevice(window_name=window_name)
     if platform_ in (TargetPlatform.EMULATOR.value, TargetPlatform.DEVICE.value):
         if not settings.adb_serial:
             raise ValueError(
