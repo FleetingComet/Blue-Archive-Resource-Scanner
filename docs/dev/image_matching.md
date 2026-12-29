@@ -8,7 +8,9 @@ It is used as a second opinion, not a replacement, but the picture is asked
 first:
 
 - Matching compares the picture against every known artwork.
-- If it is confident, its answer wins, even when OCR read a different name.
+- If it is confident, its answer wins, even when OCR read a different name. A
+  student name that OCR read exactly needs a much clearer picture to overrule it
+  (`OVERRULE_SCORE`, `OVERRULE_MARGIN`), as the portrait may still be loading.
 - If it is not sure (low score, or two pictures almost identical), the OCR
   name decides by fuzzy-matching it against the database.
 - If neither can decide, the student match comes back with no id (and the

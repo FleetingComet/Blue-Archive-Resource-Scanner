@@ -27,6 +27,10 @@ SCALE_STEP = 0.05
 # Scores below this (or a winner too close to the runner-up) fall back to OCR.
 MIN_SCORE = 0.6
 MIN_MARGIN = 0.05
+# What a picture needs to overrule a name that OCR read exactly: a portrait that
+# is still loading can look like another student.
+OVERRULE_SCORE = 0.8
+OVERRULE_MARGIN = 0.15
 # How well the OCR name must match a database name to be trusted.
 NAME_THRESHOLD = 0.6
 
@@ -193,6 +197,11 @@ def identify_student(
         return fallback
 
     by_name, meta_by_id = _student_index()
+
+    # A name shared by several ids still needs the picture to tell them apart.
+    if len(by_name.get(name or "", [])) == 1:
+        threshold = max(threshold, OVERRULE_SCORE)
+        margin = max(margin, OVERRULE_MARGIN)
 
     by_image = _identify_by_image(roi, list(meta_by_id), space.transform.scale)
     if by_image is not None:

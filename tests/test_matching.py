@@ -220,6 +220,30 @@ def test_student_picture_wins_over_a_wrong_name(path_config):
     assert not match.from_name
 
 
+@pytest.mark.parametrize(
+    ("name", "score", "expected"),
+    [
+        ("Hina", 0.7, 10004),  # exact name: a fairly good picture is not enough
+        ("Hina", 0.9, 10033),  # exact name: a very clear picture still wins
+        ("Hinq", 0.7, 10033),  # misread name: the usual limits apply
+    ],
+)
+def test_exact_name_needs_a_clear_picture_to_be_overruled(
+    path_config, monkeypatch, name, score, expected
+):
+    space = ScriptSpace.for_screen(Size(1280, 720))
+    _students_db(
+        path_config, [{"id": 10004, "name": "Hina"}, {"id": 10033, "name": "Wakamo"}]
+    )
+    monkeypatch.setattr(
+        "src.utils.matching.students._identify_by_image",
+        lambda *_: (score, 10033, score - 0.2),
+    )
+    image = np.zeros((720, 1280, 3), dtype=np.uint8)
+
+    assert identify_student(image, space, name=name).student_id == expected
+
+
 def test_picture_contradicted_by_badges_is_not_trusted(path_config):
     """A portrait match that disagrees with the badge colours is dropped."""
     space = ScriptSpace.for_screen(Size(1280, 720))
