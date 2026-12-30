@@ -57,6 +57,31 @@ failure. Declared on the screen's **Screen graph** entry.
 The processor a successfully scanned screen feeds, run after scanning.
 Declared on the screen's **Screen graph** entry.
 
+**Student**:
+A unit you pull, own, and raise in the game. The same girl can be more
+than one **Student**: Azusa in her normal outfit and Azusa in a swimsuit
+outfit are two **Students**.
+_Avoid_: character
+
+**Form**:
+One of the two linked rows for the same **Student**, as in the dual-form
+case Hoshino (Armed) (ids 10098 and 10099). Both rows are one owned
+**Student**, shown in one slot in the game like a costume - never two
+**Scanned characters**.
+_Avoid_: style, alternate form
+
+**Variant**:
+A second **Student** of the same girl with a new outfit and new skills,
+like Azusa (Swimsuit) or Azusa (Racing) next to Azusa. A **Variant** has
+its own name, stats, and skills, and you pull and raise it apart from the
+base **Student**. Players often call a **Variant** an **Alt**.
+_Avoid_: alternate style, form
+
+**Scanned character**:
+One **Student** as read by this scanner in one scan. It may have a name
+and no id yet.
+_Avoid_: scanned student
+
 **Deep Consultation level**:
 An EX skill level above 5, reachable only by eligible students through
 Deep Consultation.
