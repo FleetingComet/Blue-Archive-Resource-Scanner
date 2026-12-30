@@ -46,6 +46,7 @@ class MidokuniRosterExporter:
         }
 
         self.output_file = Path_Config.OUTPUT_DIR / output_filename
+
     def to_base66(self, n: int) -> str:
         """Encodes a non-negative integer into a Base66 string."""
         if n == 0:

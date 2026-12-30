@@ -11,6 +11,7 @@ from functools import partial
 
 import numpy as np
 
+from src.core.config import current_server
 from src.core.image import crop_image
 from src.core.paths import Path_Config
 from src.utils.data.game_tables import read_table
@@ -89,14 +90,18 @@ def identify_icon(
     if not rows:
         return None
     names_by_icon = {row["icon"]: row.get("name") for row in rows}
+    # Names are keyed by the configured server's name: OCR text comes off
+    # that server's client (English fallback when a row has no such name).
+    server = current_server()
     icons_by_name: dict[str, list[str]] = {}
     for row in rows:
-        icons_by_name.setdefault(row.get("name") or "", []).append(row["icon"])
+        icons_by_name.setdefault(server.name_of(row), []).append(row["icon"])
 
     # The picture can rate a wrong icon higher: a "Sports Gloves" screenshot
     # scored 0.933 as "Heat Pack" and 0.905 as itself.
     if name and name in icons_by_name:
-        return IconMatch(icons_by_name[name][0], name, 0.0, 0.0, from_name=True)
+        icon = icons_by_name[name][0]
+        return IconMatch(icon, names_by_icon.get(icon), 0.0, 0.0, from_name=True)
 
     region_name = _KINDS[kind]
     region = getattr(space.locations.SearchPattern, region_name).ICON

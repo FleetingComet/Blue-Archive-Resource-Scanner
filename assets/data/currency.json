@@ -4,195 +4,251 @@
         "rarity": "N",
         "icon": "currency_icon_gold",
         "name": "Credit Points",
-        "desc": "Credit Points are kept on Sensei's card and can be used like cash."
+        "desc": "Credit Points are kept on Sensei's card and can be used like cash.",
+        "name_jp": "クレジットポイント",
+        "name_cn": "信用积分"
     },
     {
         "id": 2,
         "rarity": "N",
         "icon": "currency_icon_gem",
         "name": "Pyroxenes",
-        "desc": "These mystical gems can be purchased with Sensei's credit card. Trade them for various products."
+        "desc": "These mystical gems can be purchased with Sensei's credit card. Trade them for various products.",
+        "name_jp": "青輝石",
+        "name_cn": "青辉石"
     },
     {
         "id": 3,
         "rarity": "N",
         "icon": "currency_icon_gem",
         "name": "Pyroxenes",
-        "desc": "These mystical gems can be purchased with Sensei's credit card. Trade them for various products."
+        "desc": "These mystical gems can be purchased with Sensei's credit card. Trade them for various products.",
+        "name_jp": "青輝石",
+        "name_cn": "青辉石"
     },
     {
         "id": 4,
         "rarity": "N",
         "icon": "currency_icon_gem",
         "name": "Pyroxenes",
-        "desc": "These mystical gems can be purchased with Sensei's credit card. Use them to purchase various products."
+        "desc": "These mystical gems can be purchased with Sensei's credit card. Use them to purchase various products.",
+        "name_jp": "青輝石",
+        "name_cn": "青辉石"
     },
     {
         "id": 5,
         "rarity": "N",
         "icon": "currency_icon_ap",
         "name": "AP",
-        "desc": "Sensei's vigor level. It is depleted when you perform certain actions."
+        "desc": "Sensei's vigor level. It is depleted when you perform certain actions.",
+        "name_jp": "AP",
+        "name_cn": "行动点"
     },
     {
         "id": 6,
         "rarity": "N",
         "icon": "currency_icon_academyticket",
         "name": "Lesson Ticket",
-        "desc": "A ticket used to visit various areas while carrying out your schedule."
+        "desc": "A ticket used to visit various areas while carrying out your schedule.",
+        "name_jp": "スケジュールチケット",
+        "name_cn": "日程券"
     },
     {
         "id": 7,
         "rarity": "N",
         "icon": "currency_icon_arenaticket",
         "name": "Tactical Challenge Ticket",
-        "desc": "A ticket to engage in a Tactical Challenge."
+        "desc": "A ticket to engage in a Tactical Challenge.",
+        "name_jp": "戦術対抗戦チケット",
+        "name_cn": "战术对抗赛挑战券"
     },
     {
         "id": 8,
         "rarity": "N",
         "icon": "currency_icon_raidticket",
         "name": "Total Assault Ticket",
-        "desc": "A ticket to engage in a Total Assault."
+        "desc": "A ticket to engage in a Total Assault.",
+        "name_jp": "総力戦チケット",
+        "name_cn": "总力战挑战券"
     },
     {
         "id": 9,
         "rarity": "N",
         "icon": "currency_icon_chaseraticket",
         "name": "Bounty (Road) Ticket",
-        "desc": "A ticket to participate in a Bounty."
+        "desc": "A ticket to participate in a Bounty.",
+        "name_jp": "指名手配（市街地戦）チケット",
+        "name_cn": "悬赏通缉\n（街区战）挑战券"
     },
     {
         "id": 10,
         "rarity": "N",
         "icon": "",
         "name": "Item Retrieval Ticket",
-        "desc": "An entry ticket for Commissions."
+        "desc": "An entry ticket for Commissions.",
+        "name_jp": "クレジット回収チケット",
+        "name_cn": "信用回收挑战券"
     },
     {
         "id": 11,
         "rarity": "N",
         "icon": "",
         "name": "Base Defense Ticket",
-        "desc": "An entry ticket for Commissions."
+        "desc": "An entry ticket for Commissions.",
+        "name_jp": "拠点防衛チケット",
+        "name_cn": "据点防御挑战券"
     },
     {
         "id": 12,
         "rarity": "N",
         "icon": "currency_icon_chaserbticket",
         "name": "Bounty (Desert) Ticket",
-        "desc": "A ticket to participate in a Bounty."
+        "desc": "A ticket to participate in a Bounty.",
+        "name_jp": "指名手配（屋外戦）チケット",
+        "name_cn": "悬赏通缉\n（野外战）挑战券"
     },
     {
         "id": 13,
         "rarity": "N",
         "icon": "currency_icon_chasercticket",
         "name": "Bounty (Classroom) Ticket",
-        "desc": "A ticket to participate in a Bounty."
+        "desc": "A ticket to participate in a Bounty.",
+        "name_jp": "指名手配（屋内戦）チケット",
+        "name_cn": "悬赏通缉\n（室内战）挑战券"
     },
     {
         "id": 14,
         "rarity": "N",
         "icon": "currency_icon_schoolaticket",
         "name": "Scrimmage (Trinity) Ticket",
-        "desc": "A ticket to participate in a Scrimmage."
+        "desc": "A ticket to participate in a Scrimmage.",
+        "name_jp": "学園交流会（トリニティ）チケット",
+        "name_cn": "学院交流会\n（崔尼蒂）挑战券"
     },
     {
         "id": 15,
         "rarity": "N",
         "icon": "currency_icon_schoolbticket",
         "name": "Scrimmage (Gehenna) Ticket",
-        "desc": "A ticket to participate in a Scrimmage."
+        "desc": "A ticket to participate in a Scrimmage.",
+        "name_jp": "学園交流会（ゲヘナ）チケット",
+        "name_cn": "学院交流会\n（歌赫娜）挑战券"
     },
     {
         "id": 16,
         "rarity": "N",
         "icon": "currency_icon_schoolcticket",
         "name": "Scrimmage (Millennium) Ticket",
-        "desc": "A ticket to participate in a Scrimmage."
+        "desc": "A ticket to participate in a Scrimmage.",
+        "name_jp": "学園交流会（ミレニアム）チケット",
+        "name_cn": "学院交流会\n（千禧年）挑战券"
     },
     {
         "id": 17,
         "rarity": "N",
         "icon": "currency_icon_timeattackticket",
         "name": "Drill Ticket",
-        "desc": "A ticket to participate in the Joint Firing Drill."
+        "desc": "A ticket to participate in the Joint Firing Drill.",
+        "name_jp": "演習チケット",
+        "name_cn": "战术测试挑战券"
     },
     {
         "id": 18,
         "rarity": "N",
         "icon": "currency_icon_mastercoin",
         "name": "Expert Permit",
-        "desc": "A certificate that can only be obtained after gaining enough experience. Can be exchanged for various items."
+        "desc": "A certificate that can only be obtained after gaining enough experience. Can be exchanged for various items.",
+        "name_jp": "熟達証書",
+        "name_cn": "熟练证书"
     },
     {
         "id": 19,
         "rarity": "N",
         "icon": "currency_icon_worldraidcommonticket",
         "name": "Allied Operation Ticket",
-        "desc": "A ticket to participate in an Allied Operation."
+        "desc": "A ticket to participate in an Allied Operation.",
+        "name_jp": "連合作戦チケット",
+        "name_cn": "联合行动挑战券"
     },
     {
         "id": 20,
         "rarity": "N",
         "icon": "currency_icon_worldraidcommonticket",
         "name": "Allied Operation Ticket ω",
-        "desc": "A ticket to participate in a specific Allied Operation."
+        "desc": "A ticket to participate in a specific Allied Operation.",
+        "name_jp": "連合作戦チケットω",
+        "name_cn": "联合行动挑战券 ω"
     },
     {
         "id": 21,
         "rarity": "N",
         "icon": "currency_icon_worldraidcommonticket",
         "name": "Allied Operation Ticket ψ ",
-        "desc": "A ticket to participate in a specific Allied Operation."
+        "desc": "A ticket to participate in a specific Allied Operation.",
+        "name_jp": "連合作戦チケットψ",
+        "name_cn": "联合行动挑战券 ψ"
     },
     {
         "id": 22,
         "rarity": "N",
         "icon": "currency_icon_chasertotalticket",
         "name": "Bounty Ticket",
-        "desc": "A ticket to participate in a Bounty."
+        "desc": "A ticket to participate in a Bounty.",
+        "name_jp": "指名手配チケット",
+        "name_cn": "悬赏通缉挑战券"
     },
     {
         "id": 23,
         "rarity": "N",
         "icon": "currency_icon_schooltotalticket",
         "name": "Scrimmage Ticket",
-        "desc": "A ticket to participate in a Scrimmage."
+        "desc": "A ticket to participate in a Scrimmage.",
+        "name_jp": "学園交流会チケット",
+        "name_cn": "学院交流会挑战券"
     },
     {
         "id": 24,
         "rarity": "N",
         "icon": "currency_icon_eliminateraidticketa",
         "name": "Grand Assault (Light Armor) Ticket",
-        "desc": "A ticket to participate in a Grand Assault (Light Armor)."
+        "desc": "A ticket to participate in a Grand Assault (Light Armor).",
+        "name_jp": "大決戦（軽装備）チケット",
+        "name_cn": "大决战（轻装甲）挑战券"
     },
     {
         "id": 25,
         "rarity": "N",
         "icon": "currency_icon_eliminateraidticketb",
         "name": "Grand Assault (Heavy Armor) Ticket",
-        "desc": "A ticket to participate in a Grand Assault (Heavy Armor)."
+        "desc": "A ticket to participate in a Grand Assault (Heavy Armor).",
+        "name_jp": "大決戦（重装甲）チケット",
+        "name_cn": "大决战（重装甲）挑战券"
     },
     {
         "id": 26,
         "rarity": "N",
         "icon": "currency_icon_eliminateraidticketc",
         "name": "Grand Assault (Special Armor) Ticket",
-        "desc": "A ticket to participate in a Grand Assault (Special Armor)."
+        "desc": "A ticket to participate in a Grand Assault (Special Armor).",
+        "name_jp": "大決戦（特殊装甲）チケット",
+        "name_cn": "大决战（特殊装甲）挑战券"
     },
     {
         "id": 28,
         "rarity": "N",
         "icon": "currency_icon_cafestudentinvite_1",
         "name": "Cafe No.1 Invitation",
-        "desc": "A ticket you can use to invite a student to Cafe No.1."
+        "desc": "A ticket you can use to invite a student to Cafe No.1.",
+        "name_jp": "1号店の招待券",
+        "name_cn": "1号店招待券"
     },
     {
         "id": 29,
         "rarity": "N",
         "icon": "currency_icon_cafestudentinvite_2",
         "name": "Cafe No.2 Invitation",
-        "desc": "A ticket you can use to invite a student to Cafe No.2."
+        "desc": "A ticket you can use to invite a student to Cafe No.2.",
+        "name_jp": "2号店の招待券",
+        "name_cn": "2号店招待券"
     }
 ]

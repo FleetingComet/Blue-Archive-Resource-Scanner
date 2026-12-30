@@ -25,6 +25,42 @@ class GameServer(str, Enum):
     JP = "jp"
     CN = "cn"
 
+    @classmethod
+    def parse(cls, value: Any) -> "GameServer":
+        """The server for a raw setting value, GLOBAL when it is not one."""
+        try:
+            return cls(value)
+        except (TypeError, ValueError):
+            return cls.GLOBAL
+
+    @property
+    def name_field(self) -> str:
+        """Database field holding this server's name."""
+        return {
+            GameServer.GLOBAL: "name",
+            GameServer.JP: "name_jp",
+            GameServer.CN: "name_cn",
+        }[self]
+
+    @property
+    def window_title(self) -> str:
+        """Title of this server's desktop (PC client) window."""
+        return {
+            GameServer.GLOBAL: "Blue Archive",
+            GameServer.JP: "ブルーアーカイブ",
+            GameServer.CN: "蔚蓝档案",
+        }[self]
+
+    def name_of(self, source: Any) -> str:
+        """This server's name for a database row/object, English as fallback."""
+
+        def get(key: str) -> Any:
+            if isinstance(source, dict):
+                return source.get(key)
+            return getattr(source, key, None)
+
+        return get(self.name_field) or get("name") or ""
+
 
 class AppSettings(BaseModel):
     """User-adjustable settings saved in config/settings.json"""
@@ -131,3 +167,8 @@ class ConfigManager:
 
 # Global instance
 Config = ConfigManager.get()
+
+
+def current_server() -> GameServer:
+    """The configured server (parsed, so a raw string setting still works)."""
+    return GameServer.parse(Config.settings.server)

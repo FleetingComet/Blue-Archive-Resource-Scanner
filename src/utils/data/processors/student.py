@@ -1,3 +1,4 @@
+from src.core.config import current_server
 from src.core.paths import Path_Config
 from src.utils.data.processors.base import BaseProcessor
 from src.utils.data.shapes import Student
@@ -24,8 +25,10 @@ class StudentProcessor(BaseProcessor):
         return name_to_id.get(matched_name, "N/A") if matched_name else "N/A"
 
     def map_data(self, students: list[Student], owned_data: dict) -> dict:
-        # Build O(1) lookup map
-        name_to_id = {s.name: str(s.id) for s in students}
+        # Build O(1) lookup map. Scanned names are read off the configured
+        # server's client, so key by that server's name (English fallback).
+        server = current_server()
+        name_to_id = {server.name_of(s): str(s.id) for s in students}
 
         mapped = {"characters": []}
         for char in owned_data.get("characters", []):

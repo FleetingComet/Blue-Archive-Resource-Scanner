@@ -5,7 +5,9 @@
         "rarity": "N",
         "tier": 0,
         "icon": "equipment_icon_exp_0",
-        "name": "Lesser Enhancement Stone"
+        "name": "Lesser Enhancement Stone",
+        "name_jp": "初級強化珠",
+        "name_cn": "初级强化珠"
     },
     {
         "id": 2,
@@ -13,7 +15,9 @@
         "rarity": "R",
         "tier": 0,
         "icon": "equipment_icon_exp_1",
-        "name": "Normal Enhancement Stone"
+        "name": "Normal Enhancement Stone",
+        "name_jp": "中級強化珠",
+        "name_cn": "中级强化珠"
     },
     {
         "id": 3,
@@ -21,7 +25,9 @@
         "rarity": "SR",
         "tier": 0,
         "icon": "equipment_icon_exp_2",
-        "name": "Advanced Enhancement Stone"
+        "name": "Advanced Enhancement Stone",
+        "name_jp": "上級強化珠",
+        "name_cn": "高级强化珠"
     },
     {
         "id": 4,
@@ -29,7 +35,9 @@
         "rarity": "SSR",
         "tier": 0,
         "icon": "equipment_icon_exp_3",
-        "name": "Superior Enhancement Stone"
+        "name": "Superior Enhancement Stone",
+        "name_jp": "最上級強化珠",
+        "name_cn": "特级强化珠"
     },
     {
         "id": 10,
@@ -37,7 +45,9 @@
         "rarity": "N",
         "tier": 0,
         "icon": "equipment_icon_weaponexpgrowtha_0",
-        "name": "Rusty Spring"
+        "name": "Rusty Spring",
+        "name_jp": "錆びたスプリング",
+        "name_cn": "生锈的弹簧"
     },
     {
         "id": 11,
@@ -45,7 +55,9 @@
         "rarity": "R",
         "tier": 0,
         "icon": "equipment_icon_weaponexpgrowtha_1",
-        "name": "Intact Spring"
+        "name": "Intact Spring",
+        "name_jp": "普通のスプリング",
+        "name_cn": "完整的弹簧"
     },
     {
         "id": 12,
@@ -53,7 +65,9 @@
         "rarity": "SR",
         "tier": 0,
         "icon": "equipment_icon_weaponexpgrowtha_2",
-        "name": "Chromium Spring"
+        "name": "Chromium Spring",
+        "name_jp": "クロムスプリング",
+        "name_cn": "铬合金弹簧"
     },
     {
         "id": 13,
@@ -61,7 +75,9 @@
         "rarity": "SSR",
         "tier": 0,
         "icon": "equipment_icon_weaponexpgrowtha_3",
-        "name": "Titanium Spring"
+        "name": "Titanium Spring",
+        "name_jp": "チタンスプリング",
+        "name_cn": "钛合金弹簧"
     },
     {
         "id": 20,
@@ -69,7 +85,9 @@
         "rarity": "N",
         "tier": 0,
         "icon": "equipment_icon_weaponexpgrowthb_0",
-        "name": "Rusty Hammer"
+        "name": "Rusty Hammer",
+        "name_jp": "錆びたハンマー",
+        "name_cn": "生锈的击锤"
     },
     {
         "id": 21,
@@ -77,7 +95,9 @@
         "rarity": "R",
         "tier": 0,
         "icon": "equipment_icon_weaponexpgrowthb_1",
-        "name": "Intact Hammer"
+        "name": "Intact Hammer",
+        "name_jp": "普通のハンマー",
+        "name_cn": "完整的击锤"
     },
     {
         "id": 22,
@@ -85,7 +105,9 @@
         "rarity": "SR",
         "tier": 0,
         "icon": "equipment_icon_weaponexpgrowthb_2",
-        "name": "Chromium Hammer"
+        "name": "Chromium Hammer",
+        "name_jp": "クロムハンマー",
+        "name_cn": "铬合金击锤"
     },
     {
         "id": 23,
@@ -93,7 +115,9 @@
         "rarity": "SSR",
         "tier": 0,
         "icon": "equipment_icon_weaponexpgrowthb_3",
-        "name": "Titanium Hammer"
+        "name": "Titanium Hammer",
+        "name_jp": "チタンハンマー",
+        "name_cn": "钛合金击锤"
     },
     {
         "id": 30,
@@ -101,7 +125,9 @@
         "rarity": "N",
         "tier": 0,
         "icon": "equipment_icon_weaponexpgrowthc_0",
-        "name": "Rusty Barrel"
+        "name": "Rusty Barrel",
+        "name_jp": "錆びた銃身",
+        "name_cn": "生锈的枪管"
     },
     {
         "id": 31,
@@ -109,7 +135,9 @@
         "rarity": "R",
         "tier": 0,
         "icon": "equipment_icon_weaponexpgrowthc_1",
-        "name": "Intact Barrel"
+        "name": "Intact Barrel",
+        "name_jp": "普通の銃身",
+        "name_cn": "完整的枪管"
     },
     {
         "id": 32,
@@ -117,7 +145,9 @@
         "rarity": "SR",
         "tier": 0,
         "icon": "equipment_icon_weaponexpgrowthc_2",
-        "name": "Chromium Barrel"
+        "name": "Chromium Barrel",
+        "name_jp": "クロム銃身",
+        "name_cn": "铬合金枪管"
     },
     {
         "id": 33,
@@ -125,7 +155,9 @@
         "rarity": "SSR",
         "tier": 0,
         "icon": "equipment_icon_weaponexpgrowthc_3",
-        "name": "Titanium Barrel"
+        "name": "Titanium Barrel",
+        "name_jp": "チタン銃身",
+        "name_cn": "钛合金枪管"
     },
     {
         "id": 40,
@@ -133,7 +165,9 @@
         "rarity": "N",
         "tier": 0,
         "icon": "equipment_icon_weaponexpgrowthz_0",
-        "name": "Rusty Firing Pin"
+        "name": "Rusty Firing Pin",
+        "name_jp": "錆びた撃針",
+        "name_cn": "生锈的撞针"
     },
     {
         "id": 41,
@@ -141,7 +175,9 @@
         "rarity": "R",
         "tier": 0,
         "icon": "equipment_icon_weaponexpgrowthz_1",
-        "name": "Intact Firing Pin"
+        "name": "Intact Firing Pin",
+        "name_jp": "普通の撃針",
+        "name_cn": "完整的撞针"
     },
     {
         "id": 42,
@@ -149,7 +185,9 @@
         "rarity": "SR",
         "tier": 0,
         "icon": "equipment_icon_weaponexpgrowthz_2",
-        "name": "Chromium Firing Pin"
+        "name": "Chromium Firing Pin",
+        "name_jp": "クロム撃針",
+        "name_cn": "铬合金撞针"
     },
     {
         "id": 43,
@@ -157,7 +195,9 @@
         "rarity": "SSR",
         "tier": 0,
         "icon": "equipment_icon_weaponexpgrowthz_3",
-        "name": "Titanium Firing Pin"
+        "name": "Titanium Firing Pin",
+        "name_jp": "チタン撃針",
+        "name_cn": "钛合金撞针"
     },
     {
         "id": 1000,
@@ -165,7 +205,9 @@
         "rarity": "N",
         "tier": 1,
         "icon": "equipment_icon_hat_tier1",
-        "name": "Plain Baseball Cap"
+        "name": "Plain Baseball Cap",
+        "name_jp": "無地のキャップ",
+        "name_cn": "单色鸭舌帽"
     },
     {
         "id": 1001,
@@ -173,7 +215,9 @@
         "rarity": "N",
         "tier": 2,
         "icon": "equipment_icon_hat_tier2",
-        "name": "Knitted Wool Hat"
+        "name": "Knitted Wool Hat",
+        "name_jp": "ニット帽",
+        "name_cn": "针织帽"
     },
     {
         "id": 1002,
@@ -181,7 +225,9 @@
         "rarity": "N",
         "tier": 3,
         "icon": "equipment_icon_hat_tier3",
-        "name": "Big Brother Fedora"
+        "name": "Big Brother Fedora",
+        "name_jp": "ビッグブラザーの中折れ帽",
+        "name_cn": "老大哥礼帽"
     },
     {
         "id": 1003,
@@ -189,7 +235,9 @@
         "rarity": "N",
         "tier": 4,
         "icon": "equipment_icon_hat_tier4",
-        "name": "Ribbon Beret"
+        "name": "Ribbon Beret",
+        "name_jp": "リボン付きベレー帽",
+        "name_cn": "蝴蝶结贝雷帽"
     },
     {
         "id": 1004,
@@ -197,7 +245,9 @@
         "rarity": "N",
         "tier": 5,
         "icon": "equipment_icon_hat_tier5",
-        "name": "Bulletproof Helmet"
+        "name": "Bulletproof Helmet",
+        "name_jp": "防弾ヘルメット",
+        "name_cn": "防弹头盔"
     },
     {
         "id": 1005,
@@ -205,7 +255,9 @@
         "rarity": "N",
         "tier": 6,
         "icon": "equipment_icon_hat_tier6",
-        "name": "Frilly Mini Hat"
+        "name": "Frilly Mini Hat",
+        "name_jp": "フリルのミニハット",
+        "name_cn": "褶边小礼帽"
     },
     {
         "id": 1006,
@@ -213,7 +265,9 @@
         "rarity": "N",
         "tier": 7,
         "icon": "equipment_icon_hat_tier7",
-        "name": "Bucket Hat"
+        "name": "Bucket Hat",
+        "name_jp": "バケットハット",
+        "name_cn": "遮阳帽"
     },
     {
         "id": 1007,
@@ -221,7 +275,9 @@
         "rarity": "N",
         "tier": 8,
         "icon": "equipment_icon_hat_tier8",
-        "name": "Ribbon Leaf Fedora"
+        "name": "Ribbon Leaf Fedora",
+        "name_jp": "リーフリボン付き中折れ帽",
+        "name_cn": "附有叶子的缎带礼帽"
     },
     {
         "id": 1008,
@@ -229,7 +285,9 @@
         "rarity": "N",
         "tier": 9,
         "icon": "equipment_icon_hat_tier9",
-        "name": "Sailor Hat"
+        "name": "Sailor Hat",
+        "name_jp": "セーラーハット",
+        "name_cn": "水手帽"
     },
     {
         "id": 1009,
@@ -237,7 +295,9 @@
         "rarity": "N",
         "tier": 10,
         "icon": "equipment_icon_hat_tier10",
-        "name": "Gaming Helmet"
+        "name": "Gaming Helmet",
+        "name_jp": "ゲーミングヘルメット",
+        "name_cn": "电竞头盔"
     },
     {
         "id": 2000,
@@ -245,7 +305,9 @@
         "rarity": "N",
         "tier": 1,
         "icon": "equipment_icon_gloves_tier1",
-        "name": "Sports Gloves"
+        "name": "Sports Gloves",
+        "name_jp": "スポーツグローブ",
+        "name_cn": "运动手套"
     },
     {
         "id": 2001,
@@ -253,7 +315,9 @@
         "rarity": "N",
         "tier": 2,
         "icon": "equipment_icon_gloves_tier2",
-        "name": "Knitted Mittens"
+        "name": "Knitted Mittens",
+        "name_jp": "ニットのミトン",
+        "name_cn": "针织连指手套"
     },
     {
         "id": 2002,
@@ -261,7 +325,9 @@
         "rarity": "N",
         "tier": 3,
         "icon": "equipment_icon_gloves_tier3",
-        "name": "Peroro Oven Mitts"
+        "name": "Peroro Oven Mitts",
+        "name_jp": "ペロロの鍋掴み",
+        "name_cn": "佩洛洛烤箱手套"
     },
     {
         "id": 2003,
@@ -269,7 +335,9 @@
         "rarity": "N",
         "tier": 4,
         "icon": "equipment_icon_gloves_tier4",
-        "name": "Leather Gloves"
+        "name": "Leather Gloves",
+        "name_jp": "レザーグローブ",
+        "name_cn": "皮手套"
     },
     {
         "id": 2004,
@@ -277,7 +345,9 @@
         "rarity": "N",
         "tier": 5,
         "icon": "equipment_icon_gloves_tier5",
-        "name": "Tactical Gloves"
+        "name": "Tactical Gloves",
+        "name_jp": "タクティカルグローブ",
+        "name_cn": "战术手套"
     },
     {
         "id": 2005,
@@ -285,7 +355,9 @@
         "rarity": "N",
         "tier": 6,
         "icon": "equipment_icon_gloves_tier6",
-        "name": "Lace Gloves"
+        "name": "Lace Gloves",
+        "name_jp": "レースのグローブ",
+        "name_cn": "蕾丝手套"
     },
     {
         "id": 2006,
@@ -293,7 +365,9 @@
         "rarity": "N",
         "tier": 7,
         "icon": "equipment_icon_gloves_tier7",
-        "name": "Arm Warmers"
+        "name": "Arm Warmers",
+        "name_jp": "アームカバー",
+        "name_cn": "袖套"
     },
     {
         "id": 2007,
@@ -301,7 +375,9 @@
         "rarity": "N",
         "tier": 8,
         "icon": "equipment_icon_gloves_tier8",
-        "name": "Knit Fingerless Gloves"
+        "name": "Knit Fingerless Gloves",
+        "name_jp": "パールヤーングローブ",
+        "name_cn": "珍珠毛线手套"
     },
     {
         "id": 2008,
@@ -309,7 +385,9 @@
         "rarity": "N",
         "tier": 9,
         "icon": "equipment_icon_gloves_tier9",
-        "name": "Sailing Gloves"
+        "name": "Sailing Gloves",
+        "name_jp": "セーリンググローブ",
+        "name_cn": "航海手套"
     },
     {
         "id": 2009,
@@ -317,7 +395,9 @@
         "rarity": "N",
         "tier": 10,
         "icon": "equipment_icon_gloves_tier10",
-        "name": "Super Gloves"
+        "name": "Super Gloves",
+        "name_jp": "スーパーグローブ",
+        "name_cn": "超级手套"
     },
     {
         "id": 3000,
@@ -325,7 +405,9 @@
         "rarity": "N",
         "tier": 1,
         "icon": "equipment_icon_shoes_tier1",
-        "name": "Pink Sneakers"
+        "name": "Pink Sneakers",
+        "name_jp": "ピンクスニーカー",
+        "name_cn": "粉色休闲鞋"
     },
     {
         "id": 3001,
@@ -333,7 +415,9 @@
         "rarity": "N",
         "tier": 2,
         "icon": "equipment_icon_shoes_tier2",
-        "name": "Shearling Boots"
+        "name": "Shearling Boots",
+        "name_jp": "ムートンブーツ",
+        "name_cn": "雪地靴"
     },
     {
         "id": 3002,
@@ -341,7 +425,9 @@
         "rarity": "N",
         "tier": 3,
         "icon": "equipment_icon_shoes_tier3",
-        "name": "Pinky-Paca Slippers"
+        "name": "Pinky-Paca Slippers",
+        "name_jp": "ピンキーパカのスリッパ",
+        "name_cn": "粉嫩羊驼拖鞋"
     },
     {
         "id": 3003,
@@ -349,7 +435,9 @@
         "rarity": "N",
         "tier": 4,
         "icon": "equipment_icon_shoes_tier4",
-        "name": "Antique Enamel Loafers"
+        "name": "Antique Enamel Loafers",
+        "name_jp": "アンティークなエナメルローファー",
+        "name_cn": "复古漆皮豆豆鞋"
     },
     {
         "id": 3004,
@@ -357,7 +445,9 @@
         "rarity": "N",
         "tier": 5,
         "icon": "equipment_icon_shoes_tier5",
-        "name": "Tactical Boots"
+        "name": "Tactical Boots",
+        "name_jp": "戦闘用ブーツ",
+        "name_cn": "战术靴"
     },
     {
         "id": 3005,
@@ -365,7 +455,9 @@
         "rarity": "N",
         "tier": 6,
         "icon": "equipment_icon_shoes_tier6",
-        "name": "Heeled Pumps"
+        "name": "Heeled Pumps",
+        "name_jp": "ヒールパンプス",
+        "name_cn": "高跟鞋"
     },
     {
         "id": 3006,
@@ -373,7 +465,9 @@
         "rarity": "N",
         "tier": 7,
         "icon": "equipment_icon_shoes_tier7",
-        "name": "Casual Sneakers"
+        "name": "Casual Sneakers",
+        "name_jp": "カジュアルスニーカー",
+        "name_cn": "休闲运动鞋"
     },
     {
         "id": 3007,
@@ -381,7 +475,9 @@
         "rarity": "N",
         "tier": 8,
         "icon": "equipment_icon_shoes_tier8",
-        "name": "Waterproof Hiking Boots"
+        "name": "Waterproof Hiking Boots",
+        "name_jp": "防水登山ブーツ",
+        "name_cn": "防水登山靴"
     },
     {
         "id": 3008,
@@ -389,7 +485,9 @@
         "rarity": "N",
         "tier": 9,
         "icon": "equipment_icon_shoes_tier9",
-        "name": "Aqua Sandals"
+        "name": "Aqua Sandals",
+        "name_jp": "アクアサンダル",
+        "name_cn": "运动凉鞋"
     },
     {
         "id": 3009,
@@ -397,7 +495,9 @@
         "rarity": "N",
         "tier": 10,
         "icon": "equipment_icon_shoes_tier10",
-        "name": "Gaming Slippers"
+        "name": "Gaming Slippers",
+        "name_jp": "ゲーミングスリッパ",
+        "name_cn": "电竞拖鞋"
     },
     {
         "id": 4000,
@@ -405,7 +505,9 @@
         "rarity": "N",
         "tier": 1,
         "icon": "equipment_icon_bag_tier1",
-        "name": "Waterproof Sports Bag"
+        "name": "Waterproof Sports Bag",
+        "name_jp": "防水スポーツバッグ",
+        "name_cn": "防水运动包"
     },
     {
         "id": 4001,
@@ -413,7 +515,9 @@
         "rarity": "N",
         "tier": 2,
         "icon": "equipment_icon_bag_tier2",
-        "name": "Insulated Messenger Bag"
+        "name": "Insulated Messenger Bag",
+        "name_jp": "寒冷地用バッグ",
+        "name_cn": "防寒斜挎包"
     },
     {
         "id": 4002,
@@ -421,7 +525,9 @@
         "rarity": "N",
         "tier": 3,
         "icon": "equipment_icon_bag_tier3",
-        "name": "Peroro Backpack"
+        "name": "Peroro Backpack",
+        "name_jp": "ペロロのバッグ",
+        "name_cn": "佩洛洛背包"
     },
     {
         "id": 4003,
@@ -429,7 +535,9 @@
         "rarity": "N",
         "tier": 4,
         "icon": "equipment_icon_bag_tier4",
-        "name": "Dark Blue School Bag"
+        "name": "Dark Blue School Bag",
+        "name_jp": "紺色のスクールバッグ",
+        "name_cn": "藏蓝书包"
     },
     {
         "id": 4004,
@@ -437,7 +545,9 @@
         "rarity": "N",
         "tier": 5,
         "icon": "equipment_icon_bag_tier5",
-        "name": "Tactical Satchel"
+        "name": "Tactical Satchel",
+        "name_jp": "戦闘用ランドセル",
+        "name_cn": "战术双肩包"
     },
     {
         "id": 4005,
@@ -445,7 +555,9 @@
         "rarity": "N",
         "tier": 6,
         "icon": "equipment_icon_bag_tier6",
-        "name": "Devil Wing Tote Bag"
+        "name": "Devil Wing Tote Bag",
+        "name_jp": "デビルウイングのトートバッグ",
+        "name_cn": "恶魔之翼挎包"
     },
     {
         "id": 4006,
@@ -453,7 +565,9 @@
         "rarity": "N",
         "tier": 7,
         "icon": "equipment_icon_bag_tier7",
-        "name": "Street Bag"
+        "name": "Street Bag",
+        "name_jp": "ストリートバッグ",
+        "name_cn": "街头包"
     },
     {
         "id": 4007,
@@ -461,7 +575,9 @@
         "rarity": "N",
         "tier": 8,
         "icon": "equipment_icon_bag_tier8",
-        "name": "Butterfly Purse"
+        "name": "Butterfly Purse",
+        "name_jp": "蝶柄のショルダーバッグ",
+        "name_cn": "蝴蝶图案单肩包"
     },
     {
         "id": 4008,
@@ -469,7 +585,9 @@
         "rarity": "N",
         "tier": 9,
         "icon": "equipment_icon_bag_tier9",
-        "name": "Waterproof Sling Bag"
+        "name": "Waterproof Sling Bag",
+        "name_jp": "スリングドライバック",
+        "name_cn": "斜挎式防水袋"
     },
     {
         "id": 4009,
@@ -477,7 +595,9 @@
         "rarity": "N",
         "tier": 10,
         "icon": "equipment_icon_bag_tier10",
-        "name": "Metal Case"
+        "name": "Metal Case",
+        "name_jp": "メタルケース",
+        "name_cn": "金属包"
     },
     {
         "id": 5000,
@@ -485,7 +605,9 @@
         "rarity": "N",
         "tier": 1,
         "icon": "equipment_icon_badge_tier1",
-        "name": "Serval Metal Badge"
+        "name": "Serval Metal Badge",
+        "name_jp": "サーバルのメタルバッジ",
+        "name_cn": "薮猫金属徽章"
     },
     {
         "id": 5001,
@@ -493,7 +615,9 @@
         "rarity": "N",
         "tier": 2,
         "icon": "equipment_icon_badge_tier2",
-        "name": "Manaslu Felt Badge"
+        "name": "Manaslu Felt Badge",
+        "name_jp": "マナスルのフェルトバッジ",
+        "name_cn": "玛纳斯卢毛毡徽章"
     },
     {
         "id": 5002,
@@ -501,7 +625,9 @@
         "rarity": "N",
         "tier": 3,
         "icon": "equipment_icon_badge_tier3",
-        "name": "Angry Adelie Button"
+        "name": "Angry Adelie Button",
+        "name_jp": "アングリーアデリーのバッジ",
+        "name_cn": "愤怒的阿德利圆形徽章"
     },
     {
         "id": 5003,
@@ -509,7 +635,9 @@
         "rarity": "N",
         "tier": 4,
         "icon": "equipment_icon_badge_tier4",
-        "name": "Veronica Embroidered Badge"
+        "name": "Veronica Embroidered Badge",
+        "name_jp": "ベロニカの刺繍バッジ",
+        "name_cn": "维罗妮卡刺绣徽章"
     },
     {
         "id": 5004,
@@ -517,7 +645,9 @@
         "rarity": "N",
         "tier": 5,
         "icon": "equipment_icon_badge_tier5",
-        "name": "Kazeyama Patch"
+        "name": "Kazeyama Patch",
+        "name_jp": "カゼヤマのワッペン",
+        "name_cn": "风山纹章"
     },
     {
         "id": 5005,
@@ -525,7 +655,9 @@
         "rarity": "N",
         "tier": 6,
         "icon": "equipment_icon_badge_tier6",
-        "name": "Coco Devil Silver Badge"
+        "name": "Coco Devil Silver Badge",
+        "name_jp": "ココデビルのバッジ",
+        "name_cn": "可可恶魔徽章"
     },
     {
         "id": 5006,
@@ -533,7 +665,9 @@
         "rarity": "N",
         "tier": 7,
         "icon": "equipment_icon_badge_tier7",
-        "name": "Street Badge"
+        "name": "Street Badge",
+        "name_jp": "ストリートバッジ",
+        "name_cn": "街头勋章"
     },
     {
         "id": 5007,
@@ -541,7 +675,9 @@
         "rarity": "N",
         "tier": 8,
         "icon": "equipment_icon_badge_tier8",
-        "name": "Lorelei Badge"
+        "name": "Lorelei Badge",
+        "name_jp": "ローレライバッジ",
+        "name_cn": "罗蕾莱勋章"
     },
     {
         "id": 5008,
@@ -549,7 +685,9 @@
         "rarity": "N",
         "tier": 9,
         "icon": "equipment_icon_badge_tier9",
-        "name": "Harpia Rubber Patch"
+        "name": "Harpia Rubber Patch",
+        "name_jp": "ハルピュイア・フレキシブルバッジ",
+        "name_cn": "哈耳庇厄弹性徽章"
     },
     {
         "id": 5009,
@@ -557,7 +695,9 @@
         "rarity": "N",
         "tier": 10,
         "icon": "equipment_icon_badge_tier10",
-        "name": "Coin Badge"
+        "name": "Coin Badge",
+        "name_jp": "コインバッジ",
+        "name_cn": "硬币徽章"
     },
     {
         "id": 6000,
@@ -565,7 +705,9 @@
         "rarity": "N",
         "tier": 1,
         "icon": "equipment_icon_hairpin_tier1",
-        "name": "Tennis Headband"
+        "name": "Tennis Headband",
+        "name_jp": "テニス用ヘアバンド",
+        "name_cn": "网球发带"
     },
     {
         "id": 6001,
@@ -573,7 +715,9 @@
         "rarity": "N",
         "tier": 2,
         "icon": "equipment_icon_hairpin_tier2",
-        "name": "Scrunchie"
+        "name": "Scrunchie",
+        "name_jp": "シュシュ",
+        "name_cn": "发圈"
     },
     {
         "id": 6002,
@@ -581,7 +725,9 @@
         "rarity": "N",
         "tier": 3,
         "icon": "equipment_icon_hairpin_tier3",
-        "name": "Momo Hairpin"
+        "name": "Momo Hairpin",
+        "name_jp": "モモのヘアピン",
+        "name_cn": "MomoTalk发夹"
     },
     {
         "id": 6003,
@@ -589,7 +735,9 @@
         "rarity": "N",
         "tier": 4,
         "icon": "equipment_icon_hairpin_tier4",
-        "name": "Winged Hairpin"
+        "name": "Winged Hairpin",
+        "name_jp": "翼のヘアピン",
+        "name_cn": "翅膀发夹"
     },
     {
         "id": 6004,
@@ -597,7 +745,9 @@
         "rarity": "N",
         "tier": 5,
         "icon": "equipment_icon_hairpin_tier5",
-        "name": "Multi-Purpose Hairpin"
+        "name": "Multi-Purpose Hairpin",
+        "name_jp": "多目的ヘアピン",
+        "name_cn": "多功能发夹"
     },
     {
         "id": 6005,
@@ -605,7 +755,9 @@
         "rarity": "N",
         "tier": 6,
         "icon": "equipment_icon_hairpin_tier6",
-        "name": "Bat Hairpin"
+        "name": "Bat Hairpin",
+        "name_jp": "コウモリのヘアピン",
+        "name_cn": "蝙蝠发夹"
     },
     {
         "id": 6006,
@@ -613,7 +765,9 @@
         "rarity": "N",
         "tier": 7,
         "icon": "equipment_icon_hairpin_tier7",
-        "name": "Calligraphy Hairpin"
+        "name": "Calligraphy Hairpin",
+        "name_jp": "カリグラフィーヘアピン",
+        "name_cn": "艺术字发夹"
     },
     {
         "id": 6007,
@@ -621,7 +775,9 @@
         "rarity": "N",
         "tier": 8,
         "icon": "equipment_icon_hairpin_tier8",
-        "name": "Leaf Hairpin"
+        "name": "Leaf Hairpin",
+        "name_jp": "リーフヘアピン",
+        "name_cn": "树叶发夹"
     },
     {
         "id": 6008,
@@ -629,7 +785,9 @@
         "rarity": "N",
         "tier": 9,
         "icon": "equipment_icon_hairpin_tier9",
-        "name": "Anchor Hairpin"
+        "name": "Anchor Hairpin",
+        "name_jp": "アンカーヘアピン",
+        "name_cn": "船锚发夹"
     },
     {
         "id": 6009,
@@ -637,7 +795,9 @@
         "rarity": "N",
         "tier": 10,
         "icon": "equipment_icon_hairpin_tier10",
-        "name": "EMF Protection Hairpin"
+        "name": "EMF Protection Hairpin",
+        "name_jp": "電磁波カットヘアピン",
+        "name_cn": "电磁波屏蔽发夹"
     },
     {
         "id": 7000,
@@ -645,7 +805,9 @@
         "rarity": "N",
         "tier": 1,
         "icon": "equipment_icon_charm_tier1",
-        "name": "Traffic Safety Amulet"
+        "name": "Traffic Safety Amulet",
+        "name_jp": "交通安全のお守り",
+        "name_cn": "交通安全护身符"
     },
     {
         "id": 7001,
@@ -653,7 +815,9 @@
         "rarity": "N",
         "tier": 2,
         "icon": "equipment_icon_charm_tier2",
-        "name": "Heat Pack"
+        "name": "Heat Pack",
+        "name_jp": "発熱カイロ",
+        "name_cn": "暖手贴"
     },
     {
         "id": 7002,
@@ -661,7 +825,9 @@
         "rarity": "N",
         "tier": 3,
         "icon": "equipment_icon_charm_tier3",
-        "name": "Peroro Feather"
+        "name": "Peroro Feather",
+        "name_jp": "ペロロのお守り",
+        "name_cn": "佩洛洛的羽毛"
     },
     {
         "id": 7003,
@@ -669,7 +835,9 @@
         "rarity": "N",
         "tier": 4,
         "icon": "equipment_icon_charm_tier4",
-        "name": "Cross"
+        "name": "Cross",
+        "name_jp": "クルス",
+        "name_cn": "十字架"
     },
     {
         "id": 7004,
@@ -677,7 +845,9 @@
         "rarity": "N",
         "tier": 5,
         "icon": "equipment_icon_charm_tier5",
-        "name": "Camo Daruma"
+        "name": "Camo Daruma",
+        "name_jp": "カモフラダルマ",
+        "name_cn": "迷彩不倒翁"
     },
     {
         "id": 7005,
@@ -685,7 +855,9 @@
         "rarity": "N",
         "tier": 6,
         "icon": "equipment_icon_charm_tier6",
-        "name": "Voodoo Doll"
+        "name": "Voodoo Doll",
+        "name_jp": "呪いの人形",
+        "name_cn": "诅咒娃娃"
     },
     {
         "id": 7006,
@@ -693,7 +865,9 @@
         "rarity": "N",
         "tier": 7,
         "icon": "equipment_icon_charm_tier7",
-        "name": "Portable Deodorant"
+        "name": "Portable Deodorant",
+        "name_jp": "ポケット消臭剤",
+        "name_cn": "便携式除臭剂"
     },
     {
         "id": 7007,
@@ -701,7 +875,9 @@
         "rarity": "N",
         "tier": 8,
         "icon": "equipment_icon_charm_tier8",
-        "name": "Dreamcatcher"
+        "name": "Dreamcatcher",
+        "name_jp": "ドリームキャッチャー",
+        "name_cn": "捕梦网"
     },
     {
         "id": 7008,
@@ -709,7 +885,9 @@
         "rarity": "N",
         "tier": 9,
         "icon": "equipment_icon_charm_tier9",
-        "name": "Shark Teeth Amulet"
+        "name": "Shark Teeth Amulet",
+        "name_jp": "サメの歯のお守り",
+        "name_cn": "鲨鱼牙齿护身符"
     },
     {
         "id": 7009,
@@ -717,7 +895,9 @@
         "rarity": "N",
         "tier": 10,
         "icon": "equipment_icon_charm_tier10",
-        "name": "Keycap Toy"
+        "name": "Keycap Toy",
+        "name_jp": "キーキャップトイ",
+        "name_cn": "键帽玩具"
     },
     {
         "id": 8000,
@@ -725,7 +905,9 @@
         "rarity": "N",
         "tier": 1,
         "icon": "equipment_icon_watch_tier1",
-        "name": "Waterproof Digital Watch"
+        "name": "Waterproof Digital Watch",
+        "name_jp": "デジタルウォッチ",
+        "name_cn": "防水数码手表"
     },
     {
         "id": 8001,
@@ -733,7 +915,9 @@
         "rarity": "N",
         "tier": 2,
         "icon": "equipment_icon_watch_tier2",
-        "name": "Leather Wristwatch"
+        "name": "Leather Wristwatch",
+        "name_jp": "レザーの腕時計",
+        "name_cn": "皮带手表"
     },
     {
         "id": 8002,
@@ -741,7 +925,9 @@
         "rarity": "N",
         "tier": 3,
         "icon": "equipment_icon_watch_tier3",
-        "name": "Wavecat Wristwatch"
+        "name": "Wavecat Wristwatch",
+        "name_jp": "ウェーブキャットの時計",
+        "name_cn": "波浪猫手表"
     },
     {
         "id": 8003,
@@ -749,7 +935,9 @@
         "rarity": "N",
         "tier": 4,
         "icon": "equipment_icon_watch_tier4",
-        "name": "Antique Pocket Watch"
+        "name": "Antique Pocket Watch",
+        "name_jp": "アンティークな懐中時計",
+        "name_cn": "复古怀表"
     },
     {
         "id": 8004,
@@ -757,7 +945,9 @@
         "rarity": "N",
         "tier": 5,
         "icon": "equipment_icon_watch_tier5",
-        "name": "Dustproof Leather Wristwatch"
+        "name": "Dustproof Leather Wristwatch",
+        "name_jp": "防塵型の腕時計",
+        "name_cn": "防尘手表"
     },
     {
         "id": 8005,
@@ -765,7 +955,9 @@
         "rarity": "N",
         "tier": 6,
         "icon": "equipment_icon_watch_tier6",
-        "name": "Gothic Leather Wristwatch"
+        "name": "Gothic Leather Wristwatch",
+        "name_jp": "ゴシック風の腕時計",
+        "name_cn": "哥特风手表"
     },
     {
         "id": 8006,
@@ -773,7 +965,9 @@
         "rarity": "N",
         "tier": 7,
         "icon": "equipment_icon_watch_tier7",
-        "name": "Street Fashion Wristwatch"
+        "name": "Street Fashion Wristwatch",
+        "name_jp": "ストリートファッションウォッチ",
+        "name_cn": "街头时尚手表"
     },
     {
         "id": 8007,
@@ -781,7 +975,9 @@
         "rarity": "N",
         "tier": 8,
         "icon": "equipment_icon_watch_tier8",
-        "name": "Lorelei Wristwatch"
+        "name": "Lorelei Wristwatch",
+        "name_jp": "ローレライの腕時計",
+        "name_cn": "罗蕾莱手表"
     },
     {
         "id": 8008,
@@ -789,7 +985,9 @@
         "rarity": "N",
         "tier": 9,
         "icon": "equipment_icon_watch_tier9",
-        "name": "Diver Watch"
+        "name": "Diver Watch",
+        "name_jp": "ダイバーウォッチ",
+        "name_cn": "潜水表"
     },
     {
         "id": 8009,
@@ -797,7 +995,9 @@
         "rarity": "N",
         "tier": 10,
         "icon": "equipment_icon_watch_tier10",
-        "name": "Screen Watch"
+        "name": "Screen Watch",
+        "name_jp": "スクリーンウォッチ",
+        "name_cn": "触屏手表"
     },
     {
         "id": 9000,
@@ -805,7 +1005,9 @@
         "rarity": "N",
         "tier": 1,
         "icon": "equipment_icon_necklace_tier1",
-        "name": "Bluetooth Necklace"
+        "name": "Bluetooth Necklace",
+        "name_jp": "ブルートゥースのネックレス",
+        "name_cn": "蓝牙项链"
     },
     {
         "id": 9001,
@@ -813,7 +1015,9 @@
         "rarity": "N",
         "tier": 2,
         "icon": "equipment_icon_necklace_tier2",
-        "name": "Snowflake Pendant"
+        "name": "Snowflake Pendant",
+        "name_jp": "雪花のペンダント",
+        "name_cn": "雪花吊坠"
     },
     {
         "id": 9002,
@@ -821,7 +1025,9 @@
         "rarity": "N",
         "tier": 3,
         "icon": "equipment_icon_necklace_tier3",
-        "name": "Nicholai Locket"
+        "name": "Nicholai Locket",
+        "name_jp": "ニコライのロケットペンダント",
+        "name_cn": "尼古拉挂坠盒"
     },
     {
         "id": 9003,
@@ -829,7 +1035,9 @@
         "rarity": "N",
         "tier": 4,
         "icon": "equipment_icon_necklace_tier4",
-        "name": "Cross Choker"
+        "name": "Cross Choker",
+        "name_jp": "十字架のチョーカー",
+        "name_cn": "十字架颈链"
     },
     {
         "id": 9004,
@@ -837,7 +1045,9 @@
         "rarity": "N",
         "tier": 5,
         "icon": "equipment_icon_necklace_tier5",
-        "name": "Dog Tag"
+        "name": "Dog Tag",
+        "name_jp": "ドッグタグ",
+        "name_cn": "身份牌"
     },
     {
         "id": 9005,
@@ -845,7 +1055,9 @@
         "rarity": "N",
         "tier": 6,
         "icon": "equipment_icon_necklace_tier6",
-        "name": "Punk Choker"
+        "name": "Punk Choker",
+        "name_jp": "パンクチョーカー",
+        "name_cn": "朋克项圈"
     },
     {
         "id": 9006,
@@ -853,7 +1065,9 @@
         "rarity": "N",
         "tier": 7,
         "icon": "equipment_icon_necklace_tier7",
-        "name": "Chain Necklace"
+        "name": "Chain Necklace",
+        "name_jp": "チェーンネックレス",
+        "name_cn": "锁扣项链"
     },
     {
         "id": 9007,
@@ -861,7 +1075,9 @@
         "rarity": "N",
         "tier": 8,
         "icon": "equipment_icon_necklace_tier8",
-        "name": "Green Leaf Necklace"
+        "name": "Green Leaf Necklace",
+        "name_jp": "グリーンリーフネックレス",
+        "name_cn": "绿叶项链"
     },
     {
         "id": 9008,
@@ -869,7 +1085,9 @@
         "rarity": "N",
         "tier": 9,
         "icon": "equipment_icon_necklace_tier9",
-        "name": "Octopus Holder"
+        "name": "Octopus Holder",
+        "name_jp": "オクトパスホルダー",
+        "name_cn": "呼吸器固定装置"
     },
     {
         "id": 9009,
@@ -877,7 +1095,9 @@
         "rarity": "N",
         "tier": 10,
         "icon": "equipment_icon_necklace_tier10",
-        "name": "Memory Necklace"
+        "name": "Memory Necklace",
+        "name_jp": "メモリネックレス",
+        "name_cn": "存储器项链"
     },
     {
         "id": 101001,
@@ -885,7 +1105,9 @@
         "rarity": "N",
         "tier": 2,
         "icon": "equipment_icon_hat_tier2_piece",
-        "name": "Knitted Wool Hat Blueprint"
+        "name": "Knitted Wool Hat Blueprint",
+        "name_jp": "ニット帽の設計図",
+        "name_cn": "针织帽设计图"
     },
     {
         "id": 101002,
@@ -893,7 +1115,9 @@
         "rarity": "N",
         "tier": 3,
         "icon": "equipment_icon_hat_tier3_piece",
-        "name": "Big Brother Fedora Blueprint"
+        "name": "Big Brother Fedora Blueprint",
+        "name_jp": "ビッグブラザーの中折れ帽の設計図",
+        "name_cn": "老大哥礼帽设计图"
     },
     {
         "id": 101003,
@@ -901,7 +1125,9 @@
         "rarity": "N",
         "tier": 4,
         "icon": "equipment_icon_hat_tier4_piece",
-        "name": "Ribbon Beret Blueprint"
+        "name": "Ribbon Beret Blueprint",
+        "name_jp": "リボン付きベレー帽の設計図",
+        "name_cn": "蝴蝶结贝雷帽设计图"
     },
     {
         "id": 101004,
@@ -909,7 +1135,9 @@
         "rarity": "N",
         "tier": 5,
         "icon": "equipment_icon_hat_tier5_piece",
-        "name": "Bulletproof Helmet Blueprint"
+        "name": "Bulletproof Helmet Blueprint",
+        "name_jp": "防弾ヘルメットの設計図",
+        "name_cn": "防弹头盔设计图"
     },
     {
         "id": 101005,
@@ -917,7 +1145,9 @@
         "rarity": "N",
         "tier": 6,
         "icon": "equipment_icon_hat_tier6_piece",
-        "name": "Frilly Mini Hat Blueprint"
+        "name": "Frilly Mini Hat Blueprint",
+        "name_jp": "フリルのミニハットの設計図",
+        "name_cn": "褶边小礼帽设计图"
     },
     {
         "id": 101006,
@@ -925,7 +1155,9 @@
         "rarity": "N",
         "tier": 7,
         "icon": "equipment_icon_hat_tier7_piece",
-        "name": "Bucket Hat Blueprint"
+        "name": "Bucket Hat Blueprint",
+        "name_jp": "バケットハットの設計図",
+        "name_cn": "遮阳帽设计图"
     },
     {
         "id": 101007,
@@ -933,7 +1165,9 @@
         "rarity": "N",
         "tier": 8,
         "icon": "equipment_icon_hat_tier8_piece",
-        "name": "Ribbon Leaf Fedora Blueprint"
+        "name": "Ribbon Leaf Fedora Blueprint",
+        "name_jp": "リーフリボン付き中折れ帽の設計図",
+        "name_cn": "附有叶子的缎带礼帽设计图"
     },
     {
         "id": 101008,
@@ -941,7 +1175,9 @@
         "rarity": "N",
         "tier": 9,
         "icon": "equipment_icon_hat_tier9_piece",
-        "name": "Sailor Hat Blueprint"
+        "name": "Sailor Hat Blueprint",
+        "name_jp": "セーラーハットの設計図",
+        "name_cn": "水手帽设计图"
     },
     {
         "id": 101009,
@@ -949,7 +1185,9 @@
         "rarity": "N",
         "tier": 10,
         "icon": "equipment_icon_hat_tier10_piece",
-        "name": "Gaming Helmet Blueprint"
+        "name": "Gaming Helmet Blueprint",
+        "name_jp": "ゲーミングヘルメットの設計図",
+        "name_cn": "电竞头盔设计图"
     },
     {
         "id": 102001,
@@ -957,7 +1195,9 @@
         "rarity": "N",
         "tier": 2,
         "icon": "equipment_icon_gloves_tier2_piece",
-        "name": "Knitted Mittens Blueprint"
+        "name": "Knitted Mittens Blueprint",
+        "name_jp": "ニットのミトンの設計図",
+        "name_cn": "针织连指手套设计图"
     },
     {
         "id": 102002,
@@ -965,7 +1205,9 @@
         "rarity": "N",
         "tier": 3,
         "icon": "equipment_icon_gloves_tier3_piece",
-        "name": "Peroro Oven Mitts Blueprint"
+        "name": "Peroro Oven Mitts Blueprint",
+        "name_jp": "ペロロの鍋掴みの設計図",
+        "name_cn": "佩洛洛烤箱手套设计图"
     },
     {
         "id": 102003,
@@ -973,7 +1215,9 @@
         "rarity": "N",
         "tier": 4,
         "icon": "equipment_icon_gloves_tier4_piece",
-        "name": "Leather Gloves Blueprint"
+        "name": "Leather Gloves Blueprint",
+        "name_jp": "レザーグローブの設計図",
+        "name_cn": "皮手套设计图"
     },
     {
         "id": 102004,
@@ -981,7 +1225,9 @@
         "rarity": "N",
         "tier": 5,
         "icon": "equipment_icon_gloves_tier5_piece",
-        "name": "Tactical Gloves Blueprint"
+        "name": "Tactical Gloves Blueprint",
+        "name_jp": "タクティカルグローブの設計図",
+        "name_cn": "战术手套设计图"
     },
     {
         "id": 102005,
@@ -989,7 +1235,9 @@
         "rarity": "N",
         "tier": 6,
         "icon": "equipment_icon_gloves_tier6_piece",
-        "name": "Lace Gloves Blueprint"
+        "name": "Lace Gloves Blueprint",
+        "name_jp": "レースのグローブの設計図",
+        "name_cn": "蕾丝手套设计图"
     },
     {
         "id": 102006,
@@ -997,7 +1245,9 @@
         "rarity": "N",
         "tier": 7,
         "icon": "equipment_icon_gloves_tier7_piece",
-        "name": "Arm Warmers Blueprint"
+        "name": "Arm Warmers Blueprint",
+        "name_jp": "アームカバーの設計図",
+        "name_cn": "袖套设计图"
     },
     {
         "id": 102007,
@@ -1005,7 +1255,9 @@
         "rarity": "N",
         "tier": 8,
         "icon": "equipment_icon_gloves_tier8_piece",
-        "name": "Knit Fingerless Gloves Blueprint"
+        "name": "Knit Fingerless Gloves Blueprint",
+        "name_jp": "パールヤーングローブの設計図",
+        "name_cn": "珍珠毛线手套设计图"
     },
     {
         "id": 102008,
@@ -1013,7 +1265,9 @@
         "rarity": "N",
         "tier": 9,
         "icon": "equipment_icon_gloves_tier9_piece",
-        "name": "Sailing Gloves Blueprint"
+        "name": "Sailing Gloves Blueprint",
+        "name_jp": "セーリンググローブの設計図",
+        "name_cn": "航海手套设计图"
     },
     {
         "id": 102009,
@@ -1021,7 +1275,9 @@
         "rarity": "N",
         "tier": 10,
         "icon": "equipment_icon_gloves_tier10_piece",
-        "name": "Super Gloves Blueprint"
+        "name": "Super Gloves Blueprint",
+        "name_jp": "スーパーグローブの設計図",
+        "name_cn": "超级手套设计图"
     },
     {
         "id": 103001,
@@ -1029,7 +1285,9 @@
         "rarity": "N",
         "tier": 2,
         "icon": "equipment_icon_shoes_tier2_piece",
-        "name": "Shearling Boots Blueprint"
+        "name": "Shearling Boots Blueprint",
+        "name_jp": "ムートンブーツの設計図",
+        "name_cn": "雪地靴设计图"
     },
     {
         "id": 103002,
@@ -1037,7 +1295,9 @@
         "rarity": "N",
         "tier": 3,
         "icon": "equipment_icon_shoes_tier3_piece",
-        "name": "Pinky-Paca Slippers Blueprint"
+        "name": "Pinky-Paca Slippers Blueprint",
+        "name_jp": "ピンキーパカのスリッパの設計図",
+        "name_cn": "粉嫩羊驼拖鞋设计图"
     },
     {
         "id": 103003,
@@ -1045,7 +1305,9 @@
         "rarity": "N",
         "tier": 4,
         "icon": "equipment_icon_shoes_tier4_piece",
-        "name": "Antique Enamel Loafers Blueprint"
+        "name": "Antique Enamel Loafers Blueprint",
+        "name_jp": "アンティークなエナメルローファーの設計図",
+        "name_cn": "复古漆皮豆豆鞋设计图"
     },
     {
         "id": 103004,
@@ -1053,7 +1315,9 @@
         "rarity": "N",
         "tier": 5,
         "icon": "equipment_icon_shoes_tier5_piece",
-        "name": "Tactical Boots Blueprint"
+        "name": "Tactical Boots Blueprint",
+        "name_jp": "戦闘用ブーツの設計図",
+        "name_cn": "战术靴设计图"
     },
     {
         "id": 103005,
@@ -1061,7 +1325,9 @@
         "rarity": "N",
         "tier": 6,
         "icon": "equipment_icon_shoes_tier6_piece",
-        "name": "Heeled Pumps Blueprint"
+        "name": "Heeled Pumps Blueprint",
+        "name_jp": "ヒールパンプスの設計図",
+        "name_cn": "高跟鞋设计图"
     },
     {
         "id": 103006,
@@ -1069,7 +1335,9 @@
         "rarity": "N",
         "tier": 7,
         "icon": "equipment_icon_shoes_tier7_piece",
-        "name": "Casual Sneakers Blueprint"
+        "name": "Casual Sneakers Blueprint",
+        "name_jp": "カジュアルスニーカーの設計図",
+        "name_cn": "休闲运动鞋设计图"
     },
     {
         "id": 103007,
@@ -1077,7 +1345,9 @@
         "rarity": "N",
         "tier": 8,
         "icon": "equipment_icon_shoes_tier8_piece",
-        "name": "Waterproof Hiking Boots Blueprint"
+        "name": "Waterproof Hiking Boots Blueprint",
+        "name_jp": "防水登山ブーツの設計図",
+        "name_cn": "防水登山靴设计图"
     },
     {
         "id": 103008,
@@ -1085,7 +1355,9 @@
         "rarity": "N",
         "tier": 9,
         "icon": "equipment_icon_shoes_tier9_piece",
-        "name": "Aqua Sandals Blueprint"
+        "name": "Aqua Sandals Blueprint",
+        "name_jp": "アクアサンダルの設計図",
+        "name_cn": "运动凉鞋设计图"
     },
     {
         "id": 103009,
@@ -1093,7 +1365,9 @@
         "rarity": "N",
         "tier": 10,
         "icon": "equipment_icon_shoes_tier10_piece",
-        "name": "Gaming Slippers Blueprint"
+        "name": "Gaming Slippers Blueprint",
+        "name_jp": "ゲーミングスリッパの設計図",
+        "name_cn": "游戏拖鞋设计图"
     },
     {
         "id": 104001,
@@ -1101,7 +1375,9 @@
         "rarity": "N",
         "tier": 2,
         "icon": "equipment_icon_bag_tier2_piece",
-        "name": "Insulated Messenger Bag Blueprint"
+        "name": "Insulated Messenger Bag Blueprint",
+        "name_jp": "寒冷地用バッグの設計図",
+        "name_cn": "防寒斜挎包设计图"
     },
     {
         "id": 104002,
@@ -1109,7 +1385,9 @@
         "rarity": "N",
         "tier": 3,
         "icon": "equipment_icon_bag_tier3_piece",
-        "name": "Peroro Backpack Blueprint"
+        "name": "Peroro Backpack Blueprint",
+        "name_jp": "ペロロのバッグの設計図",
+        "name_cn": "佩洛洛背包设计图"
     },
     {
         "id": 104003,
@@ -1117,7 +1395,9 @@
         "rarity": "N",
         "tier": 4,
         "icon": "equipment_icon_bag_tier4_piece",
-        "name": "Dark Blue School Bag Blueprint"
+        "name": "Dark Blue School Bag Blueprint",
+        "name_jp": "紺色のスクールバッグの設計図",
+        "name_cn": "藏蓝书包设计图"
     },
     {
         "id": 104004,
@@ -1125,7 +1405,9 @@
         "rarity": "N",
         "tier": 5,
         "icon": "equipment_icon_bag_tier5_piece",
-        "name": "Tactical Satchel Blueprint"
+        "name": "Tactical Satchel Blueprint",
+        "name_jp": "戦闘用ランドセルの設計図",
+        "name_cn": "战术双肩包设计图"
     },
     {
         "id": 104005,
@@ -1133,7 +1415,9 @@
         "rarity": "N",
         "tier": 6,
         "icon": "equipment_icon_bag_tier6_piece",
-        "name": "Devil Wing Tote Bag Blueprint"
+        "name": "Devil Wing Tote Bag Blueprint",
+        "name_jp": "デビルウイングのトートバッグの設計図",
+        "name_cn": "恶魔之翼挎包设计图"
     },
     {
         "id": 104006,
@@ -1141,7 +1425,9 @@
         "rarity": "N",
         "tier": 7,
         "icon": "equipment_icon_bag_tier7_piece",
-        "name": "Street Bag Blueprint"
+        "name": "Street Bag Blueprint",
+        "name_jp": "ストリートバッグの設計図",
+        "name_cn": "街头包设计图"
     },
     {
         "id": 104007,
@@ -1149,7 +1435,9 @@
         "rarity": "N",
         "tier": 8,
         "icon": "equipment_icon_bag_tier8_piece",
-        "name": "Butterfly Purse Blueprint"
+        "name": "Butterfly Purse Blueprint",
+        "name_jp": "蝶柄のショルダーバッグの設計図",
+        "name_cn": "蝴蝶图案单肩包设计图"
     },
     {
         "id": 104008,
@@ -1157,7 +1445,9 @@
         "rarity": "N",
         "tier": 9,
         "icon": "equipment_icon_bag_tier9_piece",
-        "name": "Waterproof Sling Bag Blueprint"
+        "name": "Waterproof Sling Bag Blueprint",
+        "name_jp": "スリングドライバックの設計図",
+        "name_cn": "斜挎式防水袋设计图"
     },
     {
         "id": 104009,
@@ -1165,7 +1455,9 @@
         "rarity": "N",
         "tier": 10,
         "icon": "equipment_icon_bag_tier10_piece",
-        "name": "Metal Case Blueprint"
+        "name": "Metal Case Blueprint",
+        "name_jp": "メタルケースの設計図",
+        "name_cn": "金属包设计图"
     },
     {
         "id": 105001,
@@ -1173,7 +1465,9 @@
         "rarity": "N",
         "tier": 2,
         "icon": "equipment_icon_badge_tier2_piece",
-        "name": "Manaslu Felt Badge Blueprint"
+        "name": "Manaslu Felt Badge Blueprint",
+        "name_jp": "マナスルのフェルトバッジの設計図",
+        "name_cn": "玛纳斯卢毛毡徽章设计图"
     },
     {
         "id": 105002,
@@ -1181,7 +1475,9 @@
         "rarity": "N",
         "tier": 3,
         "icon": "equipment_icon_badge_tier3_piece",
-        "name": "Angry Adelie Button Blueprint"
+        "name": "Angry Adelie Button Blueprint",
+        "name_jp": "アングリーアデリーのバッジの設計図",
+        "name_cn": "愤怒的阿德利圆形徽章设计图"
     },
     {
         "id": 105003,
@@ -1189,7 +1485,9 @@
         "rarity": "N",
         "tier": 4,
         "icon": "equipment_icon_badge_tier4_piece",
-        "name": "Veronica Embroidered Badge Blueprint"
+        "name": "Veronica Embroidered Badge Blueprint",
+        "name_jp": "ベロニカの刺繍バッジの設計図",
+        "name_cn": "维罗妮卡刺绣徽章设计图"
     },
     {
         "id": 105004,
@@ -1197,7 +1495,9 @@
         "rarity": "N",
         "tier": 5,
         "icon": "equipment_icon_badge_tier5_piece",
-        "name": "Kazeyama Patch Blueprint"
+        "name": "Kazeyama Patch Blueprint",
+        "name_jp": "カゼヤマのワッペンの設計図",
+        "name_cn": "风山纹章设计图"
     },
     {
         "id": 105005,
@@ -1205,7 +1505,9 @@
         "rarity": "N",
         "tier": 6,
         "icon": "equipment_icon_badge_tier6_piece",
-        "name": "Coco Devil Silver Badge Blueprint"
+        "name": "Coco Devil Silver Badge Blueprint",
+        "name_jp": "ココデビルのバッジの設計図",
+        "name_cn": "可可恶魔徽章设计图"
     },
     {
         "id": 105006,
@@ -1213,7 +1515,9 @@
         "rarity": "N",
         "tier": 7,
         "icon": "equipment_icon_badge_tier7_piece",
-        "name": "Street Badge Blueprint"
+        "name": "Street Badge Blueprint",
+        "name_jp": "ストリートバッジの設計図",
+        "name_cn": "街头徽章设计图"
     },
     {
         "id": 105007,
@@ -1221,7 +1525,9 @@
         "rarity": "N",
         "tier": 8,
         "icon": "equipment_icon_badge_tier8_piece",
-        "name": "Lorelei Badge Blueprint"
+        "name": "Lorelei Badge Blueprint",
+        "name_jp": "ローレライバッジの設計図",
+        "name_cn": "罗蕾莱徽章设计图"
     },
     {
         "id": 105008,
@@ -1229,7 +1535,9 @@
         "rarity": "N",
         "tier": 9,
         "icon": "equipment_icon_badge_tier9_piece",
-        "name": "Harpia Rubber Patch Blueprint"
+        "name": "Harpia Rubber Patch Blueprint",
+        "name_jp": "ハルピュイア・フレキシブルバッジの設計図",
+        "name_cn": "哈耳庇厄弹性徽章设计图"
     },
     {
         "id": 105009,
@@ -1237,7 +1545,9 @@
         "rarity": "N",
         "tier": 10,
         "icon": "equipment_icon_badge_tier10_piece",
-        "name": "Coin Badge Blueprint"
+        "name": "Coin Badge Blueprint",
+        "name_jp": "コインバッジの設計図",
+        "name_cn": "硬币徽章设计图"
     },
     {
         "id": 106001,
@@ -1245,7 +1555,9 @@
         "rarity": "N",
         "tier": 2,
         "icon": "equipment_icon_hairpin_tier2_piece",
-        "name": "Scrunchie Blueprint"
+        "name": "Scrunchie Blueprint",
+        "name_jp": "シュシュの設計図",
+        "name_cn": "发圈设计图"
     },
     {
         "id": 106002,
@@ -1253,7 +1565,9 @@
         "rarity": "N",
         "tier": 3,
         "icon": "equipment_icon_hairpin_tier3_piece",
-        "name": "Momo Hairpin Blueprint"
+        "name": "Momo Hairpin Blueprint",
+        "name_jp": "モモのヘアピンの設計図",
+        "name_cn": "MomoTalk发夹设计图"
     },
     {
         "id": 106003,
@@ -1261,7 +1575,9 @@
         "rarity": "N",
         "tier": 4,
         "icon": "equipment_icon_hairpin_tier4_piece",
-        "name": "Winged Hairpin Blueprint"
+        "name": "Winged Hairpin Blueprint",
+        "name_jp": "翼のヘアピンの設計図",
+        "name_cn": "翅膀发夹设计图"
     },
     {
         "id": 106004,
@@ -1269,7 +1585,9 @@
         "rarity": "N",
         "tier": 5,
         "icon": "equipment_icon_hairpin_tier5_piece",
-        "name": "Multi-Purpose Hairpin Blueprint"
+        "name": "Multi-Purpose Hairpin Blueprint",
+        "name_jp": "多目的ヘアピンの設計図",
+        "name_cn": "多功能发夹设计图"
     },
     {
         "id": 106005,
@@ -1277,7 +1595,9 @@
         "rarity": "N",
         "tier": 6,
         "icon": "equipment_icon_hairpin_tier6_piece",
-        "name": "Bat Hairpin Blueprint"
+        "name": "Bat Hairpin Blueprint",
+        "name_jp": "コウモリのヘアピンの設計図",
+        "name_cn": "蝙蝠发夹设计图"
     },
     {
         "id": 106006,
@@ -1285,7 +1605,9 @@
         "rarity": "N",
         "tier": 7,
         "icon": "equipment_icon_hairpin_tier7_piece",
-        "name": "Calligraphy Hairpin Blueprint"
+        "name": "Calligraphy Hairpin Blueprint",
+        "name_jp": "カリグラフィーヘアピンの設計図",
+        "name_cn": "艺术字发夹设计图"
     },
     {
         "id": 106007,
@@ -1293,7 +1615,9 @@
         "rarity": "N",
         "tier": 8,
         "icon": "equipment_icon_hairpin_tier8_piece",
-        "name": "Leaf Hairpin Blueprint"
+        "name": "Leaf Hairpin Blueprint",
+        "name_jp": "リーフヘアピンの設計図",
+        "name_cn": "树叶发夹设计图"
     },
     {
         "id": 106008,
@@ -1301,7 +1625,9 @@
         "rarity": "N",
         "tier": 9,
         "icon": "equipment_icon_hairpin_tier9_piece",
-        "name": "Anchor Hairpin Blueprint"
+        "name": "Anchor Hairpin Blueprint",
+        "name_jp": "アンカーヘアピンの設計図",
+        "name_cn": "船锚发夹设计图"
     },
     {
         "id": 106009,
@@ -1309,7 +1635,9 @@
         "rarity": "N",
         "tier": 10,
         "icon": "equipment_icon_hairpin_tier10_piece",
-        "name": "EMF Protection Hairpin Blueprint"
+        "name": "EMF Protection Hairpin Blueprint",
+        "name_jp": "電磁波カットヘアピンの設計図",
+        "name_cn": "电磁波屏蔽发夹设计图"
     },
     {
         "id": 107001,
@@ -1317,7 +1645,9 @@
         "rarity": "N",
         "tier": 2,
         "icon": "equipment_icon_charm_tier2_piece",
-        "name": "Heat Pack Blueprint"
+        "name": "Heat Pack Blueprint",
+        "name_jp": "発熱カイロの設計図",
+        "name_cn": "暖手贴设计图"
     },
     {
         "id": 107002,
@@ -1325,7 +1655,9 @@
         "rarity": "N",
         "tier": 3,
         "icon": "equipment_icon_charm_tier3_piece",
-        "name": "Peroro Feather Blueprint"
+        "name": "Peroro Feather Blueprint",
+        "name_jp": "ペロロのお守りの設計図",
+        "name_cn": "佩洛洛的羽毛设计图"
     },
     {
         "id": 107003,
@@ -1333,7 +1665,9 @@
         "rarity": "N",
         "tier": 4,
         "icon": "equipment_icon_charm_tier4_piece",
-        "name": "Cross Blueprint"
+        "name": "Cross Blueprint",
+        "name_jp": "クルスの設計図",
+        "name_cn": "十字架设计图"
     },
     {
         "id": 107004,
@@ -1341,7 +1675,9 @@
         "rarity": "N",
         "tier": 5,
         "icon": "equipment_icon_charm_tier5_piece",
-        "name": "Camo Daruma Blueprint"
+        "name": "Camo Daruma Blueprint",
+        "name_jp": "カモフラダルマの設計図",
+        "name_cn": "迷彩不倒翁设计图"
     },
     {
         "id": 107005,
@@ -1349,7 +1685,9 @@
         "rarity": "N",
         "tier": 6,
         "icon": "equipment_icon_charm_tier6_piece",
-        "name": "Voodoo Doll Blueprint"
+        "name": "Voodoo Doll Blueprint",
+        "name_jp": "呪いの人形の設計図",
+        "name_cn": "诅咒娃娃设计图"
     },
     {
         "id": 107006,
@@ -1357,7 +1695,9 @@
         "rarity": "N",
         "tier": 7,
         "icon": "equipment_icon_charm_tier7_piece",
-        "name": "Portable Deodorant Blueprint"
+        "name": "Portable Deodorant Blueprint",
+        "name_jp": "ポケット消臭剤の設計図",
+        "name_cn": "便携式除臭剂设计图"
     },
     {
         "id": 107007,
@@ -1365,7 +1705,9 @@
         "rarity": "N",
         "tier": 8,
         "icon": "equipment_icon_charm_tier8_piece",
-        "name": "Dreamcatcher Blueprint"
+        "name": "Dreamcatcher Blueprint",
+        "name_jp": "ドリームキャッチャーの設計図",
+        "name_cn": "捕梦网设计图"
     },
     {
         "id": 107008,
@@ -1373,7 +1715,9 @@
         "rarity": "N",
         "tier": 9,
         "icon": "equipment_icon_charm_tier9_piece",
-        "name": "Shark Teeth Amulet Blueprint"
+        "name": "Shark Teeth Amulet Blueprint",
+        "name_jp": "サメの歯のお守りの設計図",
+        "name_cn": "鲨鱼牙齿护身符设计图"
     },
     {
         "id": 107009,
@@ -1381,7 +1725,9 @@
         "rarity": "N",
         "tier": 10,
         "icon": "equipment_icon_charm_tier10_piece",
-        "name": "Keycap Toy Blueprint"
+        "name": "Keycap Toy Blueprint",
+        "name_jp": "キーキャップトイの設計図",
+        "name_cn": "键帽玩具设计图"
     },
     {
         "id": 108001,
@@ -1389,7 +1735,9 @@
         "rarity": "N",
         "tier": 2,
         "icon": "equipment_icon_watch_tier2_piece",
-        "name": "Leather Wristwatch Blueprint"
+        "name": "Leather Wristwatch Blueprint",
+        "name_jp": "レザーの腕時計の設計図",
+        "name_cn": "皮带手表设计图"
     },
     {
         "id": 108002,
@@ -1397,7 +1745,9 @@
         "rarity": "N",
         "tier": 3,
         "icon": "equipment_icon_watch_tier3_piece",
-        "name": "Wavecat Wristwatch Blueprint"
+        "name": "Wavecat Wristwatch Blueprint",
+        "name_jp": "ウェーブキャットの時計の設計図",
+        "name_cn": "波浪猫手表设计图"
     },
     {
         "id": 108003,
@@ -1405,7 +1755,9 @@
         "rarity": "N",
         "tier": 4,
         "icon": "equipment_icon_watch_tier4_piece",
-        "name": "Antique Pocket Watch Blueprint"
+        "name": "Antique Pocket Watch Blueprint",
+        "name_jp": "アンティークな懐中時計の設計図",
+        "name_cn": "复古怀表设计图"
     },
     {
         "id": 108004,
@@ -1413,7 +1765,9 @@
         "rarity": "N",
         "tier": 5,
         "icon": "equipment_icon_watch_tier5_piece",
-        "name": "Dustproof Leather Wristwatch Blueprint"
+        "name": "Dustproof Leather Wristwatch Blueprint",
+        "name_jp": "防塵型の腕時計の設計図",
+        "name_cn": "防尘手表设计图"
     },
     {
         "id": 108005,
@@ -1421,7 +1775,9 @@
         "rarity": "N",
         "tier": 6,
         "icon": "equipment_icon_watch_tier6_piece",
-        "name": "Gothic Leather Wristwatch Blueprint"
+        "name": "Gothic Leather Wristwatch Blueprint",
+        "name_jp": "ゴシック風の腕時計の設計図",
+        "name_cn": "哥特风手表设计图"
     },
     {
         "id": 108006,
@@ -1429,7 +1785,9 @@
         "rarity": "N",
         "tier": 7,
         "icon": "equipment_icon_watch_tier7_piece",
-        "name": "Street Fashion Wristwatch Blueprint"
+        "name": "Street Fashion Wristwatch Blueprint",
+        "name_jp": "ストリートファッションウォッチの設計図",
+        "name_cn": "街头时尚手表设计图"
     },
     {
         "id": 108007,
@@ -1437,7 +1795,9 @@
         "rarity": "N",
         "tier": 8,
         "icon": "equipment_icon_watch_tier8_piece",
-        "name": "Lorelei Wristwatch Blueprint"
+        "name": "Lorelei Wristwatch Blueprint",
+        "name_jp": "ローレライの腕時計の設計図",
+        "name_cn": "罗蕾莱手表设计图"
     },
     {
         "id": 108008,
@@ -1445,7 +1805,9 @@
         "rarity": "N",
         "tier": 9,
         "icon": "equipment_icon_watch_tier9_piece",
-        "name": "Diver Watch Blueprint"
+        "name": "Diver Watch Blueprint",
+        "name_jp": "ダイバーウォッチの設計図",
+        "name_cn": "潜水表设计图"
     },
     {
         "id": 108009,
@@ -1453,7 +1815,9 @@
         "rarity": "N",
         "tier": 10,
         "icon": "equipment_icon_watch_tier10_piece",
-        "name": "Screen Watch Blueprint"
+        "name": "Screen Watch Blueprint",
+        "name_jp": "スクリーンウォッチの設計図",
+        "name_cn": "触屏手表设计图"
     },
     {
         "id": 109001,
@@ -1461,7 +1825,9 @@
         "rarity": "N",
         "tier": 2,
         "icon": "equipment_icon_necklace_tier2_piece",
-        "name": "Snowflake Pendant Blueprint"
+        "name": "Snowflake Pendant Blueprint",
+        "name_jp": "雪花のペンダントの設計図",
+        "name_cn": "雪花吊坠设计图"
     },
     {
         "id": 109002,
@@ -1469,7 +1835,9 @@
         "rarity": "N",
         "tier": 3,
         "icon": "equipment_icon_necklace_tier3_piece",
-        "name": "Nicholai Locket Blueprint"
+        "name": "Nicholai Locket Blueprint",
+        "name_jp": "ニコライのロケットペンダントの設計図",
+        "name_cn": "尼古拉挂坠盒设计图"
     },
     {
         "id": 109003,
@@ -1477,7 +1845,9 @@
         "rarity": "N",
         "tier": 4,
         "icon": "equipment_icon_necklace_tier4_piece",
-        "name": "Cross Choker Blueprint"
+        "name": "Cross Choker Blueprint",
+        "name_jp": "十字架のチョーカーの設計図",
+        "name_cn": "十字架颈链设计图"
     },
     {
         "id": 109004,
@@ -1485,7 +1855,9 @@
         "rarity": "N",
         "tier": 5,
         "icon": "equipment_icon_necklace_tier5_piece",
-        "name": "Dog Tag Blueprint"
+        "name": "Dog Tag Blueprint",
+        "name_jp": "ドッグタグの設計図",
+        "name_cn": "身份牌设计图"
     },
     {
         "id": 109005,
@@ -1493,7 +1865,9 @@
         "rarity": "N",
         "tier": 6,
         "icon": "equipment_icon_necklace_tier6_piece",
-        "name": "Punk Choker Blueprint"
+        "name": "Punk Choker Blueprint",
+        "name_jp": "パンクチョーカーの設計図",
+        "name_cn": "朋克项圈设计图"
     },
     {
         "id": 109006,
@@ -1501,7 +1875,9 @@
         "rarity": "N",
         "tier": 7,
         "icon": "equipment_icon_necklace_tier7_piece",
-        "name": "Chain Necklace Blueprint"
+        "name": "Chain Necklace Blueprint",
+        "name_jp": "チェーンネックレスの設計図",
+        "name_cn": "锁扣项链设计图"
     },
     {
         "id": 109007,
@@ -1509,7 +1885,9 @@
         "rarity": "N",
         "tier": 8,
         "icon": "equipment_icon_necklace_tier8_piece",
-        "name": "Green Leaf Necklace Blueprint"
+        "name": "Green Leaf Necklace Blueprint",
+        "name_jp": "グリーンリーフネックレスの設計図",
+        "name_cn": "绿叶项链设计图"
     },
     {
         "id": 109008,
@@ -1517,7 +1895,9 @@
         "rarity": "N",
         "tier": 9,
         "icon": "equipment_icon_necklace_tier9_piece",
-        "name": "Octopus Holder Blueprint"
+        "name": "Octopus Holder Blueprint",
+        "name_jp": "オクトパスホルダーの設計図",
+        "name_cn": "呼吸器固定装置设计图"
     },
     {
         "id": 109009,
@@ -1525,7 +1905,9 @@
         "rarity": "N",
         "tier": 10,
         "icon": "equipment_icon_necklace_tier10_piece",
-        "name": "Memory Necklace Blueprint"
+        "name": "Memory Necklace Blueprint",
+        "name_jp": "メモリネックレスの設計図",
+        "name_cn": "存储器项链设计图"
     },
     {
         "id": 501000,
@@ -1533,7 +1915,9 @@
         "rarity": "N",
         "tier": 0,
         "icon": "equipment_icon_hat_useall_piece",
-        "name": "General Hat Blueprint"
+        "name": "General Hat Blueprint",
+        "name_jp": "帽子の万能設計図",
+        "name_cn": "帽子万能设计图"
     },
     {
         "id": 502000,
@@ -1541,7 +1925,9 @@
         "rarity": "N",
         "tier": 0,
         "icon": "equipment_icon_gloves_useall_piece",
-        "name": "General Gloves Blueprint"
+        "name": "General Gloves Blueprint",
+        "name_jp": "グローブの万能設計図",
+        "name_cn": "手套万能设计图"
     },
     {
         "id": 503000,
@@ -1549,7 +1935,9 @@
         "rarity": "N",
         "tier": 0,
         "icon": "equipment_icon_shoes_useall_piece",
-        "name": "General Shoes Blueprint"
+        "name": "General Shoes Blueprint",
+        "name_jp": "シューズの万能設計図",
+        "name_cn": "鞋万能设计图"
     },
     {
         "id": 504000,
@@ -1557,7 +1945,9 @@
         "rarity": "N",
         "tier": 0,
         "icon": "equipment_icon_bag_useall_piece",
-        "name": "General Bag Blueprint"
+        "name": "General Bag Blueprint",
+        "name_jp": "バッグの万能設計図",
+        "name_cn": "背包万能设计图"
     },
     {
         "id": 505000,
@@ -1565,7 +1955,9 @@
         "rarity": "N",
         "tier": 0,
         "icon": "equipment_icon_badge_useall_piece",
-        "name": "General Badge Blueprint"
+        "name": "General Badge Blueprint",
+        "name_jp": "バッジの万能設計図",
+        "name_cn": "徽章万能设计图"
     },
     {
         "id": 506000,
@@ -1573,7 +1965,9 @@
         "rarity": "N",
         "tier": 0,
         "icon": "equipment_icon_hairpin_useall_piece",
-        "name": "General Hairpin Blueprint"
+        "name": "General Hairpin Blueprint",
+        "name_jp": "ヘアピンの万能設計図",
+        "name_cn": "发夹万能设计图"
     },
     {
         "id": 507000,
@@ -1581,7 +1975,9 @@
         "rarity": "N",
         "tier": 0,
         "icon": "equipment_icon_charm_useall_piece",
-        "name": "General Amulet Blueprint"
+        "name": "General Amulet Blueprint",
+        "name_jp": "お守りの万能設計図",
+        "name_cn": "护身符万能设计图"
     },
     {
         "id": 508000,
@@ -1589,7 +1985,9 @@
         "rarity": "N",
         "tier": 0,
         "icon": "equipment_icon_watch_useall_piece",
-        "name": "General Wristwatch Blueprint"
+        "name": "General Wristwatch Blueprint",
+        "name_jp": "腕時計の万能設計図",
+        "name_cn": "手表万能设计图"
     },
     {
         "id": 509000,
@@ -1597,6 +1995,8 @@
         "rarity": "N",
         "tier": 0,
         "icon": "equipment_icon_necklace_useall_piece",
-        "name": "General Necklace Blueprint"
+        "name": "General Necklace Blueprint",
+        "name_jp": "ネックレスの万能設計図",
+        "name_cn": "项链万能设计图"
     }
 ]

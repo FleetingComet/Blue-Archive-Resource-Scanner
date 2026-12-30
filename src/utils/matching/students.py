@@ -12,6 +12,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
+from src.core.config import current_server
 from src.core.image import crop_image
 from src.utils.data.game_tables import students as student_rows
 from src.utils.data.text_matcher import closest_candidates
@@ -53,7 +54,12 @@ class StudentMatch:
 
 
 def _student_index() -> tuple[dict[str, list[int]], dict[int, dict]]:
-    """Database rows indexed by exact name and by id (re-read when it changes)."""
+    """Database rows indexed by exact name and by id (re-read when it changes).
+
+    Names are the configured server's names (English fallback):
+    the OCR hint comes off that server's client.
+    """
+    server = current_server()
     by_name: dict[str, list[int]] = {}
     meta_by_id: dict[int, dict] = {}
     for row in student_rows():
@@ -61,7 +67,7 @@ def _student_index() -> tuple[dict[str, list[int]], dict[int, dict]]:
             student_id = int(row.get("id"))
         except (TypeError, ValueError):
             continue
-        by_name.setdefault(row.get("name") or "", []).append(student_id)
+        by_name.setdefault(server.name_of(row), []).append(student_id)
         meta_by_id[student_id] = row
     return by_name, meta_by_id
 

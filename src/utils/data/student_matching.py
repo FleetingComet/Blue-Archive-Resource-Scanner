@@ -4,25 +4,29 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
+from src.core.config import GameServer, current_server
 from src.core.paths import Path_Config
 from src.utils.data.game_tables import read_table
 
 UNKNOWN_ORDER = 10**9  # sorts below every known DefaultOrder
 
 
-@lru_cache(maxsize=4)
+@lru_cache(maxsize=8)
 def _index_at(
-    path: str, mtime_ns: int
+    path: str, mtime_ns: int, server_value: str
 ) -> tuple[dict[int, dict[str, Any]], dict[str, dict[str, Any]]]:
+    # by_name is keyed by this server's name, so a server change
+    # gets a fresh index instead of the previous server's names.
     by_id: dict[int, dict[str, Any]] = {}
     by_name: dict[str, dict[str, Any]] = {}
+    server = GameServer.parse(server_value)
     for row in read_table(Path(path)):
         if (sid := row.get("id")) is not None:
             try:
                 by_id[int(sid)] = row
             except (TypeError, ValueError):
                 pass
-        if name := row.get("name"):
+        if name := server.name_of(row):
             by_name[name] = row
     return by_id, by_name
 
@@ -39,7 +43,7 @@ def index_students(
         mtime_ns = target.stat().st_mtime_ns
     except OSError:
         return {}, {}
-    return _index_at(str(target), mtime_ns)
+    return _index_at(str(target), mtime_ns, current_server().value)
 
 
 def resolve_base_id(raw_id: Any, by_id: dict[int, dict[str, Any]]) -> int | None:

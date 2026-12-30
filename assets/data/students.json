@@ -11,7 +11,9 @@
         "BulletType": "Explosive",
         "ArmorType": "Light",
         "School": "Gehenna",
-        "Club": "Problem Solver 68"
+        "Club": "Problem Solver 68",
+        "name_jp": "アル",
+        "name_cn": "爱露"
     },
     {
         "id": 10001,
@@ -25,7 +27,9 @@
         "BulletType": "Explosive",
         "ArmorType": "Light",
         "School": "Millennium",
-        "Club": "Super Phenomenon Task Force"
+        "Club": "Super Phenomenon Task Force",
+        "name_jp": "エイミ",
+        "name_cn": "艾米"
     },
     {
         "id": 10002,
@@ -39,7 +43,9 @@
         "BulletType": "Mystic",
         "ArmorType": "Heavy",
         "School": "Gehenna",
-        "Club": "Gourmet Research Society"
+        "Club": "Gourmet Research Society",
+        "name_jp": "ハルナ",
+        "name_cn": "晴奈"
     },
     {
         "id": 10003,
@@ -53,7 +59,9 @@
         "BulletType": "Piercing",
         "ArmorType": "Light",
         "School": "Trinity",
-        "Club": "Make-Up Work Club"
+        "Club": "Make-Up Work Club",
+        "name_jp": "ヒフミ",
+        "name_cn": "日富美"
     },
     {
         "id": 10004,
@@ -67,7 +75,9 @@
         "BulletType": "Explosive",
         "ArmorType": "Heavy",
         "School": "Gehenna",
-        "Club": "Prefect Team"
+        "Club": "Prefect Team",
+        "name_jp": "ヒナ",
+        "name_cn": "日奈"
     },
     {
         "id": 10005,
@@ -81,7 +91,9 @@
         "BulletType": "Piercing",
         "ArmorType": "Heavy",
         "School": "Abydos",
-        "Club": "Foreclosure Task Force"
+        "Club": "Foreclosure Task Force",
+        "name_jp": "ホシノ",
+        "name_cn": "星野"
     },
     {
         "id": 10006,
@@ -95,7 +107,9 @@
         "BulletType": "Piercing",
         "ArmorType": "Heavy",
         "School": "Gehenna",
-        "Club": "Prefect Team"
+        "Club": "Prefect Team",
+        "name_jp": "イオリ",
+        "name_cn": "伊织"
     },
     {
         "id": 10007,
@@ -109,7 +123,9 @@
         "BulletType": "Piercing",
         "ArmorType": "Light",
         "School": "Millennium",
-        "Club": "Veritas"
+        "Club": "Veritas",
+        "name_jp": "マキ",
+        "name_cn": "真纪"
     },
     {
         "id": 10008,
@@ -123,7 +139,9 @@
         "BulletType": "Piercing",
         "ArmorType": "Light",
         "School": "Millennium",
-        "Club": "Cleaning & Clearing"
+        "Club": "Cleaning & Clearing",
+        "name_jp": "ネル",
+        "name_cn": "妮露"
     },
     {
         "id": 10009,
@@ -137,7 +155,9 @@
         "BulletType": "Explosive",
         "ArmorType": "Light",
         "School": "Gehenna",
-        "Club": "Gourmet Research Society"
+        "Club": "Gourmet Research Society",
+        "name_jp": "イズミ",
+        "name_cn": "泉"
     },
     {
         "id": 10010,
@@ -151,7 +171,9 @@
         "BulletType": "Explosive",
         "ArmorType": "Light",
         "School": "Abydos",
-        "Club": "Foreclosure Task Force"
+        "Club": "Foreclosure Task Force",
+        "name_jp": "シロコ",
+        "name_cn": "白子"
     },
     {
         "id": 10011,
@@ -165,7 +187,9 @@
         "BulletType": "Explosive",
         "ArmorType": "Light",
         "School": "Shanhaijing",
-        "Club": "Plum Blossom Garden"
+        "Club": "Plum Blossom Garden",
+        "name_jp": "シュン",
+        "name_cn": "瞬"
     },
     {
         "id": 10012,
@@ -179,7 +203,9 @@
         "BulletType": "Piercing",
         "ArmorType": "Special",
         "School": "Millennium",
-        "Club": "Athletics Training Club"
+        "Club": "Athletics Training Club",
+        "name_jp": "スミレ",
+        "name_cn": "堇"
     },
     {
         "id": 10013,
@@ -193,7 +219,9 @@
         "BulletType": "Piercing",
         "ArmorType": "Heavy",
         "School": "Trinity",
-        "Club": "Justice Task Force"
+        "Club": "Justice Task Force",
+        "name_jp": "ツルギ",
+        "name_cn": "鹤城"
     },
     {
         "id": 13000,
@@ -207,7 +235,9 @@
         "BulletType": "Piercing",
         "ArmorType": "Light",
         "School": "Millennium",
-        "Club": "Cleaning & Clearing"
+        "Club": "Cleaning & Clearing",
+        "name_jp": "アカネ",
+        "name_cn": "茜"
     },
     {
         "id": 13001,
@@ -221,7 +251,9 @@
         "BulletType": "Mystic",
         "ArmorType": "Heavy",
         "School": "Hyakkiyako",
-        "Club": "Yin-Yang Club"
+        "Club": "Yin-Yang Club",
+        "name_jp": "チセ",
+        "name_cn": "千世"
     },
     {
         "id": 13002,
@@ -235,7 +267,9 @@
         "BulletType": "Explosive",
         "ArmorType": "Heavy",
         "School": "Gehenna",
-        "Club": "Gourmet Research Society"
+        "Club": "Gourmet Research Society",
+        "name_jp": "アカリ",
+        "name_cn": "明里"
     },
     {
         "id": 13003,
@@ -249,7 +283,9 @@
         "BulletType": "Piercing",
         "ArmorType": "Heavy",
         "School": "Trinity",
-        "Club": "Justice Task Force"
+        "Club": "Justice Task Force",
+        "name_jp": "ハスミ",
+        "name_cn": "莲见"
     },
     {
         "id": 13004,
@@ -263,7 +299,9 @@
         "BulletType": "Piercing",
         "ArmorType": "Light",
         "School": "Abydos",
-        "Club": "Foreclosure Task Force"
+        "Club": "Foreclosure Task Force",
+        "name_jp": "ノノミ",
+        "name_cn": "野宫"
     },
     {
         "id": 13005,
@@ -277,7 +315,9 @@
         "BulletType": "Explosive",
         "ArmorType": "Heavy",
         "School": "Gehenna",
-        "Club": "Problem Solver 68"
+        "Club": "Problem Solver 68",
+        "name_jp": "カヨコ",
+        "name_cn": "佳代子"
     },
     {
         "id": 13006,
@@ -291,7 +331,9 @@
         "BulletType": "Explosive",
         "ArmorType": "Light",
         "School": "Gehenna",
-        "Club": "Problem Solver 68"
+        "Club": "Problem Solver 68",
+        "name_jp": "ムツキ",
+        "name_cn": "睦月"
     },
     {
         "id": 13007,
@@ -305,7 +347,9 @@
         "BulletType": "Piercing",
         "ArmorType": "Light",
         "School": "Gehenna",
-        "Club": "Gourmet Research Society"
+        "Club": "Gourmet Research Society",
+        "name_jp": "ジュンコ",
+        "name_cn": "纯子"
     },
     {
         "id": 13008,
@@ -319,7 +363,9 @@
         "BulletType": "Explosive",
         "ArmorType": "Light",
         "School": "Abydos",
-        "Club": "Foreclosure Task Force"
+        "Club": "Foreclosure Task Force",
+        "name_jp": "セリカ",
+        "name_cn": "芹香"
     },
     {
         "id": 13009,
@@ -333,7 +379,9 @@
         "BulletType": "Piercing",
         "ArmorType": "Special",
         "School": "Hyakkiyako",
-        "Club": "Inner Discipline Club"
+        "Club": "Inner Discipline Club",
+        "name_jp": "ツバキ",
+        "name_cn": "椿"
     },
     {
         "id": 13010,
@@ -347,7 +395,9 @@
         "BulletType": "Explosive",
         "ArmorType": "Heavy",
         "School": "Millennium",
-        "Club": "Seminar"
+        "Club": "Seminar",
+        "name_jp": "ユウカ",
+        "name_cn": "优香"
     },
     {
         "id": 16000,
@@ -361,7 +411,9 @@
         "BulletType": "Explosive",
         "ArmorType": "Light",
         "School": "Gehenna",
-        "Club": "Problem Solver 68"
+        "Club": "Problem Solver 68",
+        "name_jp": "ハルカ",
+        "name_cn": "春香"
     },
     {
         "id": 16001,
@@ -375,7 +427,9 @@
         "BulletType": "Mystic",
         "ArmorType": "Light",
         "School": "Millennium",
-        "Club": "Cleaning & Clearing"
+        "Club": "Cleaning & Clearing",
+        "name_jp": "アスナ",
+        "name_cn": "明日奈"
     },
     {
         "id": 16002,
@@ -389,7 +443,9 @@
         "BulletType": "Piercing",
         "ArmorType": "Light",
         "School": "Millennium",
-        "Club": "Engineering Department"
+        "Club": "Engineering Department",
+        "name_jp": "コトリ",
+        "name_cn": "琴里"
     },
     {
         "id": 16003,
@@ -403,7 +459,9 @@
         "BulletType": "Explosive",
         "ArmorType": "Heavy",
         "School": "Trinity",
-        "Club": "Trinity's Vigilante Crew"
+        "Club": "Trinity's Vigilante Crew",
+        "name_jp": "スズミ",
+        "name_cn": "铃美"
     },
     {
         "id": 16004,
@@ -417,7 +475,9 @@
         "BulletType": "Piercing",
         "ArmorType": "Light",
         "School": "Hyakkiyako",
-        "Club": "Festival Operations Department"
+        "Club": "Festival Operations Department",
+        "name_jp": "フィーナ",
+        "name_cn": "菲娜"
     },
     {
         "id": 20000,
@@ -431,7 +491,9 @@
         "BulletType": "Explosive",
         "ArmorType": "Heavy",
         "School": "Millennium",
-        "Club": "Engineering Department"
+        "Club": "Engineering Department",
+        "name_jp": "ヒビキ",
+        "name_cn": "响"
     },
     {
         "id": 20001,
@@ -445,7 +507,9 @@
         "BulletType": "Piercing",
         "ArmorType": "Heavy",
         "School": "Millennium",
-        "Club": "Cleaning & Clearing"
+        "Club": "Cleaning & Clearing",
+        "name_jp": "カリン",
+        "name_cn": "花凛"
     },
     {
         "id": 20002,
@@ -459,7 +523,9 @@
         "BulletType": "Explosive",
         "ArmorType": "Light",
         "School": "Shanhaijing",
-        "Club": "Eastern Alchemy Society"
+        "Club": "Eastern Alchemy Society",
+        "name_jp": "サヤ",
+        "name_cn": "纱绫"
     },
     {
         "id": 23000,
@@ -473,7 +539,9 @@
         "BulletType": "Explosive",
         "ArmorType": "Light",
         "School": "Trinity",
-        "Club": "After-School Sweets Club"
+        "Club": "After-School Sweets Club",
+        "name_jp": "アイリ",
+        "name_cn": "爱理"
     },
     {
         "id": 23001,
@@ -487,7 +555,9 @@
         "BulletType": "Explosive",
         "ArmorType": "Heavy",
         "School": "Gehenna",
-        "Club": "School Lunch Club"
+        "Club": "School Lunch Club",
+        "name_jp": "フウカ",
+        "name_cn": "风香"
     },
     {
         "id": 23002,
@@ -501,7 +571,9 @@
         "BulletType": "Explosive",
         "ArmorType": "Heavy",
         "School": "Trinity",
-        "Club": "Remedial Knights"
+        "Club": "Remedial Knights",
+        "name_jp": "ハナエ",
+        "name_cn": "花江"
     },
     {
         "id": 23003,
@@ -515,7 +587,9 @@
         "BulletType": "Explosive",
         "ArmorType": "Light",
         "School": "Millennium",
-        "Club": "Veritas"
+        "Club": "Veritas",
+        "name_jp": "ハレ",
+        "name_cn": "晴"
     },
     {
         "id": 23004,
@@ -529,7 +603,9 @@
         "BulletType": "Piercing",
         "ArmorType": "Heavy",
         "School": "Millennium",
-        "Club": "Engineering Department"
+        "Club": "Engineering Department",
+        "name_jp": "ウタハ",
+        "name_cn": "歌原"
     },
     {
         "id": 23005,
@@ -543,7 +619,9 @@
         "BulletType": "Piercing",
         "ArmorType": "Light",
         "School": "Abydos",
-        "Club": "Foreclosure Task Force"
+        "Club": "Foreclosure Task Force",
+        "name_jp": "アヤネ",
+        "name_cn": "绫音"
     },
     {
         "id": 26000,
@@ -557,7 +635,9 @@
         "BulletType": "Piercing",
         "ArmorType": "Light",
         "School": "Gehenna",
-        "Club": "Prefect Team"
+        "Club": "Prefect Team",
+        "name_jp": "チナツ",
+        "name_cn": "千夏"
     },
     {
         "id": 26001,
@@ -571,7 +651,9 @@
         "BulletType": "Explosive",
         "ArmorType": "Light",
         "School": "Millennium",
-        "Club": "Veritas"
+        "Club": "Veritas",
+        "name_jp": "コタマ",
+        "name_cn": "小玉"
     },
     {
         "id": 26002,
@@ -585,7 +667,9 @@
         "BulletType": "Explosive",
         "ArmorType": "Light",
         "School": "Gehenna",
-        "Club": "School Lunch Club"
+        "Club": "School Lunch Club",
+        "name_jp": "ジュリ",
+        "name_cn": "朱莉"
     },
     {
         "id": 26003,
@@ -599,7 +683,9 @@
         "BulletType": "Mystic",
         "ArmorType": "Light",
         "School": "Trinity",
-        "Club": "Remedial Knights"
+        "Club": "Remedial Knights",
+        "name_jp": "セリナ",
+        "name_cn": "芹娜"
     },
     {
         "id": 26004,
@@ -613,7 +699,9 @@
         "BulletType": "Explosive",
         "ArmorType": "Light",
         "School": "Trinity",
-        "Club": "Library Committee"
+        "Club": "Library Committee",
+        "name_jp": "シミコ",
+        "name_cn": "志美子"
     },
     {
         "id": 26005,
@@ -627,7 +715,9 @@
         "BulletType": "Piercing",
         "ArmorType": "Heavy",
         "School": "Trinity",
-        "Club": "After-School Sweets Club"
+        "Club": "After-School Sweets Club",
+        "name_jp": "ヨシミ",
+        "name_cn": "好美"
     },
     {
         "id": 20003,
@@ -641,7 +731,9 @@
         "BulletType": "Explosive",
         "ArmorType": "Heavy",
         "School": "Trinity",
-        "Club": "Justice Task Force"
+        "Club": "Justice Task Force",
+        "name_jp": "マシロ",
+        "name_cn": "真白"
     },
     {
         "id": 10014,
@@ -655,7 +747,9 @@
         "BulletType": "Mystic",
         "ArmorType": "Light",
         "School": "Hyakkiyako",
-        "Club": "Ninjutsu Research Club"
+        "Club": "Ninjutsu Research Club",
+        "name_jp": "イズナ",
+        "name_cn": "泉奈"
     },
     {
         "id": 23006,
@@ -669,7 +763,9 @@
         "BulletType": "Mystic",
         "ArmorType": "Special",
         "School": "Hyakkiyako",
-        "Club": "Festival Operations Department"
+        "Club": "Festival Operations Department",
+        "name_jp": "シズコ",
+        "name_cn": "静子"
     },
     {
         "id": 10015,
@@ -683,7 +779,9 @@
         "BulletType": "Mystic",
         "ArmorType": "Special",
         "School": "Millennium",
-        "Club": "Game Development Department"
+        "Club": "Game Development Department",
+        "name_jp": "アリス",
+        "name_cn": "爱丽丝"
     },
     {
         "id": 10016,
@@ -697,7 +795,9 @@
         "BulletType": "Piercing",
         "ArmorType": "Light",
         "School": "Millennium",
-        "Club": "Game Development Department"
+        "Club": "Game Development Department",
+        "name_jp": "ミドリ",
+        "name_cn": "绿"
     },
     {
         "id": 13011,
@@ -711,7 +811,9 @@
         "BulletType": "Piercing",
         "ArmorType": "Light",
         "School": "Millennium",
-        "Club": "Game Development Department"
+        "Club": "Game Development Department",
+        "name_jp": "モモイ",
+        "name_cn": "桃"
     },
     {
         "id": 10017,
@@ -725,7 +827,9 @@
         "BulletType": "Piercing",
         "ArmorType": "Light",
         "School": "Red Winter",
-        "Club": "Red Winter Office"
+        "Club": "Red Winter Office",
+        "name_jp": "チェリノ",
+        "name_cn": "切里诺"
     },
     {
         "id": 26006,
@@ -739,7 +843,9 @@
         "BulletType": "Explosive",
         "ArmorType": "Heavy",
         "School": "Red Winter",
-        "Club": "Spec Ops No. 227"
+        "Club": "Spec Ops No. 227",
+        "name_jp": "ノドカ",
+        "name_cn": "和香"
     },
     {
         "id": 10018,
@@ -753,7 +859,9 @@
         "BulletType": "Piercing",
         "ArmorType": "Special",
         "School": "Millennium",
-        "Club": "Game Development Department"
+        "Club": "Game Development Department",
+        "name_jp": "ユズ",
+        "name_cn": "柚子"
     },
     {
         "id": 10019,
@@ -767,7 +875,9 @@
         "BulletType": "Explosive",
         "ArmorType": "Heavy",
         "School": "Trinity",
-        "Club": "Make-Up Work Club"
+        "Club": "Make-Up Work Club",
+        "name_jp": "アズサ",
+        "name_cn": "梓"
     },
     {
         "id": 23007,
@@ -781,7 +891,9 @@
         "BulletType": "Piercing",
         "ArmorType": "Special",
         "School": "Trinity",
-        "Club": "Make-Up Work Club"
+        "Club": "Make-Up Work Club",
+        "name_jp": "ハナコ",
+        "name_cn": "花子"
     },
     {
         "id": 10020,
@@ -795,7 +907,9 @@
         "BulletType": "Explosive",
         "ArmorType": "Heavy",
         "School": "Trinity",
-        "Club": "Make-Up Work Club"
+        "Club": "Make-Up Work Club",
+        "name_jp": "コハル",
+        "name_cn": "小春"
     },
     {
         "id": 10021,
@@ -809,12 +923,14 @@
         "BulletType": "Mystic",
         "ArmorType": "Light",
         "School": "Trinity",
-        "Club": "Make-Up Work Club"
+        "Club": "Make-Up Work Club",
+        "name_jp": "アズサ（水着）",
+        "name_cn": "梓（泳装）"
     },
     {
         "id": 20004,
         "name": "Mashiro (Swimsuit)",
-        "hasBondGear": false,
+        "hasBondGear": true,
         "StarGrade": 3,
         "DefaultOrder": 58,
         "SquadType": "SPECIAL",
@@ -823,7 +939,9 @@
         "BulletType": "Mystic",
         "ArmorType": "Light",
         "School": "Trinity",
-        "Club": "Justice Task Force"
+        "Club": "Justice Task Force",
+        "name_jp": "マシロ（水着）",
+        "name_cn": "真白（泳装）"
     },
     {
         "id": 16005,
@@ -837,7 +955,9 @@
         "BulletType": "Mystic",
         "ArmorType": "Special",
         "School": "Trinity",
-        "Club": "Justice Task Force"
+        "Club": "Justice Task Force",
+        "name_jp": "ツルギ（水着）",
+        "name_cn": "鹤城（泳装）"
     },
     {
         "id": 20005,
@@ -851,7 +971,9 @@
         "BulletType": "Piercing",
         "ArmorType": "Heavy",
         "School": "Trinity",
-        "Club": "Make-Up Work Club"
+        "Club": "Make-Up Work Club",
+        "name_jp": "ヒフミ（水着）",
+        "name_cn": "日富美（泳装）"
     },
     {
         "id": 10022,
@@ -865,7 +987,9 @@
         "BulletType": "Explosive",
         "ArmorType": "Heavy",
         "School": "Gehenna",
-        "Club": "Prefect Team"
+        "Club": "Prefect Team",
+        "name_jp": "ヒナ（水着）",
+        "name_cn": "日奈（泳装）"
     },
     {
         "id": 10023,
@@ -879,7 +1003,9 @@
         "BulletType": "Explosive",
         "ArmorType": "Special",
         "School": "Gehenna",
-        "Club": "Prefect Team"
+        "Club": "Prefect Team",
+        "name_jp": "イオリ（水着）",
+        "name_cn": "伊织（泳装）"
     },
     {
         "id": 16006,
@@ -893,7 +1019,9 @@
         "BulletType": "Explosive",
         "ArmorType": "Light",
         "School": "Gehenna",
-        "Club": "Gourmet Research Society"
+        "Club": "Gourmet Research Society",
+        "name_jp": "イズミ（水着）",
+        "name_cn": "泉（泳装）"
     },
     {
         "id": 10024,
@@ -907,7 +1035,9 @@
         "BulletType": "Mystic",
         "ArmorType": "Heavy",
         "School": "Abydos",
-        "Club": "Foreclosure Task Force"
+        "Club": "Foreclosure Task Force",
+        "name_jp": "シロコ（ライディング）",
+        "name_cn": "白子（骑行）"
     },
     {
         "id": 10025,
@@ -921,12 +1051,14 @@
         "BulletType": "Explosive",
         "ArmorType": "Light",
         "School": "Shanhaijing",
-        "Club": "Plum Blossom Garden"
+        "Club": "Plum Blossom Garden",
+        "name_jp": "シュン（幼女）",
+        "name_cn": "瞬（小）"
     },
     {
         "id": 13012,
         "name": "Kirino",
-        "hasBondGear": false,
+        "hasBondGear": true,
         "StarGrade": 2,
         "DefaultOrder": 66,
         "SquadType": "STRIKER",
@@ -935,7 +1067,9 @@
         "BulletType": "Explosive",
         "ArmorType": "Special",
         "School": "Valkyrie",
-        "Club": "Public Safety Bureau"
+        "Club": "Public Safety Bureau",
+        "name_jp": "キリノ",
+        "name_cn": "桐乃"
     },
     {
         "id": 20006,
@@ -949,7 +1083,9 @@
         "BulletType": "Piercing",
         "ArmorType": "Special",
         "School": "Shanhaijing",
-        "Club": "Eastern Alchemy Society"
+        "Club": "Eastern Alchemy Society",
+        "name_jp": "サヤ（私服）",
+        "name_cn": "纱绫（便服）"
     },
     {
         "id": 10026,
@@ -963,7 +1099,9 @@
         "BulletType": "Explosive",
         "ArmorType": "Heavy",
         "School": "Millennium",
-        "Club": "Cleaning & Clearing"
+        "Club": "Cleaning & Clearing",
+        "name_jp": "ネル（バニーガール）",
+        "name_cn": "妮露（邦妮）"
     },
     {
         "id": 10027,
@@ -977,7 +1115,9 @@
         "BulletType": "Mystic",
         "ArmorType": "Heavy",
         "School": "Millennium",
-        "Club": "Cleaning & Clearing"
+        "Club": "Cleaning & Clearing",
+        "name_jp": "カリン（バニーガール）",
+        "name_cn": "花凛（邦妮）"
     },
     {
         "id": 10028,
@@ -991,7 +1131,9 @@
         "BulletType": "Mystic",
         "ArmorType": "Light",
         "School": "Millennium",
-        "Club": "Cleaning & Clearing"
+        "Club": "Cleaning & Clearing",
+        "name_jp": "アスナ（バニーガール）",
+        "name_cn": "明日奈（邦妮）"
     },
     {
         "id": 10029,
@@ -1005,7 +1147,9 @@
         "BulletType": "Mystic",
         "ArmorType": "Heavy",
         "School": "Trinity",
-        "Club": "After-School Sweets Club"
+        "Club": "After-School Sweets Club",
+        "name_jp": "ナツ",
+        "name_cn": "夏"
     },
     {
         "id": 23008,
@@ -1019,7 +1163,9 @@
         "BulletType": "Mystic",
         "ArmorType": "Special",
         "School": "Trinity",
-        "Club": "The Sisterhood"
+        "Club": "The Sisterhood",
+        "name_jp": "マリー",
+        "name_cn": "玛丽"
     },
     {
         "id": 20007,
@@ -1033,7 +1179,9 @@
         "BulletType": "Explosive",
         "ArmorType": "Light",
         "School": "Etc.",
-        "Club": "None"
+        "Club": "None",
+        "name_jp": "初音ミク",
+        "name_cn": "初音未来"
     },
     {
         "id": 20008,
@@ -1047,7 +1195,9 @@
         "BulletType": "Mystic",
         "ArmorType": "Heavy",
         "School": "Gehenna",
-        "Club": "Prefect Team"
+        "Club": "Prefect Team",
+        "name_jp": "アコ",
+        "name_cn": "亚子"
     },
     {
         "id": 20009,
@@ -1061,7 +1211,9 @@
         "BulletType": "Explosive",
         "ArmorType": "Heavy",
         "School": "Red Winter",
-        "Club": "Red Winter Office"
+        "Club": "Red Winter Office",
+        "name_jp": "チェリノ（温泉）",
+        "name_cn": "切里诺（温泉）"
     },
     {
         "id": 10030,
@@ -1075,7 +1227,9 @@
         "BulletType": "Mystic",
         "ArmorType": "Light",
         "School": "Gehenna",
-        "Club": "Prefect Team"
+        "Club": "Prefect Team",
+        "name_jp": "チナツ（温泉）",
+        "name_cn": "千夏（温泉）"
     },
     {
         "id": 16007,
@@ -1089,7 +1243,9 @@
         "BulletType": "Piercing",
         "ArmorType": "Special",
         "School": "Red Winter",
-        "Club": "Red Winter Office"
+        "Club": "Red Winter Office",
+        "name_jp": "トモエ",
+        "name_cn": "巴"
     },
     {
         "id": 20010,
@@ -1103,7 +1259,9 @@
         "BulletType": "Explosive",
         "ArmorType": "Special",
         "School": "Red Winter",
-        "Club": "Spec Ops No. 227"
+        "Club": "Spec Ops No. 227",
+        "name_jp": "ノドカ（温泉）",
+        "name_cn": "和香（温泉）"
     },
     {
         "id": 10031,
@@ -1117,7 +1275,9 @@
         "BulletType": "Piercing",
         "ArmorType": "Special",
         "School": "Gehenna",
-        "Club": "Problem Solver 68"
+        "Club": "Problem Solver 68",
+        "name_jp": "アル（正月）",
+        "name_cn": "爱露（新年）"
     },
     {
         "id": 10032,
@@ -1131,7 +1291,9 @@
         "BulletType": "Mystic",
         "ArmorType": "Heavy",
         "School": "Gehenna",
-        "Club": "Problem Solver 68"
+        "Club": "Problem Solver 68",
+        "name_jp": "ムツキ（正月）",
+        "name_cn": "睦月（新年）"
     },
     {
         "id": 20011,
@@ -1145,7 +1307,9 @@
         "BulletType": "Piercing",
         "ArmorType": "Special",
         "School": "Abydos",
-        "Club": "Foreclosure Task Force"
+        "Club": "Foreclosure Task Force",
+        "name_jp": "セリカ（正月）",
+        "name_cn": "芹香（新年）"
     },
     {
         "id": 10033,
@@ -1159,7 +1323,9 @@
         "BulletType": "Mystic",
         "ArmorType": "Light",
         "School": "Hyakkiyako",
-        "Club": "None"
+        "Club": "None",
+        "name_jp": "ワカモ",
+        "name_cn": "若藻"
     },
     {
         "id": 16008,
@@ -1173,7 +1339,9 @@
         "BulletType": "Piercing",
         "ArmorType": "Heavy",
         "School": "Valkyrie",
-        "Club": "Public Safety Bureau"
+        "Club": "Public Safety Bureau",
+        "name_jp": "フブキ",
+        "name_cn": "吹雪"
     },
     {
         "id": 20012,
@@ -1187,7 +1355,9 @@
         "BulletType": "Mystic",
         "ArmorType": "Light",
         "School": "Gehenna",
-        "Club": "Medical Emergency Club"
+        "Club": "Medical Emergency Club",
+        "name_jp": "セナ",
+        "name_cn": "濑名"
     },
     {
         "id": 20013,
@@ -1201,7 +1371,9 @@
         "BulletType": "Piercing",
         "ArmorType": "Heavy",
         "School": "Millennium",
-        "Club": "Veritas"
+        "Club": "Veritas",
+        "name_jp": "チヒロ",
+        "name_cn": "千寻"
     },
     {
         "id": 10034,
@@ -1215,7 +1387,9 @@
         "BulletType": "Mystic",
         "ArmorType": "Light",
         "School": "Hyakkiyako",
-        "Club": "Inner Discipline Club"
+        "Club": "Inner Discipline Club",
+        "name_jp": "ミモリ",
+        "name_cn": "三森"
     },
     {
         "id": 10035,
@@ -1229,7 +1403,9 @@
         "BulletType": "Explosive",
         "ArmorType": "Light",
         "School": "Trinity",
-        "Club": "Library Committee"
+        "Club": "Library Committee",
+        "name_jp": "ウイ",
+        "name_cn": "忧"
     },
     {
         "id": 10036,
@@ -1243,7 +1419,9 @@
         "BulletType": "Mystic",
         "ArmorType": "Heavy",
         "School": "Trinity",
-        "Club": "The Sisterhood"
+        "Club": "The Sisterhood",
+        "name_jp": "ヒナタ",
+        "name_cn": "日向"
     },
     {
         "id": 10037,
@@ -1257,7 +1435,9 @@
         "BulletType": "Piercing",
         "ArmorType": "Light",
         "School": "Red Winter",
-        "Club": "Red Winter Office"
+        "Club": "Red Winter Office",
+        "name_jp": "マリナ",
+        "name_cn": "真里奈"
     },
     {
         "id": 10038,
@@ -1271,7 +1451,9 @@
         "BulletType": "Piercing",
         "ArmorType": "Heavy",
         "School": "SRT",
-        "Club": "RABBIT Squad"
+        "Club": "RABBIT Squad",
+        "name_jp": "ミヤコ",
+        "name_cn": "宫子"
     },
     {
         "id": 20014,
@@ -1285,7 +1467,9 @@
         "BulletType": "Piercing",
         "ArmorType": "Special",
         "School": "SRT",
-        "Club": "RABBIT Squad"
+        "Club": "RABBIT Squad",
+        "name_jp": "サキ",
+        "name_cn": "咲"
     },
     {
         "id": 10039,
@@ -1299,7 +1483,9 @@
         "BulletType": "Piercing",
         "ArmorType": "Light",
         "School": "SRT",
-        "Club": "RABBIT Squad"
+        "Club": "RABBIT Squad",
+        "name_jp": "ミユ",
+        "name_cn": "美游"
     },
     {
         "id": 20015,
@@ -1313,7 +1499,9 @@
         "BulletType": "Explosive",
         "ArmorType": "Special",
         "School": "Hyakkiyako",
-        "Club": "Inner Discipline Club"
+        "Club": "Inner Discipline Club",
+        "name_jp": "カエデ",
+        "name_cn": "枫"
     },
     {
         "id": 20016,
@@ -1327,7 +1515,9 @@
         "BulletType": "Mystic",
         "ArmorType": "Heavy",
         "School": "Gehenna",
-        "Club": "Pandemonium Society"
+        "Club": "Pandemonium Society",
+        "name_jp": "イロハ",
+        "name_cn": "伊吕波"
     },
     {
         "id": 16009,
@@ -1341,7 +1531,9 @@
         "BulletType": "Mystic",
         "ArmorType": "Light",
         "School": "Hyakkiyako",
-        "Club": "Ninjutsu Research Club"
+        "Club": "Ninjutsu Research Club",
+        "name_jp": "ミチル",
+        "name_cn": "满"
     },
     {
         "id": 10040,
@@ -1355,7 +1547,9 @@
         "BulletType": "Mystic",
         "ArmorType": "Light",
         "School": "Hyakkiyako",
-        "Club": "Ninjutsu Research Club"
+        "Club": "Ninjutsu Research Club",
+        "name_jp": "ツクヨ",
+        "name_cn": "月咏"
     },
     {
         "id": 10041,
@@ -1369,7 +1563,9 @@
         "BulletType": "Explosive",
         "ArmorType": "Special",
         "School": "Arius",
-        "Club": "Arius Squad"
+        "Club": "Arius Squad",
+        "name_jp": "ミサキ",
+        "name_cn": "美咲"
     },
     {
         "id": 20017,
@@ -1383,7 +1579,9 @@
         "BulletType": "Explosive",
         "ArmorType": "Light",
         "School": "Arius",
-        "Club": "Arius Squad"
+        "Club": "Arius Squad",
+        "name_jp": "ヒヨリ",
+        "name_cn": "日和"
     },
     {
         "id": 10042,
@@ -1397,7 +1595,9 @@
         "BulletType": "Explosive",
         "ArmorType": "Special",
         "School": "Arius",
-        "Club": "Arius Squad"
+        "Club": "Arius Squad",
+        "name_jp": "アツコ",
+        "name_cn": "亚津子"
     },
     {
         "id": 10043,
@@ -1411,7 +1611,9 @@
         "BulletType": "Piercing",
         "ArmorType": "Heavy",
         "School": "Hyakkiyako",
-        "Club": "None"
+        "Club": "None",
+        "name_jp": "ワカモ（水着）",
+        "name_cn": "若藻（泳装）"
     },
     {
         "id": 10044,
@@ -1425,7 +1627,9 @@
         "BulletType": "Explosive",
         "ArmorType": "Special",
         "School": "Abydos",
-        "Club": "Foreclosure Task Force"
+        "Club": "Foreclosure Task Force",
+        "name_jp": "ノノミ（水着）",
+        "name_cn": "野宫（泳装）"
     },
     {
         "id": 26007,
@@ -1439,7 +1643,9 @@
         "BulletType": "Piercing",
         "ArmorType": "Light",
         "School": "Abydos",
-        "Club": "Foreclosure Task Force"
+        "Club": "Foreclosure Task Force",
+        "name_jp": "アヤネ（水着）",
+        "name_cn": "绫音（泳装）"
     },
     {
         "id": 10045,
@@ -1453,7 +1659,9 @@
         "BulletType": "Explosive",
         "ArmorType": "Special",
         "School": "Abydos",
-        "Club": "Foreclosure Task Force"
+        "Club": "Foreclosure Task Force",
+        "name_jp": "ホシノ（水着）",
+        "name_cn": "星野（泳装）"
     },
     {
         "id": 26008,
@@ -1467,7 +1675,9 @@
         "BulletType": "Mystic",
         "ArmorType": "Heavy",
         "School": "Hyakkiyako",
-        "Club": "Festival Operations Department"
+        "Club": "Festival Operations Department",
+        "name_jp": "シズコ（水着）",
+        "name_cn": "静子（泳装）"
     },
     {
         "id": 10046,
@@ -1481,7 +1691,9 @@
         "BulletType": "Mystic",
         "ArmorType": "Special",
         "School": "Hyakkiyako",
-        "Club": "Ninjutsu Research Club"
+        "Club": "Ninjutsu Research Club",
+        "name_jp": "イズナ（水着）",
+        "name_cn": "泉奈（泳装）"
     },
     {
         "id": 10047,
@@ -1495,7 +1707,9 @@
         "BulletType": "Mystic",
         "ArmorType": "Light",
         "School": "Hyakkiyako",
-        "Club": "Yin-Yang Club"
+        "Club": "Yin-Yang Club",
+        "name_jp": "チセ（水着）",
+        "name_cn": "千世（泳装）"
     },
     {
         "id": 10048,
@@ -1509,7 +1723,9 @@
         "BulletType": "Explosive",
         "ArmorType": "Special",
         "School": "Arius",
-        "Club": "Arius Squad"
+        "Club": "Arius Squad",
+        "name_jp": "サオリ",
+        "name_cn": "纱织"
     },
     {
         "id": 20018,
@@ -1523,7 +1739,9 @@
         "BulletType": "Piercing",
         "ArmorType": "Light",
         "School": "SRT",
-        "Club": "RABBIT Squad"
+        "Club": "RABBIT Squad",
+        "name_jp": "モエ",
+        "name_cn": "萌绘"
     },
     {
         "id": 10049,
@@ -1537,7 +1755,9 @@
         "BulletType": "Piercing",
         "ArmorType": "Heavy",
         "School": "Trinity",
-        "Club": "After-School Sweets Club"
+        "Club": "After-School Sweets Club",
+        "name_jp": "カズサ",
+        "name_cn": "和纱"
     },
     {
         "id": 10050,
@@ -1551,7 +1771,9 @@
         "BulletType": "Piercing",
         "ArmorType": "Special",
         "School": "Shanhaijing",
-        "Club": "Plum Blossom Garden"
+        "Club": "Plum Blossom Garden",
+        "name_jp": "ココナ",
+        "name_cn": "心奈"
     },
     {
         "id": 10051,
@@ -1565,7 +1787,9 @@
         "BulletType": "Mystic",
         "ArmorType": "Special",
         "School": "Millennium",
-        "Club": "Engineering Department"
+        "Club": "Engineering Department",
+        "name_jp": "ウタハ（応援団）",
+        "name_cn": "歌原（应援团）"
     },
     {
         "id": 10052,
@@ -1579,7 +1803,9 @@
         "BulletType": "Mystic",
         "ArmorType": "Special",
         "School": "Millennium",
-        "Club": "Seminar"
+        "Club": "Seminar",
+        "name_jp": "ノア",
+        "name_cn": "诺亚"
     },
     {
         "id": 16010,
@@ -1593,7 +1819,9 @@
         "BulletType": "Explosive",
         "ArmorType": "Light",
         "School": "Millennium",
-        "Club": "Engineering Department"
+        "Club": "Engineering Department",
+        "name_jp": "ヒビキ（応援団）",
+        "name_cn": "响（应援团）"
     },
     {
         "id": 20019,
@@ -1607,7 +1835,9 @@
         "BulletType": "Mystic",
         "ArmorType": "Heavy",
         "School": "Millennium",
-        "Club": "Cleaning & Clearing"
+        "Club": "Cleaning & Clearing",
+        "name_jp": "アカネ（バニーガール）",
+        "name_cn": "茜（邦妮）"
     },
     {
         "id": 10053,
@@ -1621,7 +1851,9 @@
         "BulletType": "Mystic",
         "ArmorType": "Special",
         "School": "Millennium",
-        "Club": "Seminar"
+        "Club": "Seminar",
+        "name_jp": "ユウカ（体操服）",
+        "name_cn": "优香（体操服）"
     },
     {
         "id": 10054,
@@ -1635,7 +1867,9 @@
         "BulletType": "Mystic",
         "ArmorType": "Special",
         "School": "Trinity",
-        "Club": "The Sisterhood"
+        "Club": "The Sisterhood",
+        "name_jp": "マリー（体操服）",
+        "name_cn": "玛丽（体操服）"
     },
     {
         "id": 16011,
@@ -1649,7 +1883,9 @@
         "BulletType": "Mystic",
         "ArmorType": "Special",
         "School": "Trinity",
-        "Club": "Justice Task Force"
+        "Club": "Justice Task Force",
+        "name_jp": "ハスミ（体操服）",
+        "name_cn": "莲见（体操服）"
     },
     {
         "id": 20020,
@@ -1663,12 +1899,14 @@
         "BulletType": "Piercing",
         "ArmorType": "Light",
         "School": "Millennium",
-        "Club": "Super Phenomenon Task Force"
+        "Club": "Super Phenomenon Task Force",
+        "name_jp": "ヒマリ",
+        "name_cn": "日鞠"
     },
     {
         "id": 10055,
         "name": "Shigure",
-        "hasBondGear": false,
+        "hasBondGear": true,
         "StarGrade": 3,
         "DefaultOrder": 119,
         "SquadType": "STRIKER",
@@ -1677,7 +1915,9 @@
         "BulletType": "Explosive",
         "ArmorType": "Heavy",
         "School": "Red Winter",
-        "Club": "Spec Ops No. 227"
+        "Club": "Spec Ops No. 227",
+        "name_jp": "シグレ",
+        "name_cn": "时雨"
     },
     {
         "id": 10056,
@@ -1691,7 +1931,9 @@
         "BulletType": "Piercing",
         "ArmorType": "Special",
         "School": "Trinity",
-        "Club": "Remedial Knights"
+        "Club": "Remedial Knights",
+        "name_jp": "セリナ（クリスマス）",
+        "name_cn": "芹娜（圣诞）"
     },
     {
         "id": 20021,
@@ -1705,7 +1947,9 @@
         "BulletType": "Mystic",
         "ArmorType": "Special",
         "School": "Trinity",
-        "Club": "Remedial Knights"
+        "Club": "Remedial Knights",
+        "name_jp": "ハナエ（クリスマス）",
+        "name_cn": "花江（圣诞）"
     },
     {
         "id": 10057,
@@ -1719,7 +1963,9 @@
         "BulletType": "Explosive",
         "ArmorType": "Light",
         "School": "Gehenna",
-        "Club": "Gourmet Research Society"
+        "Club": "Gourmet Research Society",
+        "name_jp": "ハルナ（正月）",
+        "name_cn": "晴奈（新年）"
     },
     {
         "id": 20022,
@@ -1733,7 +1979,9 @@
         "BulletType": "Piercing",
         "ArmorType": "Special",
         "School": "Gehenna",
-        "Club": "School Lunch Club"
+        "Club": "School Lunch Club",
+        "name_jp": "フウカ（正月）",
+        "name_cn": "风香（新年）"
     },
     {
         "id": 16012,
@@ -1747,7 +1995,9 @@
         "BulletType": "Mystic",
         "ArmorType": "Heavy",
         "School": "Gehenna",
-        "Club": "Gourmet Research Society"
+        "Club": "Gourmet Research Society",
+        "name_jp": "ジュンコ（正月）",
+        "name_cn": "纯子（新年）"
     },
     {
         "id": 10058,
@@ -1761,7 +2011,9 @@
         "BulletType": "Explosive",
         "ArmorType": "Light",
         "School": "Trinity",
-        "Club": "Remedial Knights"
+        "Club": "Remedial Knights",
+        "name_jp": "ミネ",
+        "name_cn": "美祢"
     },
     {
         "id": 10059,
@@ -1775,7 +2027,9 @@
         "BulletType": "Piercing",
         "ArmorType": "Light",
         "School": "Trinity",
-        "Club": "Tea Party"
+        "Club": "Tea Party",
+        "name_jp": "ミカ",
+        "name_cn": "未花"
     },
     {
         "id": 10060,
@@ -1789,7 +2043,9 @@
         "BulletType": "Explosive",
         "ArmorType": "Special",
         "School": "Gehenna",
-        "Club": "Hot Springs Department"
+        "Club": "Hot Springs Department",
+        "name_jp": "メグ",
+        "name_cn": "惠"
     },
     {
         "id": 20023,
@@ -1803,7 +2059,9 @@
         "BulletType": "Piercing",
         "ArmorType": "Heavy",
         "School": "Valkyrie",
-        "Club": "Public Peace Bureau"
+        "Club": "Public Peace Bureau",
+        "name_jp": "カンナ",
+        "name_cn": "康娜"
     },
     {
         "id": 10061,
@@ -1817,7 +2075,9 @@
         "BulletType": "Mystic",
         "ArmorType": "Special",
         "School": "Trinity",
-        "Club": "The Sisterhood"
+        "Club": "The Sisterhood",
+        "name_jp": "サクラコ",
+        "name_cn": "樱子"
     },
     {
         "id": 10062,
@@ -1831,7 +2091,9 @@
         "BulletType": "Explosive",
         "ArmorType": "Elastic",
         "School": "Millennium",
-        "Club": "Cleaning & Clearing"
+        "Club": "Cleaning & Clearing",
+        "name_jp": "トキ",
+        "name_cn": "时"
     },
     {
         "id": 20024,
@@ -1845,7 +2107,9 @@
         "BulletType": "Explosive",
         "ArmorType": "Heavy",
         "School": "Trinity",
-        "Club": "Tea Party"
+        "Club": "Tea Party",
+        "name_jp": "ナギサ",
+        "name_cn": "渚"
     },
     {
         "id": 10063,
@@ -1859,7 +2123,9 @@
         "BulletType": "Mystic",
         "ArmorType": "Heavy",
         "School": "Millennium",
-        "Club": "Seminar"
+        "Club": "Seminar",
+        "name_jp": "コユキ",
+        "name_cn": "小雪"
     },
     {
         "id": 10064,
@@ -1873,7 +2139,9 @@
         "BulletType": "Mystic",
         "ArmorType": "Special",
         "School": "Gehenna",
-        "Club": "Problem Solver 68"
+        "Club": "Problem Solver 68",
+        "name_jp": "カヨコ（正月）",
+        "name_cn": "佳代子（新年）"
     },
     {
         "id": 20025,
@@ -1887,7 +2155,9 @@
         "BulletType": "Explosive",
         "ArmorType": "Light",
         "School": "Gehenna",
-        "Club": "Problem Solver 68"
+        "Club": "Problem Solver 68",
+        "name_jp": "ハルカ（正月）",
+        "name_cn": "春香（新年）"
     },
     {
         "id": 10065,
@@ -1901,7 +2171,9 @@
         "BulletType": "Mystic",
         "ArmorType": "Heavy",
         "School": "Hyakkiyako",
-        "Club": "Yin-Yang Club"
+        "Club": "Yin-Yang Club",
+        "name_jp": "カホ",
+        "name_cn": "果穗"
     },
     {
         "id": 10066,
@@ -1915,7 +2187,9 @@
         "BulletType": "Mystic",
         "ArmorType": "Light",
         "School": "Millennium",
-        "Club": "Game Development Department"
+        "Club": "Game Development Department",
+        "name_jp": "アリス（メイド）",
+        "name_cn": "爱丽丝（女仆）"
     },
     {
         "id": 10067,
@@ -1929,7 +2203,9 @@
         "BulletType": "Explosive",
         "ArmorType": "Light",
         "School": "Millennium",
-        "Club": "Cleaning & Clearing"
+        "Club": "Cleaning & Clearing",
+        "name_jp": "トキ（バニーガール）",
+        "name_cn": "时（邦妮）"
     },
     {
         "id": 26009,
@@ -1943,7 +2219,9 @@
         "BulletType": "Explosive",
         "ArmorType": "Elastic",
         "School": "Millennium",
-        "Club": "Game Development Department"
+        "Club": "Game Development Department",
+        "name_jp": "ユズ（メイド）",
+        "name_cn": "柚子（女仆）"
     },
     {
         "id": 10068,
@@ -1957,7 +2235,9 @@
         "BulletType": "Piercing",
         "ArmorType": "Heavy",
         "School": "Trinity",
-        "Club": "Trinity's Vigilante Crew"
+        "Club": "Trinity's Vigilante Crew",
+        "name_jp": "レイサ",
+        "name_cn": "玲纱"
     },
     {
         "id": 10069,
@@ -1971,7 +2251,9 @@
         "BulletType": "Explosive",
         "ArmorType": "Heavy",
         "School": "Shanhaijing",
-        "Club": "Black Tortoise Promenade"
+        "Club": "Black Tortoise Promenade",
+        "name_jp": "ルミ",
+        "name_cn": "瑠海"
     },
     {
         "id": 10070,
@@ -1985,7 +2267,9 @@
         "BulletType": "Explosive",
         "ArmorType": "Heavy",
         "School": "Shanhaijing",
-        "Club": "Genryumon"
+        "Club": "Genryumon",
+        "name_jp": "ミナ",
+        "name_cn": "南"
     },
     {
         "id": 20026,
@@ -1999,7 +2283,9 @@
         "BulletType": "Explosive",
         "ArmorType": "Special",
         "School": "Red Winter",
-        "Club": "Labor Party"
+        "Club": "Labor Party",
+        "name_jp": "ミノリ",
+        "name_cn": "实梨"
     },
     {
         "id": 10071,
@@ -2013,7 +2299,9 @@
         "BulletType": "Explosive",
         "ArmorType": "Heavy",
         "School": "SRT",
-        "Club": "RABBIT Squad"
+        "Club": "RABBIT Squad",
+        "name_jp": "ミヤコ（水着）",
+        "name_cn": "宫子（泳装）"
     },
     {
         "id": 10072,
@@ -2027,7 +2315,9 @@
         "BulletType": "Explosive",
         "ArmorType": "Heavy",
         "School": "SRT",
-        "Club": "RABBIT Squad"
+        "Club": "RABBIT Squad",
+        "name_jp": "サキ（水着）",
+        "name_cn": "咲（泳装）"
     },
     {
         "id": 26010,
@@ -2041,7 +2331,9 @@
         "BulletType": "Explosive",
         "ArmorType": "Light",
         "School": "SRT",
-        "Club": "RABBIT Squad"
+        "Club": "RABBIT Squad",
+        "name_jp": "ミユ（水着）",
+        "name_cn": "美游（泳装）"
     },
     {
         "id": 20027,
@@ -2055,7 +2347,9 @@
         "BulletType": "Mystic",
         "ArmorType": "Light",
         "School": "Abydos",
-        "Club": "Foreclosure Task Force"
+        "Club": "Foreclosure Task Force",
+        "name_jp": "シロコ（水着）",
+        "name_cn": "白子（泳装）"
     },
     {
         "id": 10073,
@@ -2069,7 +2363,9 @@
         "BulletType": "Piercing",
         "ArmorType": "Elastic",
         "School": "Trinity",
-        "Club": "Library Committee"
+        "Club": "Library Committee",
+        "name_jp": "ウイ（水着）",
+        "name_cn": "忧（泳装）"
     },
     {
         "id": 20028,
@@ -2083,7 +2379,9 @@
         "BulletType": "Explosive",
         "ArmorType": "Light",
         "School": "Trinity",
-        "Club": "The Sisterhood"
+        "Club": "The Sisterhood",
+        "name_jp": "ヒナタ（水着）",
+        "name_cn": "日向（泳装）"
     },
     {
         "id": 16013,
@@ -2097,7 +2395,9 @@
         "BulletType": "Mystic",
         "ArmorType": "Heavy",
         "School": "Trinity",
-        "Club": "Make-Up Work Club"
+        "Club": "Make-Up Work Club",
+        "name_jp": "コハル（水着）",
+        "name_cn": "小春（泳装）"
     },
     {
         "id": 10074,
@@ -2111,7 +2411,9 @@
         "BulletType": "Sonic",
         "ArmorType": "Heavy",
         "School": "Trinity",
-        "Club": "Make-Up Work Club"
+        "Club": "Make-Up Work Club",
+        "name_jp": "ハナコ（水着）",
+        "name_cn": "花子（泳装）"
     },
     {
         "id": 20029,
@@ -2125,7 +2427,9 @@
         "BulletType": "Mystic",
         "ArmorType": "Special",
         "School": "Hyakkiyako",
-        "Club": "Inner Discipline Club"
+        "Club": "Inner Discipline Club",
+        "name_jp": "ミモリ（水着）",
+        "name_cn": "三森（泳装）"
     },
     {
         "id": 10075,
@@ -2139,7 +2443,9 @@
         "BulletType": "Piercing",
         "ArmorType": "Light",
         "School": "Red Winter",
-        "Club": "Knowledge Liberation Front"
+        "Club": "Knowledge Liberation Front",
+        "name_jp": "メル",
+        "name_cn": "芽瑠"
     },
     {
         "id": 13013,
@@ -2153,7 +2459,9 @@
         "BulletType": "Sonic",
         "ArmorType": "Heavy",
         "School": "Red Winter",
-        "Club": "Knowledge Liberation Front"
+        "Club": "Knowledge Liberation Front",
+        "name_jp": "モミジ",
+        "name_cn": "红叶"
     },
     {
         "id": 10076,
@@ -2167,7 +2475,9 @@
         "BulletType": "Explosive",
         "ArmorType": "Special",
         "School": "Millennium",
-        "Club": "Engineering Department"
+        "Club": "Engineering Department",
+        "name_jp": "コトリ（応援団）",
+        "name_cn": "琴里（应援团）"
     },
     {
         "id": 20030,
@@ -2181,7 +2491,9 @@
         "BulletType": "Sonic",
         "ArmorType": "Heavy",
         "School": "Gehenna",
-        "Club": "Gourmet Research Society"
+        "Club": "Gourmet Research Society",
+        "name_jp": "ハルナ（体操服）",
+        "name_cn": "晴奈（体操服）"
     },
     {
         "id": 10077,
@@ -2195,7 +2507,9 @@
         "BulletType": "Sonic",
         "ArmorType": "Heavy",
         "School": "Trinity",
-        "Club": "Justice Task Force"
+        "Club": "Justice Task Force",
+        "name_jp": "イチカ",
+        "name_cn": "一花"
     },
     {
         "id": 10078,
@@ -2209,7 +2523,9 @@
         "BulletType": "Sonic",
         "ArmorType": "Heavy",
         "School": "Gehenna",
-        "Club": "Hot Springs Department"
+        "Club": "Hot Springs Department",
+        "name_jp": "カスミ",
+        "name_cn": "霞"
     },
     {
         "id": 20031,
@@ -2223,7 +2539,9 @@
         "BulletType": "Piercing",
         "ArmorType": "Special",
         "School": "Red Winter",
-        "Club": "Spec Ops No. 227"
+        "Club": "Spec Ops No. 227",
+        "name_jp": "シグレ（温泉）",
+        "name_cn": "时雨（温泉）"
     },
     {
         "id": 10079,
@@ -2237,7 +2555,9 @@
         "BulletType": "Piercing",
         "ArmorType": "Heavy",
         "School": "Tokiwadai",
-        "Club": "None"
+        "Club": "None",
+        "name_jp": "御坂美琴",
+        "name_cn": "御坂美琴"
     },
     {
         "id": 10080,
@@ -2251,7 +2571,9 @@
         "BulletType": "Explosive",
         "ArmorType": "Heavy",
         "School": "Tokiwadai",
-        "Club": "None"
+        "Club": "None",
+        "name_jp": "食蜂操祈",
+        "name_cn": "食蜂操祈"
     },
     {
         "id": 26011,
@@ -2265,7 +2587,9 @@
         "BulletType": "Piercing",
         "ArmorType": "Special",
         "School": "Sakugawa",
-        "Club": "None"
+        "Club": "None",
+        "name_jp": "佐天涙子",
+        "name_cn": "佐天泪子"
     },
     {
         "id": 10081,
@@ -2279,7 +2603,9 @@
         "BulletType": "Sonic",
         "ArmorType": "Heavy",
         "School": "Hyakkiyako",
-        "Club": "Hyakkaryouran Resolution Council"
+        "Club": "Hyakkaryouran Resolution Council",
+        "name_jp": "ユカリ",
+        "name_cn": "紫"
     },
     {
         "id": 10082,
@@ -2293,7 +2619,9 @@
         "BulletType": "Sonic",
         "ArmorType": "Heavy",
         "School": "Hyakkiyako",
-        "Club": "Hyakkaryouran Resolution Council"
+        "Club": "Hyakkaryouran Resolution Council",
+        "name_jp": "レンゲ",
+        "name_cn": "莲华"
     },
     {
         "id": 10083,
@@ -2307,7 +2635,9 @@
         "BulletType": "Sonic",
         "ArmorType": "Heavy",
         "School": "Hyakkiyako",
-        "Club": "Hyakkaryouran Resolution Council"
+        "Club": "Hyakkaryouran Resolution Council",
+        "name_jp": "キキョウ",
+        "name_cn": "桔梗"
     },
     {
         "id": 20032,
@@ -2321,7 +2651,9 @@
         "BulletType": "Mystic",
         "ArmorType": "Special",
         "School": "Millennium",
-        "Club": "Super Phenomenon Task Force"
+        "Club": "Super Phenomenon Task Force",
+        "name_jp": "エイミ（水着）",
+        "name_cn": "艾米（泳装）"
     },
     {
         "id": 10084,
@@ -2335,7 +2667,9 @@
         "BulletType": "Piercing",
         "ArmorType": "Heavy",
         "School": "Millennium",
-        "Club": "Veritas"
+        "Club": "Veritas",
+        "name_jp": "コタマ（キャンプ）",
+        "name_cn": "小玉（露营）"
     },
     {
         "id": 10085,
@@ -2349,7 +2683,9 @@
         "BulletType": "Explosive",
         "ArmorType": "Light",
         "School": "Millennium",
-        "Club": "Veritas"
+        "Club": "Veritas",
+        "name_jp": "ハレ（キャンプ）",
+        "name_cn": "晴（露营）"
     },
     {
         "id": 10087,
@@ -2363,7 +2699,9 @@
         "BulletType": "Explosive",
         "ArmorType": "Special",
         "School": "Gehenna",
-        "Club": "Prefect Team"
+        "Club": "Prefect Team",
+        "name_jp": "アコ（ドレス）",
+        "name_cn": "亚子（礼服）"
     },
     {
         "id": 16014,
@@ -2377,7 +2715,9 @@
         "BulletType": "Mystic",
         "ArmorType": "Heavy",
         "School": "Gehenna",
-        "Club": "Pandemonium Society"
+        "Club": "Pandemonium Society",
+        "name_jp": "イブキ",
+        "name_cn": "伊吹"
     },
     {
         "id": 20033,
@@ -2391,7 +2731,9 @@
         "BulletType": "Piercing",
         "ArmorType": "Special",
         "School": "Gehenna",
-        "Club": "Pandemonium Society"
+        "Club": "Pandemonium Society",
+        "name_jp": "マコト",
+        "name_cn": "真琴"
     },
     {
         "id": 10086,
@@ -2405,7 +2747,9 @@
         "BulletType": "Explosive",
         "ArmorType": "Elastic",
         "School": "Gehenna",
-        "Club": "Prefect Team"
+        "Club": "Prefect Team",
+        "name_jp": "ヒナ（ドレス）",
+        "name_cn": "日奈（礼服）"
     },
     {
         "id": 10088,
@@ -2419,7 +2763,9 @@
         "BulletType": "Piercing",
         "ArmorType": "Light",
         "School": "Gehenna",
-        "Club": "Problem Solver 68"
+        "Club": "Problem Solver 68",
+        "name_jp": "カヨコ（ドレス）",
+        "name_cn": "佳代子（礼服）"
     },
     {
         "id": 10089,
@@ -2433,7 +2779,9 @@
         "BulletType": "Piercing",
         "ArmorType": "Heavy",
         "School": "Gehenna",
-        "Club": "Problem Solver 68"
+        "Club": "Problem Solver 68",
+        "name_jp": "アル（ドレス）",
+        "name_cn": "爱露（礼服）"
     },
     {
         "id": 20034,
@@ -2447,7 +2795,9 @@
         "BulletType": "Mystic",
         "ArmorType": "Special",
         "School": "Gehenna",
-        "Club": "Gourmet Research Society"
+        "Club": "Gourmet Research Society",
+        "name_jp": "アカリ（正月）",
+        "name_cn": "明里（新年）"
     },
     {
         "id": 10090,
@@ -2461,7 +2811,9 @@
         "BulletType": "Mystic",
         "ArmorType": "Special",
         "School": "Hyakkiyako",
-        "Club": "Festival Operations Department"
+        "Club": "Festival Operations Department",
+        "name_jp": "ウミカ",
+        "name_cn": "海香"
     },
     {
         "id": 20035,
@@ -2475,7 +2827,9 @@
         "BulletType": "Piercing",
         "ArmorType": "Heavy",
         "School": "Hyakkiyako",
-        "Club": "Inner Discipline Club"
+        "Club": "Inner Discipline Club",
+        "name_jp": "ツバキ（ガイド）",
+        "name_cn": "椿（导游）"
     },
     {
         "id": 10091,
@@ -2489,7 +2843,9 @@
         "BulletType": "Explosive",
         "ArmorType": "Special",
         "School": "Trinity",
-        "Club": "After-School Sweets Club"
+        "Club": "After-School Sweets Club",
+        "name_jp": "カズサ（バンド）",
+        "name_cn": "和纱（乐队）"
     },
     {
         "id": 10092,
@@ -2503,7 +2859,9 @@
         "BulletType": "Explosive",
         "ArmorType": "Special",
         "School": "Trinity",
-        "Club": "After-School Sweets Club"
+        "Club": "After-School Sweets Club",
+        "name_jp": "ヨシミ（バンド）",
+        "name_cn": "好美（乐队）"
     },
     {
         "id": 16015,
@@ -2517,7 +2875,9 @@
         "BulletType": "Explosive",
         "ArmorType": "Special",
         "School": "Trinity",
-        "Club": "After-School Sweets Club"
+        "Club": "After-School Sweets Club",
+        "name_jp": "アイリ（バンド）",
+        "name_cn": "爱理（乐队）"
     },
     {
         "id": 10093,
@@ -2531,7 +2891,9 @@
         "BulletType": "Sonic",
         "ArmorType": "Light",
         "School": "Gehenna",
-        "Club": "Twinkle Twinkle Club"
+        "Club": "Twinkle Twinkle Club",
+        "name_jp": "キララ",
+        "name_cn": "绮罗罗"
     },
     {
         "id": 10094,
@@ -2545,7 +2907,9 @@
         "BulletType": "Sonic",
         "ArmorType": "Light",
         "School": "Millennium",
-        "Club": "Game Development Department"
+        "Club": "Game Development Department",
+        "name_jp": "モモイ（メイド）",
+        "name_cn": "桃（女仆）"
     },
     {
         "id": 10095,
@@ -2559,7 +2923,9 @@
         "BulletType": "Sonic",
         "ArmorType": "Light",
         "School": "Millennium",
-        "Club": "Game Development Department"
+        "Club": "Game Development Department",
+        "name_jp": "ミドリ（メイド）",
+        "name_cn": "绿（女仆）"
     },
     {
         "id": 20036,
@@ -2573,7 +2939,9 @@
         "BulletType": "Mystic",
         "ArmorType": "Heavy",
         "School": "Abydos",
-        "Club": "Foreclosure Task Force"
+        "Club": "Foreclosure Task Force",
+        "name_jp": "セリカ（水着）",
+        "name_cn": "芹香（泳装）"
     },
     {
         "id": 10096,
@@ -2587,7 +2955,9 @@
         "BulletType": "Explosive",
         "ArmorType": "Light",
         "School": "Valkyrie",
-        "Club": "Public Peace Bureau"
+        "Club": "Public Peace Bureau",
+        "name_jp": "カンナ（水着）",
+        "name_cn": "康娜（泳装）"
     },
     {
         "id": 20037,
@@ -2601,7 +2971,9 @@
         "BulletType": "Explosive",
         "ArmorType": "Heavy",
         "School": "Valkyrie",
-        "Club": "Public Safety Bureau"
+        "Club": "Public Safety Bureau",
+        "name_jp": "フブキ（水着）",
+        "name_cn": "吹雪（泳装）"
     },
     {
         "id": 26012,
@@ -2615,7 +2987,9 @@
         "BulletType": "Mystic",
         "ArmorType": "Heavy",
         "School": "Valkyrie",
-        "Club": "Public Safety Bureau"
+        "Club": "Public Safety Bureau",
+        "name_jp": "キリノ（水着）",
+        "name_cn": "桐乃（泳装）"
     },
     {
         "id": 10097,
@@ -2629,7 +3003,9 @@
         "BulletType": "Sonic",
         "ArmorType": "Special",
         "School": "SRT",
-        "Club": "RABBIT Squad"
+        "Club": "RABBIT Squad",
+        "name_jp": "モエ（水着）",
+        "name_cn": "萌绘（泳装）"
     },
     {
         "id": 10098,
@@ -2643,7 +3019,9 @@
         "BulletType": "Mystic",
         "ArmorType": "Heavy",
         "School": "Abydos",
-        "Club": "Foreclosure Task Force"
+        "Club": "Foreclosure Task Force",
+        "name_jp": "ホシノ（臨戦）",
+        "name_cn": "星野（武装）"
     },
     {
         "id": 10099,
@@ -2657,7 +3035,9 @@
         "BulletType": "Mystic",
         "ArmorType": "Heavy",
         "School": "Abydos",
-        "Club": "Foreclosure Task Force"
+        "Club": "Foreclosure Task Force",
+        "name_jp": "ホシノ（臨戦）",
+        "name_cn": "星野（武装）"
     },
     {
         "id": 10100,
@@ -2671,7 +3051,9 @@
         "BulletType": "Mystic",
         "ArmorType": "Special",
         "School": "Abydos",
-        "Club": "Abydos Student Council"
+        "Club": "Abydos Student Council",
+        "name_jp": "シロコ＊テラー",
+        "name_cn": "白子＊恐怖"
     },
     {
         "id": 26013,
@@ -2685,7 +3067,9 @@
         "BulletType": "Sonic",
         "ArmorType": "Special",
         "School": "Arius",
-        "Club": "Arius Squad"
+        "Club": "Arius Squad",
+        "name_jp": "アツコ（水着）",
+        "name_cn": "亚津子（泳装）"
     },
     {
         "id": 10101,
@@ -2699,7 +3083,9 @@
         "BulletType": "Mystic",
         "ArmorType": "Heavy",
         "School": "Arius",
-        "Club": "Arius Squad"
+        "Club": "Arius Squad",
+        "name_jp": "サオリ（水着）",
+        "name_cn": "纱织（泳装）"
     },
     {
         "id": 10102,
@@ -2713,7 +3099,9 @@
         "BulletType": "Piercing",
         "ArmorType": "Heavy",
         "School": "Arius",
-        "Club": "Arius Squad"
+        "Club": "Arius Squad",
+        "name_jp": "ヒヨリ（水着）",
+        "name_cn": "日和（泳装）"
     },
     {
         "id": 10103,
@@ -2727,7 +3115,9 @@
         "BulletType": "Piercing",
         "ArmorType": "Heavy",
         "School": "Red Winter",
-        "Club": "Red Winter Office"
+        "Club": "Red Winter Office",
+        "name_jp": "マリナ（チーパオ）",
+        "name_cn": "真里奈（旗袍）"
     },
     {
         "id": 20038,
@@ -2741,7 +3131,9 @@
         "BulletType": "Mystic",
         "ArmorType": "Special",
         "School": "Red Winter",
-        "Club": "Red Winter Office"
+        "Club": "Red Winter Office",
+        "name_jp": "トモエ（チーパオ）",
+        "name_cn": "巴（旗袍）"
     },
     {
         "id": 10104,
@@ -2755,7 +3147,9 @@
         "BulletType": "Mystic",
         "ArmorType": "Heavy",
         "School": "Shanhaijing",
-        "Club": "Black Tortoise Promenade"
+        "Club": "Black Tortoise Promenade",
+        "name_jp": "レイジョ",
+        "name_cn": "丽情"
     },
     {
         "id": 20039,
@@ -2769,7 +3163,9 @@
         "BulletType": "Sonic",
         "ArmorType": "Elastic",
         "School": "Shanhaijing",
-        "Club": "Genryumon"
+        "Club": "Genryumon",
+        "name_jp": "キサキ",
+        "name_cn": "妃咲"
     },
     {
         "id": 10105,
@@ -2783,7 +3179,9 @@
         "BulletType": "Explosive",
         "ArmorType": "Heavy",
         "School": "Trinity",
-        "Club": "The Sisterhood"
+        "Club": "The Sisterhood",
+        "name_jp": "マリー（アイドル）",
+        "name_cn": "玛丽（偶像）"
     },
     {
         "id": 10106,
@@ -2797,7 +3195,9 @@
         "BulletType": "Explosive",
         "ArmorType": "Heavy",
         "School": "Trinity",
-        "Club": "The Sisterhood"
+        "Club": "The Sisterhood",
+        "name_jp": "サクラコ（アイドル）",
+        "name_cn": "樱子（偶像）"
     },
     {
         "id": 16016,
@@ -2811,7 +3211,9 @@
         "BulletType": "Explosive",
         "ArmorType": "Heavy",
         "School": "Trinity",
-        "Club": "Remedial Knights"
+        "Club": "Remedial Knights",
+        "name_jp": "ミネ（アイドル）",
+        "name_cn": "美祢（偶像）"
     },
     {
         "id": 10107,
@@ -2825,7 +3227,9 @@
         "BulletType": "Sonic",
         "ArmorType": "Special",
         "School": "Gehenna",
-        "Club": "Pandemonium Society"
+        "Club": "Pandemonium Society",
+        "name_jp": "チアキ",
+        "name_cn": "千明"
     },
     {
         "id": 20040,
@@ -2839,7 +3243,9 @@
         "BulletType": "Explosive",
         "ArmorType": "Heavy",
         "School": "Gehenna",
-        "Club": "Pandemonium Society"
+        "Club": "Pandemonium Society",
+        "name_jp": "サツキ",
+        "name_cn": "皋月"
     },
     {
         "id": 10108,
@@ -2853,7 +3259,9 @@
         "BulletType": "Explosive",
         "ArmorType": "Heavy",
         "School": "Millennium",
-        "Club": "Seminar"
+        "Club": "Seminar",
+        "name_jp": "ユウカ（パジャマ）",
+        "name_cn": "优香（睡衣）"
     },
     {
         "id": 10109,
@@ -2867,7 +3275,9 @@
         "BulletType": "Piercing",
         "ArmorType": "Light",
         "School": "Millennium",
-        "Club": "Seminar"
+        "Club": "Seminar",
+        "name_jp": "ノア（パジャマ）",
+        "name_cn": "诺亚（睡衣）"
     },
     {
         "id": 10110,
@@ -2881,7 +3291,9 @@
         "BulletType": "Piercing",
         "ArmorType": "Elastic",
         "School": "Trinity",
-        "Club": "Tea Party"
+        "Club": "Tea Party",
+        "name_jp": "セイア",
+        "name_cn": "圣娅"
     },
     {
         "id": 10112,
@@ -2895,7 +3307,9 @@
         "BulletType": "Explosive",
         "ArmorType": "Heavy",
         "School": "Millennium",
-        "Club": "Cleaning & Clearing"
+        "Club": "Cleaning & Clearing",
+        "name_jp": "アスナ（制服）",
+        "name_cn": "明日奈（制服）"
     },
     {
         "id": 26014,
@@ -2909,7 +3323,9 @@
         "BulletType": "Explosive",
         "ArmorType": "Heavy",
         "School": "Millennium",
-        "Club": "Cleaning & Clearing"
+        "Club": "Cleaning & Clearing",
+        "name_jp": "カリン（制服）",
+        "name_cn": "花凛（制服）"
     },
     {
         "id": 10111,
@@ -2923,7 +3339,9 @@
         "BulletType": "Piercing",
         "ArmorType": "Elastic",
         "School": "Millennium",
-        "Club": "Cleaning & Clearing"
+        "Club": "Cleaning & Clearing",
+        "name_jp": "ネル（制服）",
+        "name_cn": "妮露（制服）"
     },
     {
         "id": 20041,
@@ -2937,7 +3355,9 @@
         "BulletType": "Mystic",
         "ArmorType": "Elastic",
         "School": "Millennium",
-        "Club": "Seminar"
+        "Club": "Seminar",
+        "name_jp": "リオ",
+        "name_cn": "莉音"
     },
     {
         "id": 20042,
@@ -2951,7 +3371,9 @@
         "BulletType": "Explosive",
         "ArmorType": "Heavy",
         "School": "Millennium",
-        "Club": "Veritas"
+        "Club": "Veritas",
+        "name_jp": "マキ（キャンプ）",
+        "name_cn": "真纪（露营）"
     },
     {
         "id": 10113,
@@ -2965,7 +3387,9 @@
         "BulletType": "Sonic",
         "ArmorType": "Heavy",
         "School": "Gehenna",
-        "Club": "Medical Emergency Club"
+        "Club": "Medical Emergency Club",
+        "name_jp": "セナ（私服）",
+        "name_cn": "濑名（便服）"
     },
     {
         "id": 10114,
@@ -2979,7 +3403,9 @@
         "BulletType": "Mystic",
         "ArmorType": "Light",
         "School": "Gehenna",
-        "Club": "School Lunch Club"
+        "Club": "School Lunch Club",
+        "name_jp": "ジュリ（アルバイト）",
+        "name_cn": "朱莉（打工）"
     },
     {
         "id": 20043,
@@ -2993,7 +3419,9 @@
         "BulletType": "Explosive",
         "ArmorType": "Light",
         "School": "Gehenna",
-        "Club": "Gourmet Research Society"
+        "Club": "Gourmet Research Society",
+        "name_jp": "イズミ（正月）",
+        "name_cn": "泉（正月）"
     },
     {
         "id": 10115,
@@ -3007,7 +3435,9 @@
         "BulletType": "Sonic",
         "ArmorType": "Light",
         "School": "Millennium",
-        "Club": "Athletics Training Club"
+        "Club": "Athletics Training Club",
+        "name_jp": "レイ",
+        "name_cn": "丽"
     },
     {
         "id": 20044,
@@ -3021,7 +3451,9 @@
         "BulletType": "Piercing",
         "ArmorType": "Light",
         "School": "Millennium",
-        "Club": "Athletics Training Club"
+        "Club": "Athletics Training Club",
+        "name_jp": "スミレ（アルバイト）",
+        "name_cn": "堇（打工）"
     },
     {
         "id": 10116,
@@ -3035,7 +3467,9 @@
         "BulletType": "Sonic",
         "ArmorType": "Light",
         "School": "Arius",
-        "Club": "Arius Squad"
+        "Club": "Arius Squad",
+        "name_jp": "サオリ（ドレス）",
+        "name_cn": "纱织（礼服）"
     },
     {
         "id": 10117,
@@ -3049,7 +3483,9 @@
         "BulletType": "Sonic",
         "ArmorType": "Light",
         "School": "Highlander",
-        "Club": "CCC"
+        "Club": "CCC",
+        "name_jp": "ヒカリ",
+        "name_cn": "光"
     },
     {
         "id": 10118,
@@ -3063,7 +3499,9 @@
         "BulletType": "Sonic",
         "ArmorType": "Light",
         "School": "Highlander",
-        "Club": "CCC"
+        "Club": "CCC",
+        "name_jp": "ノゾミ",
+        "name_cn": "望"
     },
     {
         "id": 16017,
@@ -3077,7 +3515,9 @@
         "BulletType": "Sonic",
         "ArmorType": "Light",
         "School": "Highlander",
-        "Club": "Freight Logistics Department"
+        "Club": "Freight Logistics Department",
+        "name_jp": "アオバ",
+        "name_cn": "青叶"
     },
     {
         "id": 20045,
@@ -3091,7 +3531,9 @@
         "BulletType": "Explosive",
         "ArmorType": "Heavy",
         "School": "Hyakkiyako",
-        "Club": "Festival Operations Department"
+        "Club": "Festival Operations Department",
+        "name_jp": "フィーナ（ガイド）",
+        "name_cn": "菲娜（导游）"
     },
     {
         "id": 10119,
@@ -3105,7 +3547,9 @@
         "BulletType": "Sonic",
         "ArmorType": "Elastic",
         "School": "Hyakkiyako",
-        "Club": "Hyakkaryouran Resolution Council"
+        "Club": "Hyakkaryouran Resolution Council",
+        "name_jp": "ナグサ",
+        "name_cn": "名草"
     },
     {
         "id": 20046,
@@ -3119,7 +3563,9 @@
         "BulletType": "Sonic",
         "ArmorType": "Heavy",
         "School": "Hyakkiyako",
-        "Club": "Yin-Yang Club"
+        "Club": "Yin-Yang Club",
+        "name_jp": "ニヤ",
+        "name_cn": "尼娅"
     },
     {
         "id": 10120,
@@ -3133,7 +3579,9 @@
         "BulletType": "Explosive",
         "ArmorType": "Special",
         "School": "Trinity",
-        "Club": "After-School Sweets Club"
+        "Club": "After-School Sweets Club",
+        "name_jp": "ナツ（バンド）",
+        "name_cn": "夏（乐队）"
     },
     {
         "id": 10121,
@@ -3147,7 +3595,9 @@
         "BulletType": "Piercing",
         "ArmorType": "Light",
         "School": "Hyakkiyako",
-        "Club": "Hyakkaryouran Resolution Council"
+        "Club": "Hyakkaryouran Resolution Council",
+        "name_jp": "ユカリ（水着）",
+        "name_cn": "紫（泳装）"
     },
     {
         "id": 13014,
@@ -3161,7 +3611,9 @@
         "BulletType": "Sonic",
         "ArmorType": "Special",
         "School": "Hyakkiyako",
-        "Club": "Hyakkaryouran Resolution Council"
+        "Club": "Hyakkaryouran Resolution Council",
+        "name_jp": "レンゲ（水着）",
+        "name_cn": "莲华（泳装）"
     },
     {
         "id": 20047,
@@ -3175,7 +3627,9 @@
         "BulletType": "Sonic",
         "ArmorType": "Heavy",
         "School": "Hyakkiyako",
-        "Club": "Hyakkaryouran Resolution Council"
+        "Club": "Hyakkaryouran Resolution Council",
+        "name_jp": "キキョウ（水着）",
+        "name_cn": "桔梗（泳装）"
     },
     {
         "id": 10123,
@@ -3189,7 +3643,9 @@
         "BulletType": "Piercing",
         "ArmorType": "Special",
         "School": "Trinity",
-        "Club": "Tea Party"
+        "Club": "Tea Party",
+        "name_jp": "セイア（水着）",
+        "name_cn": "圣娅（泳装）"
     },
     {
         "id": 10124,
@@ -3203,7 +3659,9 @@
         "BulletType": "Piercing",
         "ArmorType": "Light",
         "School": "Trinity",
-        "Club": "Justice Task Force"
+        "Club": "Justice Task Force",
+        "name_jp": "ハスミ（水着）",
+        "name_cn": "莲见（泳装）"
     },
     {
         "id": 26015,
@@ -3217,7 +3675,9 @@
         "BulletType": "Sonic",
         "ArmorType": "Special",
         "School": "Trinity",
-        "Club": "Justice Task Force"
+        "Club": "Justice Task Force",
+        "name_jp": "イチカ（水着）",
+        "name_cn": "一花（泳装）"
     },
     {
         "id": 20048,
@@ -3231,7 +3691,9 @@
         "BulletType": "Sonic",
         "ArmorType": "Elastic",
         "School": "Trinity",
-        "Club": "Tea Party"
+        "Club": "Tea Party",
+        "name_jp": "ナギサ（水着）",
+        "name_cn": "渚（泳装）"
     },
     {
         "id": 10122,
@@ -3245,7 +3707,9 @@
         "BulletType": "Sonic",
         "ArmorType": "Special",
         "School": "Trinity",
-        "Club": "Tea Party"
+        "Club": "Tea Party",
+        "name_jp": "ミカ（水着）",
+        "name_cn": "未花（泳装）"
     },
     {
         "id": 10125,
@@ -3259,7 +3723,9 @@
         "BulletType": "Sonic",
         "ArmorType": "Special",
         "School": "Wildhunt",
-        "Club": "Occult Society (Dormitory 4, Unit 404)"
+        "Club": "Occult Society (Dormitory 4, Unit 404)",
+        "name_jp": "エリ",
+        "name_cn": "绘里"
     },
     {
         "id": 10126,
@@ -3273,7 +3739,9 @@
         "BulletType": "Mystic",
         "ArmorType": "Heavy",
         "School": "Wildhunt",
-        "Club": "Occult Society (Dormitory 4, Unit 404)"
+        "Club": "Occult Society (Dormitory 4, Unit 404)",
+        "name_jp": "カノエ",
+        "name_cn": "庚"
     },
     {
         "id": 20049,
@@ -3287,7 +3755,9 @@
         "BulletType": "Explosive",
         "ArmorType": "Special",
         "School": "Arius",
-        "Club": "Arius Squad"
+        "Club": "Arius Squad",
+        "name_jp": "ミサキ（水着）",
+        "name_cn": "美咲（泳装）"
     },
     {
         "id": 10127,
@@ -3301,7 +3771,9 @@
         "BulletType": "Sonic",
         "ArmorType": "Elastic",
         "School": "Wildhunt",
-        "Club": "Free Trade Cartel (Dormitory 5, Unit 402)"
+        "Club": "Free Trade Cartel (Dormitory 5, Unit 402)",
+        "name_jp": "ミヨ",
+        "name_cn": "美代"
     },
     {
         "id": 10128,
@@ -3315,7 +3787,9 @@
         "BulletType": "Sonic",
         "ArmorType": "Special",
         "School": "Wildhunt",
-        "Club": "Free Trade Cartel (Dormitory 5, Unit 402)"
+        "Club": "Free Trade Cartel (Dormitory 5, Unit 402)",
+        "name_jp": "フユ",
+        "name_cn": "冬"
     },
     {
         "id": 20050,
@@ -3329,7 +3803,9 @@
         "BulletType": "Mystic",
         "ArmorType": "Special",
         "School": "Wildhunt",
-        "Club": "Free Trade Cartel (Dormitory 5, Unit 402)"
+        "Club": "Free Trade Cartel (Dormitory 5, Unit 402)",
+        "name_jp": "リツ",
+        "name_cn": "律"
     },
     {
         "id": 20051,
@@ -3343,7 +3819,9 @@
         "BulletType": "Sonic",
         "ArmorType": "Special",
         "School": "Trinity",
-        "Club": "Trinity's Vigilante Crew"
+        "Club": "Trinity's Vigilante Crew",
+        "name_jp": "レイサ（マジカル）",
+        "name_cn": "玲纱（魔法）"
     },
     {
         "id": 10129,
@@ -3357,7 +3835,9 @@
         "BulletType": "Sonic",
         "ArmorType": "Special",
         "School": "Trinity",
-        "Club": "Trinity's Vigilante Crew"
+        "Club": "Trinity's Vigilante Crew",
+        "name_jp": "スズミ（マジカル）",
+        "name_cn": "铃美（魔法）"
     },
     {
         "id": 16018,
@@ -3371,7 +3851,9 @@
         "BulletType": "Sonic",
         "ArmorType": "Special",
         "School": "Trinity",
-        "Club": "None"
+        "Club": "None",
+        "name_jp": "ラブ",
+        "name_cn": "兰舞"
     },
     {
         "id": 10130,
@@ -3385,7 +3867,9 @@
         "BulletType": "Mystic",
         "ArmorType": "Special",
         "School": "Arius",
-        "Club": "Nicomedia's Troop"
+        "Club": "Nicomedia's Troop",
+        "name_jp": "スバル",
+        "name_cn": "昴"
     },
     {
         "id": 10131,
@@ -3399,7 +3883,9 @@
         "BulletType": "Mystic",
         "ArmorType": "Light",
         "School": "Red Winter",
-        "Club": "Publishing Department"
+        "Club": "Publishing Department",
+        "name_jp": "タカネ",
+        "name_cn": "贵音"
     },
     {
         "id": 20052,
@@ -3413,7 +3899,9 @@
         "BulletType": "Explosive",
         "ArmorType": "Light",
         "School": "Red Winter",
-        "Club": "Publishing Department"
+        "Club": "Publishing Department",
+        "name_jp": "ヤクモ",
+        "name_cn": "八云"
     },
     {
         "id": 10132,
@@ -3427,7 +3915,9 @@
         "BulletType": "Piercing",
         "ArmorType": "Light",
         "School": "Hyakkiyako",
-        "Club": "Ninjutsu Research Club"
+        "Club": "Ninjutsu Research Club",
+        "name_jp": "ツクヨ（ドレス）",
+        "name_cn": "月咏（礼服）"
     },
     {
         "id": 20053,
@@ -3441,7 +3931,9 @@
         "BulletType": "Explosive",
         "ArmorType": "Light",
         "School": "Hyakkiyako",
-        "Club": "Ninjutsu Research Club"
+        "Club": "Ninjutsu Research Club",
+        "name_jp": "ミチル（ドレス）",
+        "name_cn": "满（礼服）"
     },
     {
         "id": 10133,
@@ -3455,7 +3947,9 @@
         "BulletType": "Explosive",
         "ArmorType": "Special",
         "School": "Millennium",
-        "Club": "Seminar"
+        "Club": "Seminar",
+        "name_jp": "リオ（臨戦）",
+        "name_cn": "莉音（武装）"
     },
     {
         "id": 16019,
@@ -3469,7 +3963,9 @@
         "BulletType": "Piercing",
         "ArmorType": "Light",
         "School": "Millennium",
-        "Club": "Cleaning & Clearing"
+        "Club": "Cleaning & Clearing",
+        "name_jp": "トキ（臨戦）",
+        "name_cn": "时（武装）"
     },
     {
         "id": 20054,
@@ -3483,7 +3979,9 @@
         "BulletType": "Piercing",
         "ArmorType": "Elastic",
         "School": "Millennium",
-        "Club": "Super Phenomenon Task Force"
+        "Club": "Super Phenomenon Task Force",
+        "name_jp": "ヒマリ（臨戦）",
+        "name_cn": "日鞠（武装）"
     },
     {
         "id": 10134,
@@ -3497,7 +3995,9 @@
         "BulletType": "Mystic",
         "ArmorType": "Composite",
         "School": "Millennium",
-        "Club": "Game Development Department"
+        "Club": "Game Development Department",
+        "name_jp": "アリス（臨戦）",
+        "name_cn": "爱丽丝（武装）"
     },
     {
         "id": 10135,
@@ -3511,7 +4011,9 @@
         "BulletType": "Mystic",
         "ArmorType": "Composite",
         "School": "Millennium",
-        "Club": "Super Phenomenon Task Force"
+        "Club": "Super Phenomenon Task Force",
+        "name_jp": "ケイ",
+        "name_cn": "柯伊"
     },
     {
         "id": 10136,
@@ -3525,7 +4027,9 @@
         "BulletType": "Explosive",
         "ArmorType": "Light",
         "School": "Millennium",
-        "Club": "Super Phenomenon Task Force"
+        "Club": "Super Phenomenon Task Force",
+        "name_jp": "エイミ（臨戦）",
+        "name_cn": "艾米（武装）"
     },
     {
         "id": 20055,
@@ -3539,7 +4043,9 @@
         "BulletType": "Mystic",
         "ArmorType": "Special",
         "School": "Millennium",
-        "Club": "Game Development Department"
+        "Club": "Game Development Department",
+        "name_jp": "ユズ（臨戦）",
+        "name_cn": "柚子（武装）"
     },
     {
         "id": 20056,
@@ -3553,7 +4059,9 @@
         "BulletType": "Mystic",
         "ArmorType": "Light",
         "School": "Millennium",
-        "Club": "Seminar"
+        "Club": "Seminar",
+        "name_jp": "コユキ（パジャマ）",
+        "name_cn": "小雪（睡衣）"
     },
     {
         "id": 10137,
@@ -3567,7 +4075,9 @@
         "BulletType": "Mystic",
         "ArmorType": "Light",
         "School": "Valkyrie",
-        "Club": "Public Peace Bureau"
+        "Club": "Public Peace Bureau",
+        "name_jp": "コノカ",
+        "name_cn": "木乃香"
     },
     {
         "id": 10138,
@@ -3581,7 +4091,9 @@
         "BulletType": "Explosive",
         "ArmorType": "Light",
         "School": "Wildhunt",
-        "Club": "Occult Society (Dormitory 4, Unit 404)"
+        "Club": "Occult Society (Dormitory 4, Unit 404)",
+        "name_jp": "レナ",
+        "name_cn": "丽奈"
     },
     {
         "id": 20057,
@@ -3595,7 +4107,9 @@
         "BulletType": "Explosive",
         "ArmorType": "Light",
         "School": "Millennium",
-        "Club": "Cleaning & Clearing"
+        "Club": "Cleaning & Clearing",
+        "name_jp": "アカネ（制服）",
+        "name_cn": "茜（制服）"
     },
     {
         "id": 10139,
@@ -3609,7 +4123,9 @@
         "BulletType": "Explosive",
         "ArmorType": "Elastic",
         "School": "SRT",
-        "Club": "FOX Squad"
+        "Club": "FOX Squad",
+        "name_jp": "ニコ",
+        "name_cn": "妮可"
     },
     {
         "id": 10140,
@@ -3623,7 +4139,9 @@
         "BulletType": "Explosive",
         "ArmorType": "Light",
         "School": "SRT",
-        "Club": "FOX Squad"
+        "Club": "FOX Squad",
+        "name_jp": "クルミ",
+        "name_cn": "胡桃"
     },
     {
         "id": 16020,
@@ -3637,7 +4155,9 @@
         "BulletType": "Explosive",
         "ArmorType": "Special",
         "School": "SRT",
-        "Club": "FOX Squad"
+        "Club": "FOX Squad",
+        "name_jp": "オトギ",
+        "name_cn": "御伽"
     },
     {
         "id": 20058,
@@ -3651,7 +4171,9 @@
         "BulletType": "Sonic",
         "ArmorType": "Light",
         "School": "Gehenna",
-        "Club": "Twinkle Twinkle Club"
+        "Club": "Twinkle Twinkle Club",
+        "name_jp": "エリカ",
+        "name_cn": "绘梨香"
     },
     {
         "id": 10141,
@@ -3665,7 +4187,9 @@
         "BulletType": "Explosive",
         "ArmorType": "Light",
         "School": "Gehenna",
-        "Club": "Problem Solver 68"
+        "Club": "Problem Solver 68",
+        "name_jp": "ハルカ（ドレス）",
+        "name_cn": "春香（礼服）"
     },
     {
         "id": 20059,
@@ -3679,7 +4203,9 @@
         "BulletType": "Mystic",
         "ArmorType": "Heavy",
         "School": "Gehenna",
-        "Club": "Problem Solver 68"
+        "Club": "Problem Solver 68",
+        "name_jp": "ムツキ（ドレス）",
+        "name_cn": "睦月（礼服）"
     },
     {
         "id": 10142,
@@ -3693,7 +4219,9 @@
         "BulletType": "Explosive",
         "ArmorType": "Heavy",
         "School": "Hyakkiyako",
-        "Club": "Hyakkaryouran Resolution Council"
+        "Club": "Hyakkaryouran Resolution Council",
+        "name_jp": "ナグサ（水着）",
+        "name_cn": "名草（泳装）"
     },
     {
         "id": 10143,
@@ -3707,7 +4235,9 @@
         "BulletType": "Sonic",
         "ArmorType": "Light",
         "School": "Shanhaijing",
-        "Club": "Plum Blossom Garden"
+        "Club": "Plum Blossom Garden",
+        "name_jp": "シュン（水着）",
+        "name_cn": "瞬（泳装）"
     },
     {
         "id": 10144,
@@ -3721,7 +4251,9 @@
         "BulletType": "Sonic",
         "ArmorType": "Light",
         "School": "Shanhaijing",
-        "Club": "Plum Blossom Garden"
+        "Club": "Plum Blossom Garden",
+        "name_jp": "シュン（水着）",
+        "name_cn": "雪玲（泳装）"
     },
     {
         "id": 10145,
@@ -3735,7 +4267,9 @@
         "BulletType": "Sonic",
         "ArmorType": "Elastic",
         "School": "Shanhaijing",
-        "Club": "Genryumon"
+        "Club": "Genryumon",
+        "name_jp": "キサキ（水着）",
+        "name_cn": "妃咲（泳装）"
     },
     {
         "id": 10146,
@@ -3749,7 +4283,9 @@
         "BulletType": "Mystic",
         "ArmorType": "Heavy",
         "School": "Gehenna",
-        "Club": "Pandemonium Society"
+        "Club": "Pandemonium Society",
+        "name_jp": "マコト（水着）",
+        "name_cn": "真琴（泳装）"
     },
     {
         "id": 10147,
@@ -3763,7 +4299,9 @@
         "BulletType": "Sonic",
         "ArmorType": "Elastic",
         "School": "Gehenna",
-        "Club": "Pandemonium Society"
+        "Club": "Pandemonium Society",
+        "name_jp": "サツキ（水着）",
+        "name_cn": "皋月（泳装）"
     },
     {
         "id": 26016,
@@ -3777,7 +4315,9 @@
         "BulletType": "Piercing",
         "ArmorType": "Heavy",
         "School": "Gehenna",
-        "Club": "Pandemonium Society"
+        "Club": "Pandemonium Society",
+        "name_jp": "チアキ（水着）",
+        "name_cn": "千明（泳装）"
     },
     {
         "id": 10148,
@@ -3791,7 +4331,9 @@
         "BulletType": "Explosive",
         "ArmorType": "Special",
         "School": "Gehenna",
-        "Club": "Pandemonium Society"
+        "Club": "Pandemonium Society",
+        "name_jp": "イロハ（水着）",
+        "name_cn": "伊吕波（泳装）"
     },
     {
         "id": 20060,
@@ -3805,7 +4347,9 @@
         "BulletType": "Explosive",
         "ArmorType": "Special",
         "School": "Gehenna",
-        "Club": "Pandemonium Society"
+        "Club": "Pandemonium Society",
+        "name_jp": "イブキ（水着）",
+        "name_cn": "伊吹（泳装）"
     },
     {
         "id": 10149,
@@ -3819,7 +4363,9 @@
         "BulletType": "Mystic",
         "ArmorType": "Special",
         "School": "Odyssey",
-        "Club": "Diving Club"
+        "Club": "Diving Club",
+        "name_jp": "ココロ",
+        "name_cn": "心"
     },
     {
         "id": 10150,
@@ -3833,7 +4379,9 @@
         "BulletType": "Explosive",
         "ArmorType": "Special",
         "School": "Odyssey",
-        "Club": "Diving Club"
+        "Club": "Diving Club",
+        "name_jp": "コトネ",
+        "name_cn": "琴音"
     },
     {
         "id": 20061,
@@ -3847,7 +4395,9 @@
         "BulletType": "Piercing",
         "ArmorType": "Special",
         "School": "Gehenna",
-        "Club": "Hot Springs Department"
+        "Club": "Hot Springs Department",
+        "name_jp": "カスミ（水着）",
+        "name_cn": "霞（泳装）"
     },
     {
         "id": 10151,
@@ -3861,7 +4411,9 @@
         "BulletType": "Piercing",
         "ArmorType": "Light",
         "School": "Red Winter",
-        "Club": "Spec Ops No. 183"
+        "Club": "Spec Ops No. 183",
+        "name_jp": "アンナ",
+        "name_cn": "安娜"
     },
     {
         "id": 20062,
@@ -3875,7 +4427,9 @@
         "BulletType": "Sonic",
         "ArmorType": "Light",
         "School": "Red Winter",
-        "Club": "Spec Ops No. 183"
+        "Club": "Spec Ops No. 183",
+        "name_jp": "エリナ",
+        "name_cn": "艾莉娜"
     },
     {
         "id": 10152,
@@ -3889,7 +4443,9 @@
         "BulletType": "Piercing",
         "ArmorType": "Special",
         "School": "Wildhunt",
-        "Club": "Occult Society (Dormitory 4, Unit 404)"
+        "Club": "Occult Society (Dormitory 4, Unit 404)",
+        "name_jp": "ツムギ",
+        "name_cn": "䌷"
     },
     {
         "id": 10153,
@@ -3903,7 +4459,9 @@
         "BulletType": "Explosive",
         "ArmorType": "Special",
         "School": "Trinity",
-        "Club": "Make-Up Work Club"
+        "Club": "Make-Up Work Club",
+        "name_jp": "ヒフミ（レーシング）",
+        "name_cn": "ヒフミ（レーシング）"
     },
     {
         "id": 20063,
@@ -3917,7 +4475,9 @@
         "BulletType": "Explosive",
         "ArmorType": "Special",
         "School": "Trinity",
-        "Club": "Make-Up Work Club"
+        "Club": "Make-Up Work Club",
+        "name_jp": "アズサ（レーシング）",
+        "name_cn": "アズサ（レーシング）"
     },
     {
         "id": 26017,
@@ -3931,7 +4491,9 @@
         "BulletType": "Explosive",
         "ArmorType": "Special",
         "School": "Red Winter",
-        "Club": "Spec Ops No. 183"
+        "Club": "Spec Ops No. 183",
+        "name_jp": "ラナ",
+        "name_cn": "ラナ"
     },
     {
         "id": 10154,
@@ -3945,7 +4507,9 @@
         "BulletType": "Sonic",
         "ArmorType": "Special",
         "School": "Wildhunt",
-        "Club": "Assembly of Arts"
+        "Club": "Assembly of Arts",
+        "name_jp": "マナミ",
+        "name_cn": "マナミ"
     },
     {
         "id": 20064,
@@ -3959,7 +4523,9 @@
         "BulletType": "Piercing",
         "ArmorType": "Special",
         "School": "Wildhunt",
-        "Club": "Assembly of Arts"
+        "Club": "Assembly of Arts",
+        "name_jp": "ウララ",
+        "name_cn": "ウララ"
     },
     {
         "id": 10155,
@@ -3973,6 +4539,40 @@
         "BulletType": "Explosive",
         "ArmorType": "Light",
         "School": "Trinity",
-        "Club": "Library Committee"
+        "Club": "Library Committee",
+        "name_jp": "シミコ（マジカル）",
+        "name_cn": "シミコ（マジカル）"
+    },
+    {
+        "id": 10156,
+        "name": "Ikumi",
+        "hasBondGear": false,
+        "StarGrade": 3,
+        "DefaultOrder": 284,
+        "SquadType": "STRIKER",
+        "StyleId": null,
+        "LinkedCharacterId": null,
+        "BulletType": "Sonic",
+        "ArmorType": "Special",
+        "School": "Trinity",
+        "Club": "Gardening Club",
+        "name_jp": "イクミ",
+        "name_cn": "イクミ"
+    },
+    {
+        "id": 20065,
+        "name": "Mami",
+        "hasBondGear": false,
+        "StarGrade": 3,
+        "DefaultOrder": 285,
+        "SquadType": "SPECIAL",
+        "StyleId": null,
+        "LinkedCharacterId": null,
+        "BulletType": "Sonic",
+        "ArmorType": "Heavy",
+        "School": "Trinity",
+        "Club": "Gardening Club",
+        "name_jp": "マミ",
+        "name_cn": "マミ"
     }
 ]
