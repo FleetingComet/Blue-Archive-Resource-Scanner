@@ -94,7 +94,7 @@ class AppSettings(BaseModel):
     @classmethod
     def _migrate_legacy_keys(cls, data):
         if isinstance(data, dict):
-            # Old configs stored adb_host/adb_port — synthesise adb_serial once.
+            # Old configs stored adb_host/adb_port - synthesise adb_serial once.
             if not data.get("adb_serial") and data.get("adb_host"):
                 data["adb_serial"] = f"{data['adb_host']}:{data['adb_port']}"
             data.pop("adb_host", None)
@@ -157,7 +157,7 @@ class ConfigManager:
         try:
             return AppSettings(**data)
         except Exception as e:  # noqa: BLE001
-            console.print(f"[yellow]Invalid settings ({e}) — using defaults[/yellow]")
+            console.print(f"[yellow]Invalid settings ({e}) - using defaults[/yellow]")
             return AppSettings()
 
     def save(self, settings: AppSettings):

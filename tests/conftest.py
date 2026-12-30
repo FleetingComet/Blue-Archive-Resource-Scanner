@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 
 import pytest
@@ -27,6 +28,18 @@ def path_config(tmp_path, monkeypatch):
 
     monkeypatch.setattr(Path_Config, "PROJECT_ROOT", tmp_path)
     return Path_Config
+
+
+@pytest.fixture
+def real_student_rows():
+    """Real rows from ``assets/data/students.json`` by id (artwork stays synthetic)."""
+
+    def _rows(*ids: int) -> list[dict]:
+        path = Path(__file__).parent.parent / "assets" / "data" / "students.json"
+        rows = {r["id"]: r for r in json.loads(path.read_text(encoding="utf-8"))}
+        return [dict(rows[i]) for i in ids]
+
+    return _rows
 
 
 @pytest.fixture

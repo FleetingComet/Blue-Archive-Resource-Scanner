@@ -5,14 +5,26 @@ OCR reads text. Matching reads pictures. It answers a different question:
 coloured type badges.
 
 It is used as a second opinion, not a replacement, but the picture is asked
-first, unless OCR read an item or equipment name exactly:
+first, unless OCR read a name exactly:
 
+- An exact OCR name that belongs to one student/item wins at once. A student
+  name shared by several ids (dual forms) still needs the picture.
 - Matching compares the picture against every known artwork.
 - If it is confident, its answer wins, even when OCR read a different name.
+  Badges never veto a confident picture.
 - If it is not sure (low score, or two pictures almost identical), the OCR
-  name decides by fuzzy-matching it against the database.
+  name decides by fuzzy-matching it against the database. The read
+  attack/armour badges never pick a student (verified in the real data:
+  linked Forms always share the same badge types, so badges cannot tell
+  them apart); `identify_student` returns them as data only.
 - If neither can decide, the student match comes back with no id (and the
   icon match as `None`), so the OCR answer is kept.
+
+After tapping Next in the student list, the screen switches at once but the
+portrait pops in later (measured: empty-background frames for up to ~200ms).
+The scan loop waits until the portrait has changed, its sharpness has jumped
+up from the empty level, and two shots look the same before capturing
+(`_wait_for_next_profile` in `src/services/scanners/students.py`).
 
 ```mermaid
 flowchart TD
@@ -89,12 +101,11 @@ types = extract_combat_types(image, space)
 print(types.bullet_type, types.armor_type)
 ```
 
-- `name=` is optional. It is the OCR hint, used only when the picture is not
-  confident, together with the attack/armour badge colours `identify_student`
-  reads itself: the name picks similar students, and the types widen that list
-  to every student whose row fits the badges and rank them by how many badges
-  agree (a row that fits beats a closer spelling). A misread badge never loses
-  the name's answer: if no row fits, the name's list is used unchanged.
+- `name=` is optional. An exact name belonging to one student decides at
+  once (a name shared by dual forms does not). Otherwise the name is the OCR
+  hint, used only when the picture is not confident: the closest name
+  decides. The attack/armour badge colours `identify_student` reads are
+  returned as data (`bullet_type`/`armor_type`) and never pick a student.
   `identify_icon` uses an exact database name at once, without the picture.
 - `kind` for `identify_icon` is `"item"` or `"equipment"`.
 
@@ -124,7 +135,7 @@ Regions are declared in `src/locations/search.py`, like every other location:
 
 - `StudentSearchPattern.PORTRAIT` - the student portrait.
 - `StudentSearchPattern.COMBAT_TYPES` - the attack/armour badges (read inside
-  `identify_student` to tell alternate styles apart).
+  `identify_student` and returned as data; they never pick a student).
 - `SearchPattern.EQUIPMENT.ICON` / `SearchPattern.ITEM.ICON` - the detail
   panel icon.
 

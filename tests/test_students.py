@@ -6,31 +6,8 @@ from src.utils.data.processors.student import StudentProcessor
 from src.utils.data.student_skill_helper import map_student_data_to_character
 
 
-def _student(id: int, name: str, order: int) -> dict:
-    """Minimal dummy record satisfying every ``Student`` dataclass field."""
-    return {
-        "id": id,
-        "name": name,
-        "DefaultOrder": order,
-        "SquadType": "Main",
-        "BulletType": "Pierce",
-        "ArmorType": "Light",
-        "School": "Abydos",
-        "Club": "Foreclosure Task Force",
-        "hasBondGear": False,
-        "StarGrade": 3,
-        "StyleId": None,
-        "LinkedCharacterId": None,
-    }
-
-
-def test_student_matching(path_config):
-    students_data = [
-        _student(10010, "Shiroko", 1),
-        _student(20027, "Shiroko (Swimsuit)", 2),
-        _student(10024, "Shiroko (Cycling)", 3),
-        _student(10100, "Shiroko*Terror", 4),
-    ]
+def test_student_matching(path_config, real_student_rows):
+    students_data = real_student_rows(10010, 20027, 10024, 10100)
     owned_students = {
         "characters": [
             {
@@ -136,7 +113,7 @@ def test_ex_max_text_uses_deep_consultation_ceiling_for_eligible_students(monkey
 
 def test_ex_max_text_stays_five_off_jp_even_for_eligible_students(monkeypatch):
     assert _mapped_ex(monkeypatch, 10010, "Shiroko", "MAX") == 5
-    assert _mapped_ex(monkeypatch, 10010, "Shiroko", "MAX", "kr") == 5
+    assert _mapped_ex(monkeypatch, 10010, "Shiroko", "MAX", "cn") == 5
 
 
 def test_ex_max_text_stays_five_for_other_students(monkeypatch):

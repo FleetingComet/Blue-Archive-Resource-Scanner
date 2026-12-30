@@ -3,29 +3,9 @@ import json
 from src.utils.data.roster import read_scanned_students, scanned_students
 from src.utils.data.student_matching import UNKNOWN_ORDER
 
-DB = [
-    {
-        "id": 10098,
-        "name": "Hoshino (Armed)",
-        "StyleId": 0,
-        "LinkedCharacterId": 10099,
-        "DefaultOrder": 42,
-        "School": "Abydos",
-        "hasBondGear": True,
-    },
-    {
-        "id": 10099,
-        "name": "Hoshino (Armed)",
-        "StyleId": 1,
-        "LinkedCharacterId": 10098,
-        "DefaultOrder": 42,
-        "School": "Abydos",
-        "hasBondGear": True,
-    },
-]
 
-
-def _write(path_config, characters, db=DB):
+def _write(path_config, characters, real_student_rows):
+    db = real_student_rows(10098, 10099)
     path_config.students_data.write_text(json.dumps(db))
     path_config.students_processed.write_text(json.dumps({"characters": characters}))
 
@@ -34,22 +14,23 @@ def _char(char_id, name="Hoshino (Armed)", **current):
     return {"id": char_id, "name": name, "current": current}
 
 
-def test_alternate_style_resolves_to_base_form(path_config):
-    _write(path_config, [_char(10099, star=5)])
+def test_alternate_style_resolves_to_base_form(path_config, real_student_rows):
+    _write(
+        path_config, [_char(10144, star=5)], real_student_rows
+    )  # Shunling (Swimsuit)
 
     (record,) = read_scanned_students()
 
-    assert record.id == "10098"
-    assert record.raw_id == "10099"
+    assert record.id == "10143"
+    assert record.raw_id == "10144"
     assert record.remapped is True
-    assert record.name == "Hoshino (Armed)"
-    assert record.meta["School"] == "Abydos"
-    assert record.order == 42
-    assert record.has_bond_gear is True
+    assert record.name == "Shun (Swimsuit)"
+    assert record.meta["School"] == "Shanhaijing"
+    assert record.order == 264  # real DefaultOrder of base form 10143
 
 
-def test_plain_student_is_not_remapped(path_config):
-    _write(path_config, [_char(10098)])
+def test_plain_student_is_not_remapped(path_config, real_student_rows):
+    _write(path_config, [_char(10098)], real_student_rows)
 
     (record,) = read_scanned_students()
 
@@ -57,8 +38,10 @@ def test_plain_student_is_not_remapped(path_config):
     assert record.remapped is False
 
 
-def test_unknown_student_passes_through_and_is_ordered_last(path_config):
-    _write(path_config, [_char("99999", name="Mystery")])
+def test_unknown_student_passes_through_and_is_ordered_last(
+    path_config, real_student_rows
+):
+    _write(path_config, [_char("99999", name="Mystery")], real_student_rows)
 
     (record,) = read_scanned_students()
 
@@ -69,17 +52,21 @@ def test_unknown_student_passes_through_and_is_ordered_last(path_config):
     assert record.remapped is False
 
 
-def test_name_only_match_uses_db_name(path_config):
-    _write(path_config, [{"name": "Hoshino (Armed)", "current": {}}])
+def test_name_only_match_uses_db_name(path_config, real_student_rows):
+    _write(
+        path_config,
+        [{"name": "Shunling (Swimsuit)", "current": {}}],
+        real_student_rows,
+    )
 
     (record,) = read_scanned_students()
 
-    assert record.name == "Hoshino (Armed)"
-    assert record.id == "10098"  # name match canonicalises to the base row
+    assert record.name == "Shun (Swimsuit)"
+    assert record.id == "10143"  # name match canonicalises to the base row
 
 
-def test_stats_are_normalized_and_line_formatted(path_config):
-    _write(path_config, [_char(10098, star=1, level=70)])
+def test_stats_are_normalized_and_line_formatted(path_config, real_student_rows):
+    _write(path_config, [_char(10098, star=1, level=70)], real_student_rows)
 
     (record,) = read_scanned_students()
 

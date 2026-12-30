@@ -1,10 +1,12 @@
 from functools import partial
 
+import cv2
 import numpy as np
 from rich.markup import escape
 
 from src.constant import MAX_STUDENT_CAPTURES
 from src.core.config import Config
+from src.core.image import crop_image
 from src.core.paths import Path_Config
 from src.enums.extraction_mode import ExtractionMode
 from src.locations.space import ScriptSpace
@@ -17,11 +19,71 @@ from src.utils.device.interfaces import DeviceController
 from src.utils.log import get_logger
 from src.utils.matching import StudentMatch, identify_student
 from src.utils.ocr.extract import extract_from_region
+from src.utils.wait_utils import wait_until
 
 logger = get_logger("students")
 
 # OCR runs in slices while capturing, so a full roster is never held in memory.
 _OCR_CHUNK = 25
+
+# After tapping Next the screen switches at once, but the portrait pops in
+# later (measured by background-only frames at sharpness ~10-60, loaded
+# portraits ~900+). Wait limits for the portrait to arrive and settle.
+_PROFILE_DIFF = 0.02
+_SHARPNESS_POP = 300.0
+_SHARPNESS_JUMP = 5.0
+# Generous: a cold first load measured ~1.6s; warm pop-ins are ~0.2s.
+_PROFILE_TIMEOUT_S = 3.0
+_PROFILE_POLL_S = 0.02
+
+
+def _mean_diff(a: np.ndarray, b: np.ndarray) -> float:
+    return float(np.abs(a.astype(np.int16) - b.astype(np.int16)).mean()) / 255
+
+
+def _sharpness(crop: np.ndarray) -> float:
+    gray = cv2.cvtColor(crop, cv2.COLOR_BGR2GRAY)
+    # @see https://docs.opencv.org/5.0/tutorials/imgproc/imgtrans/laplace_operator/laplace_operator.html
+    return float(cv2.Laplacian(gray, cv2.CV_64F).var())
+
+
+def _wait_for_next_profile(
+    device: DeviceController, previous: np.ndarray, space: ScriptSpace
+) -> np.ndarray | None:
+    """Wait until the next portrait has popped in and settled.
+
+    Settled means: different from the previous student's portrait, sharpness
+    jumped up from the empty-background level (or is clearly sharp already),
+    and two shots in a row look the same. Returns the last capture on
+    timeout, or None when no capture succeeded.
+    """
+    region = space.locations.StudentSearchPattern.PORTRAIT
+    prev_crop = crop_image(previous, region, space.transform)
+    state: dict = {"last_crop": prev_crop, "base_sharp": None, "latest": None}
+
+    def settled() -> bool:
+        shot = device.capture_screenshot()
+        if shot is None:
+            return False
+        crop = crop_image(shot, region, space.transform)
+        if crop.size == 0 or crop.shape != prev_crop.shape:
+            return False
+        state["latest"] = shot
+        if _mean_diff(crop, prev_crop) <= _PROFILE_DIFF:
+            state["last_crop"] = crop
+            return False
+        sharp = _sharpness(crop)
+        if state["base_sharp"] is None:
+            state["base_sharp"] = sharp
+        popped = (
+            sharp >= _SHARPNESS_POP or sharp >= _SHARPNESS_JUMP * state["base_sharp"]
+        )
+        stable = _mean_diff(crop, state["last_crop"]) <= _PROFILE_DIFF
+        state["last_crop"] = crop
+        return stable and popped
+
+    wait_until(settled, timeout=_PROFILE_TIMEOUT_S, interval=_PROFILE_POLL_S)
+    return state["latest"]
 
 
 def get_student_info(
@@ -88,11 +150,15 @@ def get_student_info(
             f"current_name={current_name!r}[/dim]"
         )
 
-        # Tap Next and capture right away on the next pass: no wait for the
-        # profile to redraw, so a slow redraw can read the same student twice
-        # (the save step skips the repeat).
+        # Tap Next, then wait for the next portrait to pop in and settle: a
+        # capture taken on the switch reads the empty background instead of
+        # the student.
         next_button = space.locations.StudentInfo.BUTTONS.NEXT
         device.tap(int(next_button.x), int(next_button.y))
+        image = _wait_for_next_profile(device, image, space)
+        if image is None:
+            logger.error("Failed to capture screenshot.")
+            return False
 
         if Config.settings.debug and captured_count >= 5:
             logger.debug("get_student_info: debug mode, stopping early")

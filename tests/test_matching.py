@@ -113,7 +113,7 @@ def test_student_portrait_matches_fixture(set_game_area):
     space = set_game_area(1280, 720)
     image = cv2.imread(str(FIXTURES / "student_info.png"))
 
-    match = identify_student(image, space, name="Wakamo")
+    match = identify_student(image, space, name=None)
 
     assert match is not None
     assert match.student_id == 10033
@@ -229,17 +229,11 @@ def _students_db(path_config, rows: list[dict]) -> None:
     path_config.students_data.write_text(json.dumps(rows), encoding="utf-8")
 
 
-def test_student_picture_wins_over_a_wrong_name(path_config):
+def test_student_picture_wins_over_a_wrong_name(path_config, real_student_rows):
     space = ScriptSpace.for_screen(Size(1280, 720))
     artwork = _student_artwork()
     _write_student_art(path_config, 10033, artwork)
-    _students_db(
-        path_config,
-        [
-            {"id": 10033, "name": "Wakamo"},
-            {"id": 10010, "name": "Shiroko"},
-        ],
-    )
+    _students_db(path_config, real_student_rows(10033, 10010))
     image = np.zeros((720, 1280, 3), dtype=np.uint8)
     _plant(
         image,
@@ -248,36 +242,20 @@ def test_student_picture_wins_over_a_wrong_name(path_config):
         space.transform.scale * 1.2,
     )
 
-    # The OCR name is wrong, but the portrait clearly shows Wakamo.
-    match = identify_student(image, space, name="Shiroko")
+    # The OCR name is misread (not exact), but the portrait clearly shows Wakamo.
+    match = identify_student(image, space, name="Shirok0")
 
     assert match is not None
     assert match.student_id == 10033
     assert not match.from_name
 
 
-def test_picture_contradicted_by_badges_is_not_trusted(path_config):
-    """A portrait match that disagrees with the badge colours is dropped."""
+def test_exact_student_name_wins_over_the_picture(path_config, real_student_rows):
+    """An exact unique OCR name decides at once, like items (PR #20)."""
     space = ScriptSpace.for_screen(Size(1280, 720))
     artwork = _student_artwork()
     _write_student_art(path_config, 10033, artwork)
-    _students_db(
-        path_config,
-        [
-            {
-                "id": 10033,
-                "name": "Wakamo",
-                "BulletType": "Mystic",
-                "ArmorType": "Light",
-            },
-            {
-                "id": 10010,
-                "name": "Shiroko",
-                "BulletType": "Explosive",
-                "ArmorType": "Heavy",
-            },
-        ],
-    )
+    _students_db(path_config, real_student_rows(10033, 10010))
     image = np.zeros((720, 1280, 3), dtype=np.uint8)
     _plant(
         image,
@@ -285,18 +263,41 @@ def test_picture_contradicted_by_badges_is_not_trusted(path_config):
         artwork,
         space.transform.scale * 1.2,
     )
-    # The portrait is Wakamo's, but the badges show Shiroko's types.
-    _paint_badges(image, space, "Explosive", "Heavy")
+
+    # The portrait clearly shows Wakamo, but OCR read Shiroko exactly.
+    match = identify_student(image, space, name="Shiroko")
+
+    assert match.student_id == 10010
+    assert match.from_name
+
+
+def test_picture_wins_despite_badge_clash(path_config, real_student_rows):
+    """Badges never pick a student; they never veto a clear picture match."""
+    space = ScriptSpace.for_screen(Size(1280, 720))
+    artwork = _student_artwork()
+    _write_student_art(path_config, 10033, artwork)
+    _students_db(path_config, real_student_rows(10033, 10010))
+    image = np.zeros((720, 1280, 3), dtype=np.uint8)
+    _plant(
+        image,
+        space.locations.StudentSearchPattern.PORTRAIT,
+        artwork,
+        space.transform.scale * 1.2,
+    )
+    # The portrait is Wakamo's, but the badges show Shiroko's real types
+    # (Explosive/Light).
+    _paint_badges(image, space, "Explosive", "Light")
 
     match = identify_student(image, space, name="")
 
-    assert match.student_id is None
+    assert match.student_id == 10033
+    assert not match.from_name
 
 
-def test_student_name_decides_when_picture_is_blank(path_config):
+def test_student_name_decides_when_picture_is_blank(path_config, real_student_rows):
     space = ScriptSpace.for_screen(Size(1280, 720))
     _write_student_art(path_config, 10033, _student_artwork())
-    _students_db(path_config, [{"id": 10033, "name": "Wakamo"}])
+    _students_db(path_config, real_student_rows(10033))
     image = np.zeros((720, 1280, 3), dtype=np.uint8)
 
     match = identify_student(image, space, name="Wakam0")
@@ -306,9 +307,9 @@ def test_student_name_decides_when_picture_is_blank(path_config):
     assert match.student_id == 10033
 
 
-def test_student_without_picture_or_name_returns_none(path_config):
+def test_student_without_picture_or_name_returns_none(path_config, real_student_rows):
     space = ScriptSpace.for_screen(Size(1280, 720))
-    _students_db(path_config, [{"id": 10033, "name": "Wakamo"}])
+    _students_db(path_config, real_student_rows(10033))
     image = np.zeros((720, 1280, 3), dtype=np.uint8)
 
     match = identify_student(image, space, name="???")
@@ -333,57 +334,31 @@ def _paint_badges(image: np.ndarray, space, attack: str, armor: str) -> None:
         image[y1 : y1 + int(height * 0.2), x + 5 : x + width - 5] = (b, g, r)
 
 
-def test_combat_types_pick_between_students_with_the_same_name(path_config):
-    """Two styles share one name; only the badges tell them apart."""
+def test_same_name_forms_fall_back_to_first_id(path_config, real_student_rows):
+    """Real dual forms share name AND badge types, so badges cannot separate them.
+
+    Hoshino (Armed) 10098/10099 are both Mystic/Heavy in the real data. With a
+    blank portrait the name fallback returns the first id; badges are kept as
+    data only.
+    """
     space = ScriptSpace.for_screen(Size(1280, 720))
-    _students_db(
-        path_config,
-        [
-            {
-                "id": 10033,
-                "name": "Wakamo",
-                "BulletType": "Mystic",
-                "ArmorType": "Light",
-            },
-            {
-                "id": 10043,
-                "name": "Wakamo (Swimsuit)",
-                "BulletType": "Piercing",
-                "ArmorType": "Heavy",
-            },
-        ],
-    )
+    _students_db(path_config, real_student_rows(10098, 10099))
     image = np.zeros((720, 1280, 3), dtype=np.uint8)
-    _paint_badges(image, space, "Piercing", "Heavy")
+    _paint_badges(image, space, "Mystic", "Heavy")
 
-    match = identify_student(image, space, name="Wakamo .?,")
+    match = identify_student(image, space, name="Hoshino (Armed)")
 
-    # The badges are what pick the style; the name alone would say 10033.
     assert match.from_name
-    assert match.student_id == 10043
-    assert (match.bullet_type, match.armor_type) == ("Piercing", "Heavy")
+    assert match.student_id == 10098
+    assert (match.bullet_type, match.armor_type) == ("Mystic", "Heavy")
 
 
-def test_name_fallback_prefers_the_exact_name_over_a_lookalike(path_config):
+def test_name_fallback_prefers_the_exact_name_over_a_lookalike(
+    path_config, real_student_rows
+):
     """'Ayane' must not resolve to 'Akane' just because Akane's id is lower."""
     space = ScriptSpace.for_screen(Size(1280, 720))
-    _students_db(
-        path_config,
-        [
-            {
-                "id": 13000,
-                "name": "Akane",
-                "BulletType": "Piercing",
-                "ArmorType": "Light",
-            },
-            {
-                "id": 23005,
-                "name": "Ayane",
-                "BulletType": "Piercing",
-                "ArmorType": "Light",
-            },
-        ],
-    )
+    _students_db(path_config, real_student_rows(13000, 23005))
     image = np.zeros((720, 1280, 3), dtype=np.uint8)
     _paint_badges(image, space, "Piercing", "Light")
 
