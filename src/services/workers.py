@@ -3,6 +3,7 @@
 The batch plumbing that runs them lives in ``ocr_batch.py``.
 """
 
+from dataclasses import dataclass, field
 from typing import TypedDict
 
 import numpy as np
@@ -42,6 +43,34 @@ def item_ocr_worker(
     }
 
 
+@dataclass
+class ReadStudent:
+    """One student after OCR: the read values plus what the picture match found."""
+
+    values: dict = field(default_factory=dict)  # the STUDENT_FIELDS keys
+    student_id: int | None = None
+    bullet_type: str | None = None
+    armor_type: str | None = None
+    score: float = 0.0
+    from_name: bool = False
+    ocr_name: str | None = None  # name the text said, before the picture answer
+
+    @property
+    def name(self) -> str:
+        return self.values.get("Name", "")
+
+    def to_dict(self) -> dict:
+        """The old plain dict, for the save helper and tests that read keys."""
+        result = dict(self.values)
+        result["id"] = self.student_id
+        result["ocr_name"] = self.ocr_name
+        result["BulletType"] = self.bullet_type
+        result["ArmorType"] = self.armor_type
+        result["match_score"] = round(self.score, 3)
+        result["match_from_name"] = self.from_name
+        return result
+
+
 def _student_name(student_id: int) -> str | None:
     """Database name of a student id, if the id is known."""
     by_id, _ = index_students()
@@ -53,50 +82,42 @@ def student_ocr_worker(
     space: ScriptSpace,
     name: str | None = None,
     match: StudentMatch | None = None,
-):
-    """Runs full student OCR on a single saved screenshot.
+) -> ReadStudent | None:
+    """Read one saved screenshot fully: all text fields plus the picture match.
 
-    The fields (and therefore the result keys) come from ``STUDENT_FIELDS``,
-    the same table the mapping helper consumes. Image matching adds the
-    student id and the colour-coded combat types, which the text path cannot
-    read reliably.
-
-    ``name`` and ``match`` are the name text and picture match the capture
-    loop already read for this image; when given they are reused instead of
-    read a second time.
+    The text fields come from ``STUDENT_FIELDS``. ``name`` and ``match`` are
+    what the scan loop already read for this photo; when given, they are
+    reused instead of being read a second time.
     """
     if image is None:
         return None
 
     transform = space.transform
 
-    result = {}
-    for field in STUDENT_FIELDS:
-        if field.key == NAME_FIELD.key and name is not None:
-            result[field.key] = name
+    values = {}
+    for student_field in STUDENT_FIELDS:
+        if student_field.key == NAME_FIELD.key and name is not None:
+            values[student_field.key] = name
         else:
-            result[field.key] = extract_from_region(
-                image, field.region(space), transform, mode=field.mode
+            values[student_field.key] = extract_from_region(
+                image, student_field.region(space), transform, mode=student_field.mode
             )
 
     if match is None:
-        match = identify_student(image, space, name=result.get("Name"))
-    result["id"] = match.student_id
-    # What the text said before the picture's answer replaced it, kept for the
-    # scan loop's diagnostics (extra keys are not part of the stored data).
-    result["ocr_name"] = result.get("Name")
-    # The picture named the student exactly: use the database spelling of the
-    # name (the OCR text is only a hint, and may be misspelled).
+        match = identify_student(image, space, name=values.get("Name"))
+
+    read_name = values.get("Name")
+    # The picture found the student: trust the database spelling of the name
+    # over what the text read (the text can be misspelled).
     if match.student_id is not None and not match.from_name:
-        result["Name"] = _student_name(match.student_id) or result.get("Name")
+        values["Name"] = _student_name(match.student_id) or read_name
 
-    # Read inside identify_student: the types help tell alternate styles
-    # apart, so they come back with the match instead of being read twice.
-    result["BulletType"] = match.bullet_type
-    result["ArmorType"] = match.armor_type
-    # Confidence of the match, for the scan loop's diagnostics: a repeated id
-    # with a low score means the picture was not trustworthy.
-    result["match_score"] = round(match.score, 3)
-    result["match_from_name"] = match.from_name
-
-    return result
+    return ReadStudent(
+        values=values,
+        student_id=match.student_id,
+        bullet_type=match.bullet_type,
+        armor_type=match.armor_type,
+        score=match.score,
+        from_name=match.from_name,
+        ocr_name=read_name,
+    )

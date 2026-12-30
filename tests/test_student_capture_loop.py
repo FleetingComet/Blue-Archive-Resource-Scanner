@@ -5,6 +5,7 @@ import json
 import numpy as np
 
 from src.services.scanners import students as scanner
+from src.services.workers import ReadStudent
 from src.utils.matching.students import StudentMatch
 from src.utils.ocr.student_fields import STUDENT_FIELDS
 
@@ -66,12 +67,11 @@ def test_capture_loop_keys_on_the_portrait_id(monkeypatch, set_game_area):
     assert device.taps == 2
 
 
-def _record(name: str, student_id: int) -> dict:
-    """A worker result satisfying every field the mapping helper reads."""
-    record = {field.key: "" for field in STUDENT_FIELDS}
-    record["Name"] = name
-    record["id"] = student_id
-    return record
+def _record(name: str, student_id: int) -> ReadStudent:
+    """A read student satisfying every field the mapping helper reads."""
+    values = {student_field.key: "" for student_field in STUDENT_FIELDS}
+    values["Name"] = name
+    return ReadStudent(values=values, student_id=student_id, ocr_name=name)
 
 
 def _save(monkeypatch, path_config, space, records) -> dict:

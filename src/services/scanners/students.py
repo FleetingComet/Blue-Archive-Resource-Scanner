@@ -1,3 +1,4 @@
+from dataclasses import dataclass
 from functools import partial
 
 import cv2
@@ -11,7 +12,7 @@ from src.core.paths import Path_Config
 from src.enums.extraction_mode import ExtractionMode
 from src.locations.space import ScriptSpace
 from src.services.ocr_batch import run_ocr
-from src.services.workers import student_ocr_worker
+from src.services.workers import ReadStudent, student_ocr_worker
 from src.utils.data.io import write_json
 from src.utils.data.student_matching import index_students
 from src.utils.data.student_skill_helper import map_student_data_to_character
@@ -35,6 +36,15 @@ _SHARPNESS_JUMP = 5.0
 # Generous: a cold first load measured ~1.6s; warm pop-ins are ~0.2s.
 _PROFILE_TIMEOUT_S = 3.0
 _PROFILE_POLL_S = 0.02
+
+
+@dataclass
+class CapturedStudent:
+    """One photo taken by the scan loop, with the name and picture match read for it."""
+
+    photo: np.ndarray
+    name: str
+    match: StudentMatch
 
 
 def _mean_diff(a: np.ndarray, b: np.ndarray) -> float:
@@ -95,9 +105,9 @@ def get_student_info(
     first_key: int | str | None = None
     # Each capture keeps the name text and picture match read for it, so the
     # OCR pass does not have to read them again.
-    captures: list[tuple[np.ndarray, str, StudentMatch]] = []
+    captures: list[CapturedStudent] = []
     captured_count = 0
-    results: list[dict] = []
+    results: list[ReadStudent] = []
 
     def flush_captures() -> None:
         """OCR the buffered captures and release them."""
@@ -142,7 +152,7 @@ def get_student_info(
             logger.info("Encountered the first student again. Ending capture loop.")
             break
 
-        captures.append((image, current_name, portrait))
+        captures.append(CapturedStudent(photo=image, name=current_name, match=portrait))
         if len(captures) >= _OCR_CHUNK:
             flush_captures()
         logger.debug(
@@ -186,19 +196,19 @@ def get_student_info(
     seen: dict[int | str, str] = {}
     skipped = 0
 
-    for position, r in enumerate(results):
-        name, current_data = map_student_data_to_character(r)
+    for position, read_student in enumerate(results):
+        name, current_data = map_student_data_to_character(read_student.to_dict())
         logger.debug(
             f"Mapped student {name!r}: {current_data} "
-            f"[dim](id={r.get('id')!r}, score={r.get('match_score')}, "
-            f"from_name={r.get('match_from_name')}, ocr_name={r.get('ocr_name')!r})[/dim]"
+            f"[dim](id={read_student.student_id!r}, score={round(read_student.score, 3)}, "
+            f"from_name={read_student.from_name}, ocr_name={read_student.ocr_name!r})[/dim]"
         )
-        student_id = r.get("id")
+        student_id = read_student.student_id
         key: int | str = student_id if student_id is not None else name
         detail = (
             f"capture #{position}, id={student_id!r}, "
-            f"ocr_name={r.get('ocr_name')!r}, score={r.get('match_score')}, "
-            f"from_name={r.get('match_from_name')}"
+            f"ocr_name={read_student.ocr_name!r}, score={round(read_student.score, 3)}, "
+            f"from_name={read_student.from_name}"
         )
 
         if key in seen:
@@ -241,40 +251,42 @@ def get_student_info(
 
 
 def ocr_captured_students(
-    captures: list[tuple[np.ndarray, str, StudentMatch]],
+    captures: list[CapturedStudent],
     ocr_workers: int,
     space: ScriptSpace,
-) -> list[dict]:
-    """OCR the buffered captures, keeping only records with a name.
+) -> list[ReadStudent]:
+    """Read each taken photo fully, keeping only students with a name.
 
-    Each capture carries the name text and picture match the capture loop
-    already read, so the worker reuses them instead of reading them again.
-    Always returns a list: an empty capture yields ``[]``.
+    Each photo already has its name text and picture match from the scan
+    loop, so the worker reuses them instead of reading them again.
     """
     worker = partial(student_ocr_worker, space=space)
     return [
-        data
-        for data in run_ocr(
+        read_student
+        for read_student in run_ocr(
             captures,
-            lambda capture: worker(capture[0], name=capture[1], match=capture[2]),
+            lambda taken: worker(taken.photo, name=taken.name, match=taken.match),
             ocr_workers,
         )
-        if data.get("Name")
+        if read_student.name
     ]
 
 
-def _validate_combat_types(results: list[dict]) -> None:
-    """Cross-check the badge colours against the identified student's data."""
+def _validate_combat_types(results: list[ReadStudent]) -> None:
+    """Warn when the badge colours on screen disagree with the student data."""
     by_id, _ = index_students()
-    for result in results:
-        meta = by_id.get(result.get("id"))
-        if not meta:
+    for read_student in results:
+        student = by_id.get(read_student.student_id)
+        if not student:
             continue
-        for key in ("BulletType", "ArmorType"):
-            read, known = result.get(key), meta.get(key)
-            if read and known and read != known:
+        for key, on_screen in (
+            ("BulletType", read_student.bullet_type),
+            ("ArmorType", read_student.armor_type),
+        ):
+            known = student.get(key)
+            if on_screen and known and on_screen != known:
                 logger.warning(
-                    f"[yellow]Type mismatch for {meta.get('name')} "
-                    f"(id={result.get('id')}): screen says {key}={read}, "
+                    f"[yellow]Type mismatch for {student.get('name')} "
+                    f"(id={read_student.student_id}): screen says {key}={on_screen}, "
                     f"data says {known}[/yellow]"
                 )

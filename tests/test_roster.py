@@ -5,7 +5,7 @@ from src.utils.data.student_matching import UNKNOWN_ORDER
 
 
 def _write(path_config, characters, real_student_rows):
-    db = real_student_rows(10098, 10099)
+    db = real_student_rows(10098, 10099, 10143, 10144)
     path_config.students_data.write_text(json.dumps(db))
     path_config.students_processed.write_text(json.dumps({"characters": characters}))
 

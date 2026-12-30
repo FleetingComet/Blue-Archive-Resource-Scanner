@@ -98,7 +98,7 @@ def test_ex_ceiling_is_six_for_deep_consultation_students(student_id, name):
 
 def test_ex_ceiling_stays_five_off_jp_even_for_eligible_students():
     assert ex_max_level(10010, "Shiroko") == 5
-    assert ex_max_level(10010, "Shiroko", server=GameServer.KR) == 5
+    assert ex_max_level(10010, "Shiroko", server=GameServer.CN) == 5
 
 
 @pytest.mark.parametrize(

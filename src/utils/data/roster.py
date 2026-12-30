@@ -73,9 +73,11 @@ def scanned_students(path: Path | None = None) -> Iterator[ScannedStudent]:
     for char in characters:
         meta, base_id = match_meta(char, by_id, by_name)
         # A name-only match may land on an alternate style row: canonicalise it
-        # through the same style link as an id match.
+        # through the same style link as an id match, name included.
         if base_id is None and isinstance(meta.get("id"), int):
             base_id = resolve_base_id(meta["id"], by_id)
+        if base_id is not None and base_id in by_id:
+            meta = by_id[base_id]
         yield ScannedStudent(
             id=canonical_id(char, meta, base_id),
             raw_id=str(char.get("id", "")),

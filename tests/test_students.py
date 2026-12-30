@@ -80,12 +80,13 @@ def test_worker_keys_match_mapping_keys(set_game_area, monkeypatch):
         lambda image, region, transform, mode=None: "",
     )
 
-    result = workers.student_ocr_worker(image=object(), space=space)
-    assert result is not None
+    read_student = workers.student_ocr_worker(image=object(), space=space)
+    assert read_student is not None
+    result = read_student.to_dict()
     map_student_data_to_character(result)  # no KeyError
 
-    for field in STUDENT_FIELDS:
-        partial_result = {k: v for k, v in result.items() if k != field.key}
+    for student_field in STUDENT_FIELDS:
+        partial_result = {k: v for k, v in result.items() if k != student_field.key}
         with pytest.raises(KeyError):
             map_student_data_to_character(partial_result)
 

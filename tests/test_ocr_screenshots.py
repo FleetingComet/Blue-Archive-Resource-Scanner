@@ -144,6 +144,8 @@ def test_screenshot_extraction(image_path: Path, set_game_area, monkeypatch):
     )
     space = set_game_area(width, height)
     result = _run_worker(image, image_path.name, space)
+    if hasattr(result, "to_dict"):
+        result = result.to_dict()
 
     if image_path.name == "student_info.png":
         name, current_data = map_student_data_to_character(result)
