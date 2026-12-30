@@ -34,6 +34,8 @@ class Item:
     name: str
     sub_category: SubCategory | None
     tags: list[str]
+    name_jp: str | None = None
+    name_cn: str | None = None
 
 
 @dataclass
@@ -55,6 +57,8 @@ class Student:
     # For Dual Style Characters
     StyleId: int | None = None
     LinkedCharacterId: int | None = None
+    name_jp: str | None = None
+    name_cn: str | None = None
 
 
 @dataclass
@@ -65,6 +69,8 @@ class Equipment:
     tier: int
     icon: str
     name: str
+    name_jp: str | None = None
+    name_cn: str | None = None
 
 
 @dataclass
@@ -74,3 +80,5 @@ class Currency:
     icon: str
     name: str
     desc: str
+    name_jp: str | None = None
+    name_cn: str | None = None

@@ -11,6 +11,7 @@ from functools import partial
 
 import numpy as np
 
+from src.core.config import current_server
 from src.core.image import crop_image
 from src.core.paths import Path_Config
 from src.utils.data.game_tables import read_table
@@ -112,10 +113,12 @@ def identify_icon(
             margin=found.margin,
         )
 
-    # The picture was not sure enough: let the OCR name decide.
+    # The picture was not sure enough: let the OCR name decide. The OCR name
+    # is read off the configured server's client, so match its name.
+    server = current_server()
     icons_by_name: dict[str, list[str]] = {}
     for row in rows:
-        icons_by_name.setdefault(row.get("name") or "", []).append(row["icon"])
+        icons_by_name.setdefault(server.name_of(row), []).append(row["icon"])
     icons = closest_key(name, icons_by_name, name_threshold)
     if icons:
         icon = icons[0]

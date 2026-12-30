@@ -4,7 +4,7 @@ Templates are script-space PNGs cut from client screenshots, stored under
 ``assets/images/templates/`` in three kinds of folder:
 
 - ``<server>/`` (``global/``, ``jp/``, ...) - art that differs per server,
-  e.g. localized screen titles. Only differing files need a copy.
+  e.g. screen titles. Only differing files need a copy.
 - ``global/`` is the default server and the fallback for every other
   server (the role ``En/`` plays in FGA), so a missing ``jp/`` copy still
   resolves to the global art.
