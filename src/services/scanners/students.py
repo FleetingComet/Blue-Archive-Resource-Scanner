@@ -96,6 +96,13 @@ def _wait_for_next_profile(
     return state["latest"]
 
 
+def _student_key(student_id: int | None, name: str | None) -> int | str | None:
+    """How we tell students apart: the id when we have one, else the name."""
+    if student_id is not None:
+        return student_id
+    return name or None
+
+
 def get_student_info(
     device: DeviceController,
     space: ScriptSpace,
@@ -135,7 +142,7 @@ def get_student_info(
             mode=ExtractionMode.NAME,
         )
         portrait = identify_student(image, space, name=current_name)
-        current_key: int | str | None = portrait.student_id or current_name
+        current_key = _student_key(portrait.student_id, current_name)
 
         if first_key is None:
             # Only remember a readable key: an unreadable first student would
@@ -181,7 +188,15 @@ def get_student_info(
         )
 
     flush_captures()
+    return save_read_students(results)
 
+
+def save_read_students(results: list[ReadStudent]) -> bool:
+    """Turn read students into the saved list: map, drop repeats, write the file.
+
+    A repeat (same student read twice) is skipped. A student read with the
+    id of a different student is kept, but without that wrong id.
+    """
     if not results:
         logger.warning("⚠️ No student records extracted; keeping previous data.")
         return False
@@ -192,8 +207,8 @@ def get_student_info(
         f"[bold yellow]Extracted[/bold yellow] {len(results)} student records. Formatting & saving..."
     )
 
-    final_data: dict[str, list[dict]] = {"characters": []}
-    seen: dict[int | str, str] = {}
+    saved: dict[str, list[dict]] = {"characters": []}
+    seen_names: dict[int | str, str] = {}
     skipped = 0
 
     for position, read_student in enumerate(results):
@@ -204,15 +219,15 @@ def get_student_info(
             f"from_name={read_student.from_name}, ocr_name={read_student.ocr_name!r})[/dim]"
         )
         student_id = read_student.student_id
-        key: int | str = student_id if student_id is not None else name
+        key = _student_key(student_id, name)
         detail = (
             f"capture #{position}, id={student_id!r}, "
             f"ocr_name={read_student.ocr_name!r}, score={round(read_student.score, 3)}, "
             f"from_name={read_student.from_name}"
         )
 
-        if key in seen:
-            if seen[key] == name:
+        if key in seen_names:
+            if seen_names[key] == name:
                 # The same student captured twice - skip just this record.
                 skipped += 1
                 logger.warning(
@@ -223,27 +238,27 @@ def get_student_info(
             # Same id, different name: keep the student, drop the bad id so
             # the name-based step downstream can still place them.
             logger.warning(
-                f"[yellow]{name!r} was matched to the id of {seen[key]!r} "
+                f"[yellow]{name!r} was matched to the id of {seen_names[key]!r} "
                 f"({detail}); keeping it without an id[/yellow]"
             )
-            final_data["characters"].append({"name": name, "current": current_data})
+            saved["characters"].append({"name": name, "current": current_data})
             continue
 
-        seen[key] = name
-        entry: dict = {"name": name, "current": current_data}
+        seen_names[key] = name
+        character: dict = {"name": name, "current": current_data}
         if student_id is not None:
-            entry["id"] = student_id
-        final_data["characters"].append(entry)
+            character["id"] = student_id
+        saved["characters"].append(character)
 
     if skipped:
         logger.warning(
             f"[yellow]{skipped} repeated student capture(s) skipped.[/yellow]"
         )
 
-    write_json(Path_Config.scanned_students, final_data)
+    write_json(Path_Config.scanned_students, saved)
     logger.info(
         f"[bold yellow]Saved[/bold yellow] "
-        f"{len(final_data['characters'])} students → \n"
+        f"{len(saved['characters'])} students → \n"
         f":open_file_folder: [link {Path_Config.scanned_students}]"
         f"{escape(str(Path_Config.scanned_students.as_uri()))}"
     )
