@@ -44,6 +44,25 @@ A location declaration's 16:9 value plus its optional 18:9 and max-wide
 variants; the **Script transform** interpolates between them by **Wide factor**.
 _Avoid_: aspect region, aspect location, lazy location
 
+**Server**:
+The game server the connected client belongs to (global, jp, ...), independent
+of the client's UI language.
+_Avoid_: region (a **Region** is a rectangle), locale
+
+**Template**:
+A **Script space** image cropped from a client screen, matched against a
+screenshot to recognise a UI element.
+_Avoid_: icon (reserved for item/equipment artwork)
+
+**Common template**:
+A **Template** whose art is the same on every **Server**, stored once outside
+the per-server folders.
+_Avoid_: universal template
+
+**Dialog**:
+A modal panel shown over a dimmed screen, dismissed through its own controls
+rather than by reaching the screen behind it.
+
 **Screen graph**:
 The one declaration per navigable screen that owns the screen's menu
 location, **Scan action**, **Post-processing** entry and home/menu rules.
