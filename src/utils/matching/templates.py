@@ -11,7 +11,8 @@ Templates are script-space PNGs cut from client screenshots, stored under
 - ``common/`` - art identical on every server (button icons, ``MAX``),
   stored once, resolved last so a server copy can still override it.
 
-Resolution order is therefore ``<server>`` -> ``global`` -> ``common``.
+Resolution order is ``global/<language>`` (Global only), then
+``<server>``, ``global``, and ``common``.
 
 Templates are decoded and scaled through the artwork cache
 (:func:`load_artwork`), keyed by path, mtime and scale, so a server change
@@ -57,19 +58,27 @@ def resolve(name: str | Path, server: str | None = None) -> Path | None:
     """Path of template ``name`` for ``server``, or None when it exists nowhere.
 
     ``name`` is relative to the templates folder (``"screens/students.png"``,
-    ``"buttons/menu.png"``). Folders are tried in order: the server's own,
-    then ``global`` (the default), then ``common``.
+    ``"buttons/menu.png"``). Global language overrides are tried first,
+    followed by the server, global, and common folders.
     """
     rel = Path(name)
+    server_name = _server_name(server)
     folders = []
-    for folder in (_server_name(server), DEFAULT_SERVER, COMMON):
+    if server_name == DEFAULT_SERVER:
+        from src.constants.game_language import GLOBAL_LANGUAGE_LABELS
+        from src.core.config import Config
+
+        language = Config.settings.language
+        if language in GLOBAL_LANGUAGE_LABELS and language != "en":
+            folders.append(Path(DEFAULT_SERVER) / language)
+    for folder in (Path(server_name), Path(DEFAULT_SERVER), Path(COMMON)):
         if folder not in folders:
             folders.append(folder)
     for folder in folders:
         path = Path_Config.TEMPLATES_DIR / folder / rel
         if path.is_file():
             return path
-    key = (folders[0], str(rel))
+    key = (str(folders[0]), str(rel))
     if key not in _warned_missing:
         _warned_missing.add(key)
         logger.warning(

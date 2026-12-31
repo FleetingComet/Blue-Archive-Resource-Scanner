@@ -19,8 +19,10 @@ class StudentProcessor(BaseProcessor):
         # base form comes first); the shared fuzzy rule assigns the rest.
         server = current_server()
         by_name_ids: dict[str, list[int]] = {}
+        english_names: dict[str, str] = {}
         for s in students:
             by_name_ids.setdefault(server.name_of(s), []).append(s.id)
+            english_names[str(s.id)] = s.name
 
         mapped = {"characters": []}
         for char in owned_data.get("characters", []):
@@ -34,7 +36,7 @@ class StudentProcessor(BaseProcessor):
             mapped["characters"].append(
                 {
                     "id": student_id,
-                    "name": char["name"],
+                    "name": english_names.get(student_id, char["name"]),
                     "current": normalize_stats(char.get("current", {})),
                 }
             )

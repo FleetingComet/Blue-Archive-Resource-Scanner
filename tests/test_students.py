@@ -44,12 +44,39 @@ def test_student_matching(path_config, real_student_rows):
     with open(processor.output_file) as f:
         result = json.load(f)
 
-    assert result["characters"][0]["name"] == "Shiroko Terror"
+    assert result["characters"][0]["name"] == students_data[-1]["name"]
     # IDs are serialized as strings so they survive as JSON object keys
     assert result["characters"][0]["id"] == "10100"  # Shiroko Terror ID
     assert result["characters"][0]["current"]["star"] == 5
     assert result["characters"][0]["current"]["ue"] == 2
     assert isinstance(result["characters"][0]["current"]["level"], str)
+
+
+def test_processed_students_use_english_names_on_jp(monkeypatch, real_student_rows):
+    from src.core.config import Config, GameServer
+
+    monkeypatch.setattr(Config.settings, "server", GameServer.JP)
+    processor = StudentProcessor()
+    rows = real_student_rows(10010)
+    students = processor.process_json(rows)
+    japanese_name = rows[0]["name_jp"]
+    result = processor.map_data(
+        students,
+        {
+            "characters": [
+                {"id": 10010, "name": japanese_name},
+                {"name": japanese_name},
+                {"name": "unknown"},
+            ]
+        },
+    )
+
+    assert [char["name"] for char in result["characters"]] == [
+        rows[0]["name"],
+        rows[0]["name"],
+        "unknown",
+    ]
+    assert [char["id"] for char in result["characters"]] == ["10010", "10010", "N/A"]
 
 
 def test_student_fields_have_one_stored_key_each():

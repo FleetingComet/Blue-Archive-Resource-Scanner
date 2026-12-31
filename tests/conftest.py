@@ -13,6 +13,7 @@ from src.locations.space import ScriptSpace
 def default_game_server(monkeypatch):
     """Keep tests independent of the user's configured game server."""
     monkeypatch.setattr(Config.settings, "server", GameServer.GLOBAL)
+    monkeypatch.setattr(Config.settings, "language", "en")
 
 
 @pytest.fixture

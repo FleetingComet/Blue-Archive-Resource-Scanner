@@ -29,7 +29,11 @@ from gui.ui import (
     local_hotkey,
     show_error,
 )
-from src.constants.game_language import GLOBAL_LANGUAGE_LABELS, SERVER_LANGUAGE_LABELS
+from src.constants.game_language import (
+    CN_LANGUAGE_LABEL,
+    GLOBAL_LANGUAGE_LABELS,
+    SERVER_LANGUAGE_LABELS,
+)
 from src.core.config import (
     AppSettings,
     Config,
@@ -445,7 +449,7 @@ class SettingsPage(ttk.Frame):
         )
         ttk.Label(
             card,
-            text="Global supports a language choice. Other servers use their language automatically.",
+            text="Choose the language for Global. JP and CN use their language automatically.",
             style=MUTED,
         ).grid(row=3, column=0, columnspan=2, sticky="w", pady=(2, 0))
         ttk.Label(card, text="Game server").grid(
@@ -471,7 +475,12 @@ class SettingsPage(ttk.Frame):
             self._language_choice.grid()
             return
         self._language_choice.grid_remove()
-        self._automatic_language.configure(text=SERVER_LANGUAGE_LABELS[server.value])
+        label = (
+            SERVER_LANGUAGE_LABELS["ja"]
+            if server is GameServer.JP
+            else CN_LANGUAGE_LABEL
+        )
+        self._automatic_language.configure(text=label)
         self._automatic_language.grid()
 
     # ------------------------------------------------------------------
@@ -503,7 +512,11 @@ class SettingsPage(ttk.Frame):
             self.nav.set(str(settings.wait_screen_nav_multiplier))
             self.update_data.set(settings.update_data_on_start)
             self.debug.set(settings.debug)
-            self.language.set(GLOBAL_LANGUAGE_LABELS[settings.language])
+            self.language.set(
+                GLOBAL_LANGUAGE_LABELS["en"]
+                if settings.server is not GameServer.GLOBAL
+                else settings.language_label
+            )
             self.server.set(
                 settings.server.value
                 if settings.server.value in SERVERS

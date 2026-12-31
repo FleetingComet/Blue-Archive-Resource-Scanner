@@ -1,4 +1,4 @@
-"""Language choices for Global and menu labels used by OCR."""
+"""Game language choices and menu labels used by OCR."""
 
 GLOBAL_LANGUAGE_LABELS: dict[str, str] = {
     "en": "English",
@@ -7,19 +7,20 @@ GLOBAL_LANGUAGE_LABELS: dict[str, str] = {
     "zh-TW": "Traditional Chinese (繁體中文)",
 }
 
+CN_LANGUAGE_LABEL = "Simplified Chinese (automatic)"
+
 MENU_TAB_KEYWORDS: dict[str, tuple[str, ...]] = {
     "en": ("menu",),
     "ko": ("메뉴",),
     "th": ("เมนู",),
     "zh-TW": ("選單",),
+    "zh-CN": ("菜单",),
 }
 
 SERVER_LANGUAGE_LABELS: dict[str, str] = {
-    "jp": "Japanese (automatic)",
-    "cn": "Chinese (automatic)",
+    "ja": "Japanese (automatic)",
 }
 
 SERVER_MENU_TAB_KEYWORDS: dict[str, tuple[str, ...]] = {
     "jp": ("メニュー",),
-    "cn": ("菜单",),
 }

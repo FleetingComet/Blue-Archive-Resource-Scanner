@@ -5,6 +5,7 @@ from pydantic import BaseModel, field_validator, model_validator
 from rich.console import Console
 
 from src.constants.game_language import (
+    CN_LANGUAGE_LABEL,
     GLOBAL_LANGUAGE_LABELS,
     MENU_TAB_KEYWORDS,
     SERVER_LANGUAGE_LABELS,
@@ -85,7 +86,7 @@ class AppSettings(BaseModel):
     update_data_on_start: bool = False
     target_platform: TargetPlatform = TargetPlatform.EMULATOR
 
-    # Global's language choice. JP and CN use their server language.
+    # Global has a language choice. JP and CN use their server language.
     language: str = "en"
     # Which game server the connected client belongs to. Only JP has
     # Deep Consultation EX levels above 5 so far; default stays global.
@@ -123,21 +124,36 @@ class AppSettings(BaseModel):
     @field_validator("language", mode="before")
     @classmethod
     def _migrate_language(cls, value: str) -> str:
-        aliases = {"kr": "ko", "zh": "zh-TW", "jp": "en"}
+        aliases = {"kr": "ko", "zh": "zh-TW", "jp": "ja"}
         value = aliases.get(value, value)
-        if value not in GLOBAL_LANGUAGE_LABELS:
-            raise ValueError("Unsupported Global language")
+        if value not in GLOBAL_LANGUAGE_LABELS and value not in {"ja", "zh-CN"}:
+            raise ValueError("Unsupported game language")
         return value
+
+    @model_validator(mode="after")
+    def _select_server_language(self) -> "AppSettings":
+        if self.server is GameServer.JP:
+            self.language = "ja"
+        elif self.server is GameServer.CN:
+            self.language = "zh-CN"
+        elif (
+            self.server is GameServer.GLOBAL
+            and self.language not in GLOBAL_LANGUAGE_LABELS
+        ):
+            self.language = "en"
+        return self
 
     @property
     def language_label(self) -> str:
-        if self.server is not GameServer.GLOBAL:
-            return SERVER_LANGUAGE_LABELS[self.server.value]
+        if self.server is GameServer.JP:
+            return SERVER_LANGUAGE_LABELS[self.language]
+        if self.server is GameServer.CN:
+            return CN_LANGUAGE_LABEL
         return GLOBAL_LANGUAGE_LABELS[self.language]
 
     @property
     def menu_tab_keywords(self) -> tuple[str, ...]:
-        if self.server is not GameServer.GLOBAL:
+        if self.server is GameServer.JP:
             return SERVER_MENU_TAB_KEYWORDS[self.server.value]
         return MENU_TAB_KEYWORDS[self.language]
 

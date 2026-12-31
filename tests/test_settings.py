@@ -1,7 +1,7 @@
 import pytest
 from pydantic import ValidationError
 
-from src.constants.game_language import GLOBAL_LANGUAGE_LABELS
+from src.constants.game_language import CN_LANGUAGE_LABEL, GLOBAL_LANGUAGE_LABELS
 from src.core.config import AppSettings, GameServer, TargetPlatform, apply_updates
 
 
@@ -65,22 +65,38 @@ def test_global_language_controls_menu_keywords(language, keyword):
     assert settings.menu_tab_keywords == (keyword,)
 
 
-@pytest.mark.parametrize(
-    ("server", "keyword", "label"),
-    [
-        (GameServer.JP, "メニュー", "Japanese (automatic)"),
-        (GameServer.CN, "菜单", "Chinese (automatic)"),
-    ],
-)
-def test_server_language_is_automatic(server, keyword, label):
-    settings = AppSettings(server=server, language="th")
+def test_jp_language_is_automatic():
+    settings = AppSettings(server=GameServer.JP, language="th")
 
-    assert settings.language == "th"
-    assert settings.language_label == label
-    assert settings.menu_tab_keywords == (keyword,)
-    assert apply_updates(settings, {"server": "global"}).menu_tab_keywords == ("เมนู",)
+    assert settings.language == "ja"
+    assert settings.language_label == "Japanese (automatic)"
+    assert settings.menu_tab_keywords == ("メニュー",)
+    assert apply_updates(settings, {"server": "global"}).menu_tab_keywords == ("menu",)
 
 
-@pytest.mark.parametrize(("old", "new"), [("kr", "ko"), ("zh", "zh-TW"), ("jp", "en")])
+@pytest.mark.parametrize("language", ["zh-CN", "zh-TW", "th"])
+def test_cn_uses_simplified_chinese(language):
+    settings = AppSettings(server=GameServer.CN, language=language)
+
+    assert settings.language == "zh-CN"
+    assert settings.language_label == CN_LANGUAGE_LABEL
+    assert settings.menu_tab_keywords == ("菜单",)
+    assert AppSettings(**settings.model_dump()).language == "zh-CN"
+
+
+def test_cn_defaults_to_simplified():
+    assert AppSettings(server=GameServer.CN).language == "zh-CN"
+    assert AppSettings(server=GameServer.CN, language="th").language == "zh-CN"
+
+
+@pytest.mark.parametrize(("old", "new"), [("kr", "ko"), ("zh", "zh-TW")])
 def test_legacy_language_settings_load(old, new):
     assert AppSettings(language=old).language == new
+
+
+def test_japanese_language_uses_ja_and_server_keeps_jp():
+    settings = AppSettings(language="jp", server="jp")
+
+    assert settings.language == "ja"
+    assert settings.server is GameServer.JP
+    assert AppSettings(**settings.model_dump()).language == "ja"
