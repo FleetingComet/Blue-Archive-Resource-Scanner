@@ -29,13 +29,13 @@ _OCR_CHUNK = 25
 
 # After tapping Next the screen switches at once, but the portrait pops in
 # later (measured by background-only frames at sharpness ~10-60, loaded
-# portraits ~900+). Wait limits for the portrait to arrive and settle.
-_PROFILE_DIFF = 0.02
-_SHARPNESS_POP = 300.0
-_SHARPNESS_JUMP = 5.0
+# portraits ~900+). Limits for waiting on the portrait to arrive and settle.
+_PORTRAIT_DIFF = 0.02
+_SHARP_POP = 300.0
+_SHARP_JUMP = 5.0
 # Generous: a cold first load measured ~1.6s; warm pop-ins are ~0.2s.
-_PROFILE_TIMEOUT_S = 3.0
-_PROFILE_POLL_S = 0.02
+_PORTRAIT_WAIT_S = 3.0
+_PORTRAIT_POLL_S = 0.02
 
 
 @dataclass
@@ -52,48 +52,65 @@ def _mean_diff(a: np.ndarray, b: np.ndarray) -> float:
 
 
 def _sharpness(crop: np.ndarray) -> float:
-    gray = cv2.cvtColor(crop, cv2.COLOR_BGR2GRAY)
+    gray = crop if crop.ndim == 2 else cv2.cvtColor(crop, cv2.COLOR_BGR2GRAY)
     # @see https://docs.opencv.org/5.0/tutorials/imgproc/imgtrans/laplace_operator/laplace_operator.html
     return float(cv2.Laplacian(gray, cv2.CV_64F).var())
 
 
-def _wait_for_next_profile(
-    device: DeviceController, previous: np.ndarray, space: ScriptSpace
-) -> np.ndarray | None:
-    """Wait until the next portrait has popped in and settled.
+class PortraitWait:
+    """Feed it each new photo piece; it says "wait" or "ready".
 
-    Settled means: different from the previous student's portrait, sharpness
-    jumped up from the empty-background level (or is clearly sharp already),
-    and two shots in a row look the same. Returns the last capture on
-    timeout, or None when no capture succeeded.
+    Ready means: different from the photo before Next, sharpness jumped up
+    from the empty-background level (or is clearly sharp already), and two
+    pieces in a row look the same.
+    """
+
+    def __init__(self, before: np.ndarray):
+        self.before = before
+        self.last = before
+        self.first_sharp: float | None = None
+
+    def check(self, crop: np.ndarray) -> str:
+        if crop.size == 0 or crop.shape != self.before.shape:
+            return "wait"
+        if _mean_diff(crop, self.before) <= _PORTRAIT_DIFF:
+            self.last = crop
+            return "wait"
+        sharp = _sharpness(crop)
+        if self.first_sharp is None:
+            self.first_sharp = sharp
+        popped = sharp >= _SHARP_POP or sharp >= _SHARP_JUMP * self.first_sharp
+        same = _mean_diff(crop, self.last) <= _PORTRAIT_DIFF
+        self.last = crop
+        return "ready" if same and popped else "wait"
+
+
+def _wait_for_next_portrait(
+    device: DeviceController, before_photo: np.ndarray, space: ScriptSpace
+) -> tuple[np.ndarray | None, bool]:
+    """Take photos until the next portrait settles, or time runs out.
+
+    Returns the last photo taken and True when it settled. On timeout the
+    flag is False, so the caller can say so instead of not knowing.
     """
     region = space.locations.StudentSearchPattern.PORTRAIT
-    prev_crop = crop_image(previous, region, space.transform)
-    state: dict = {"last_crop": prev_crop, "base_sharp": None, "latest": None}
+    before = crop_image(before_photo, region, space.transform)
+    wait = PortraitWait(before)
+    last_photo: np.ndarray | None = None
 
-    def settled() -> bool:
-        shot = device.capture_screenshot()
-        if shot is None:
+    def poll() -> bool:
+        nonlocal last_photo
+        photo = device.capture_screenshot()
+        if photo is None:
             return False
-        crop = crop_image(shot, region, space.transform)
-        if crop.size == 0 or crop.shape != prev_crop.shape:
+        crop = crop_image(photo, region, space.transform)
+        if crop.size == 0 or crop.shape != before.shape:
             return False
-        state["latest"] = shot
-        if _mean_diff(crop, prev_crop) <= _PROFILE_DIFF:
-            state["last_crop"] = crop
-            return False
-        sharp = _sharpness(crop)
-        if state["base_sharp"] is None:
-            state["base_sharp"] = sharp
-        popped = (
-            sharp >= _SHARPNESS_POP or sharp >= _SHARPNESS_JUMP * state["base_sharp"]
-        )
-        stable = _mean_diff(crop, state["last_crop"]) <= _PROFILE_DIFF
-        state["last_crop"] = crop
-        return stable and popped
+        last_photo = photo
+        return wait.check(crop) == "ready"
 
-    wait_until(settled, timeout=_PROFILE_TIMEOUT_S, interval=_PROFILE_POLL_S)
-    return state["latest"]
+    settled = wait_until(poll, timeout=_PORTRAIT_WAIT_S, interval=_PORTRAIT_POLL_S)
+    return last_photo, settled
 
 
 def _student_key(student_id: int | None, name: str | None) -> int | str | None:
@@ -172,14 +189,16 @@ def get_student_info(
         # the student.
         next_button = space.locations.StudentInfo.BUTTONS.NEXT
         device.tap(int(next_button.x), int(next_button.y))
-        image = _wait_for_next_profile(device, image, space)
+        image, settled = _wait_for_next_portrait(device, image, space)
         if image is None:
             logger.error("Failed to capture screenshot.")
             return False
+        if not settled:
+            logger.warning("Next portrait did not settle in time; taking it anyway.")
 
-        if Config.settings.debug and captured_count >= 5:
-            logger.debug("get_student_info: debug mode, stopping early")
-            break
+        # if Config.settings.debug and captured_count >= 5:
+        #     logger.debug("get_student_info: debug mode, stopping early")
+        #     break
     else:
         # The loop ran the full limit without seeing the first student again.
         logger.warning(

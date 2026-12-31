@@ -24,7 +24,8 @@ After tapping Next in the student list, the screen switches at once but the
 portrait pops in later (measured: empty-background frames for up to ~200ms).
 The scan loop waits until the portrait has changed, its sharpness has jumped
 up from the empty level, and two shots look the same before capturing
-(`_wait_for_next_profile` in `src/services/scanners/students.py`).
+(`_wait_for_next_portrait` in `src/services/scanners/students.py`; the yes/no
+part is `PortraitWait`, fed one portrait crop at a time).
 
 ```mermaid
 flowchart TD
