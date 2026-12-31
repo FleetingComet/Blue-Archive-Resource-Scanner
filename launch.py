@@ -13,9 +13,10 @@ try:
 except Exception:  # noqa: BLE001 - no X11/Wayland session, or pynput not installed
     keyboard = None
 
-from src.constant import USER_FACING_SCREENS, Screen
 from src.core.config import AppSettings, Config, apply_updates
 from src.core.run_control import PAUSE_COMMAND, RESUME_COMMAND, send_command
+from src.core.screen_graph import USER_FACING_SCREENS
+from src.enums.screen import Screen
 from src.utils.cli.cli import print_settings
 from src.utils.cli.config_utils import load_screens_from_config, write_screen_config
 from src.utils.cli.wizard import check_dependencies, run_wizard

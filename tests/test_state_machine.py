@@ -16,9 +16,10 @@ import pytest
 from rich.console import Console
 
 import src.core.state as state_module
-from src.constant import SCREEN_GRAPH, Screen
 from src.core.navigator import NavigationResult
+from src.core.screen_graph import SCREEN_GRAPH
 from src.core.state import ScreenState
+from src.enums.screen import Screen
 
 
 class FakeNavigator:

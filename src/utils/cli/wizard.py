@@ -4,8 +4,9 @@ from typing import Any
 
 from rich.prompt import Confirm, FloatPrompt, IntPrompt
 
-from src.constant import USER_FACING_SCREENS, Screen
 from src.core.config import AppSettings, TargetPlatform
+from src.core.screen_graph import USER_FACING_SCREENS
+from src.enums.screen import Screen
 from src.utils.cli.cli import ask, ask_for_device, choose, console, header
 from src.utils.cli.config_utils import load_screens_from_config
 from src.utils.hotkeys import HotkeySettings, normalize_hotkey

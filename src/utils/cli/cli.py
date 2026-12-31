@@ -4,8 +4,8 @@ from rich.prompt import IntPrompt, Prompt
 from rich.table import Table
 from rich.text import Text
 
-from src.constant import USER_FACING_SCREENS
 from src.core.config import AppSettings, TargetPlatform
+from src.core.screen_graph import USER_FACING_SCREENS
 from src.utils.cli.config_utils import load_screens_from_config
 from src.utils.device.adb.adb_controller import (
     DEFAULT_EMULATOR_ADDRESS,

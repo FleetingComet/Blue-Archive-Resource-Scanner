@@ -1,9 +1,8 @@
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
-from enum import StrEnum
 from typing import TYPE_CHECKING
 
-from src.core.area import Size
+from src.enums.screen import Screen
 from src.utils.data.processors.base import BaseProcessor
 from src.utils.data.processors.currency import CurrencyProcessor
 from src.utils.data.processors.equipment import EquipmentProcessor
@@ -16,28 +15,12 @@ if TYPE_CHECKING:
     from src.utils.device.interfaces import DeviceController
 
 
-class Screen(StrEnum):
-    """
-    Navigable UI screens.
-
-    Values are the exact keys used in ``config/screen_config.json`` and in
-    scan output, so they stay JSON/str-compatible while making typos fail
-    loudly instead of silently disabling a screen.
-    """
-
-    CURRENCIES = "Currencies"
-    EQUIPMENT = "Equipment"
-    ITEMS = "Items"
-    STUDENTS = "Students"
-    STUDENT = "Student"  # sub-screen of STUDENTS
-
-
 ScanAction = Callable[["DeviceController", "ScriptSpace", "ScreenSpec"], bool]
 
 
 def _scan_currencies(device, space, spec) -> bool:
-    # Scanner modules import the script space, which imports this module, so
-    # they are loaded at call time to keep this module a leaf.
+    # Load scanners at call time to avoid importing the script space while
+    # the screen graph is being initialized.
     from src.services.scanners.currencies import get_currencies
 
     return get_currencies(device, space)
@@ -151,7 +134,7 @@ def enabled_screens_from_config(screens: dict) -> dict[Screen, None]:
         try:
             screen = Screen(name)
         except ValueError:
-            get_logger("constant").warning(
+            get_logger("screen_graph").warning(
                 f"Ignoring unknown screen in config: {name!r}"
             )
             continue
@@ -184,42 +167,3 @@ USER_FACING_SCREENS: list[Screen] = [
 KNOWN_SCREENS: list[Screen] = [
     s for s, spec in SCREEN_GRAPH.items() if spec.known_to_navigator
 ]
-SCRIPT_SIZE: Size = Size(1280, 720)
-
-# Safety stop for the student capture loop: it normally ends when the first
-# student is seen again, but an unreadable name/portrait would never repeat and
-# tapping Next forever. There are far fewer students than this.
-MAX_STUDENT_CAPTURES = 500
-
-# Menu-tab buttons, as paths relative to assets/images/templates/ (see
-# src/utils/matching/templates.py for per-server resolution).
-TEMPLATE_BUTTONS = {
-    "menu_students": "buttons/menu_students.png",
-    "menu_equipment": "buttons/menu_equipment.png",
-    "menu_items": "buttons/menu_items.png",
-}
-
-MENU_TAB_KEYWORDS: dict[str, tuple[str, ...]] = {
-    "en": ("menu",),
-    "jp": ("メニュー",),
-    "kr": ("메뉴",),
-    "zh": ("菜单", "選單"),
-}
-
-# Element/armour colour coding, shared by the HTML report and the GUI cards.
-ATTACK_COLORS = {
-    "Explosive": "#920008",
-    "Piercing": "#bd8901",
-    "Corrosive": "#137973",
-    "Mystic": "#226f9b",
-    "Sonic": "#9945a8",
-    "Normal": "#485582",
-}
-ARMOR_COLORS = {
-    "Light": "#920008",
-    "Heavy": "#bd8901",
-    "Composite": "#137973",
-    "Special": "#226f9b",
-    "Elastic": "#9945a8",
-    "Normal": "#485582",
-}

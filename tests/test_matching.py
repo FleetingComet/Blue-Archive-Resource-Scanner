@@ -319,7 +319,10 @@ def test_student_without_picture_or_name_returns_none(path_config, real_student_
 
 def _paint_badges(image: np.ndarray, space, attack: str, armor: str) -> None:
     """Fill the upper badge bar with the attack colour, the lower with armour."""
-    from src.constant import ARMOR_COLORS, ATTACK_COLORS
+    from src.constants.combat_colors import (
+        ARMOR_COLORS,
+        ATTACK_COLORS,
+    )
     from src.utils.ocr.color_util import hex_to_bgr
 
     region = space.locations.StudentSearchPattern.COMBAT_TYPES

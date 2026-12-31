@@ -1,7 +1,7 @@
 # Scan loop
 
 `ScreenState` (`src/core/state.py`) repeats navigate -> scan -> process over
-the **screen graph** (`src/constant.py`).
+the **screen graph** (`src/core/screen_graph.py`).
 
 ```mermaid
 stateDiagram-v2

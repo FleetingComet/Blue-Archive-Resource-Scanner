@@ -1,11 +1,12 @@
 import numpy as np
 
-from src.constant import Screen
+from src.constants.templates import MAX_TEMPLATE
 from src.core.area import Region
 from src.core.config import Config
 from src.core.image import crop_image
 from src.core.script_transform import ScriptTransform
 from src.enums.extraction_mode import ExtractionMode
+from src.enums.screen import Screen
 from src.locations.space import ScriptSpace
 from src.utils.data.text_matcher import find_closest
 from src.utils.log import get_logger
@@ -77,7 +78,9 @@ def _read_talent(crop_img: np.ndarray, transform: ScriptTransform):
 
 def _read_skill_level(crop_img: np.ndarray, transform: ScriptTransform):
     """SKILL_LEVEL: the "MAX" template first, then the text (which may say MAX)."""
-    matched = find_template(crop_img, "max.png", threshold=0.78, scale=transform.scale)
+    matched = find_template(
+        crop_img, MAX_TEMPLATE, threshold=0.78, scale=transform.scale
+    )
     if matched is not None:
         return "MAX"
     return _read_text(crop_img, ExtractionMode.SKILL_LEVEL)

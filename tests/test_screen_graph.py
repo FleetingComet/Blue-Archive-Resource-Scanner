@@ -2,14 +2,14 @@ import json
 
 import pytest
 
-from src.constant import (
+from src.core.screen_graph import (
     KNOWN_SCREENS,
     SCREEN_GRAPH,
     USER_FACING_SCREENS,
-    Screen,
     child_screens,
     with_child_screens,
 )
+from src.enums.screen import Screen
 
 
 def test_graph_covers_every_screen_and_keys_match():

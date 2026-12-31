@@ -231,7 +231,7 @@ class OverviewPage(Page):
             "serial": serial,
             "wait": f"{settings.wait_multiplier:.2f}×",
             "nav": f"{settings.wait_screen_nav_multiplier:.2f}×",
-            "language": settings.language,
+            "language": settings.language_label,
             "debug": "On" if settings.debug else "Off",
         }
         for key, value in text.items():

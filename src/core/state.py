@@ -12,17 +12,17 @@ from rich.progress import (
 )
 from tenacity import retry, stop_after_attempt, wait_fixed
 
-from src.constant import (
+from src.core.config import Config
+from src.core.navigator import ScreenNavigator
+from src.core.run_control import run_control
+from src.core.screen_graph import (
     SCREEN_GRAPH,
-    Screen,
     ScreenSpec,
     child_screens,
     enabled_screens_from_config,
     with_child_screens,
 )
-from src.core.config import Config
-from src.core.navigator import ScreenNavigator
-from src.core.run_control import run_control
+from src.enums.screen import Screen
 from src.locations.space import ScriptSpace
 from src.utils.data.io import read_json_or
 from src.utils.log import get_console, get_logger, setup_logging

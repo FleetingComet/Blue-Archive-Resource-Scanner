@@ -11,7 +11,10 @@ from dataclasses import dataclass
 import cv2
 import numpy as np
 
-from src.constant import ARMOR_COLORS, ATTACK_COLORS
+from src.constants.combat_colors import (
+    ARMOR_COLORS,
+    ATTACK_COLORS,
+)
 from src.core.image import crop_image
 from src.utils.ocr.color_util import hex_to_bgr
 

@@ -1,10 +1,10 @@
-from src.constant import (
+from src.core.paths import Path_Config
+from src.core.screen_graph import (
     USER_FACING_SCREENS,
-    Screen,
     enabled_screens_from_config,
     with_child_screens,
 )
-from src.core.paths import Path_Config
+from src.enums.screen import Screen
 from src.utils.data.io import CorruptJSONError, read_json_or, write_json
 
 SCREEN_CONFIG = Path_Config.CONFIG_DIR / "screen_config.json"

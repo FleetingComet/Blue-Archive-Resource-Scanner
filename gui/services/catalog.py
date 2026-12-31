@@ -18,7 +18,7 @@ from gui.services.filters import (
     matches_selected,
     search_matches,
 )
-from src import constant
+from src.constants.combat_colors import ARMOR_COLORS, ATTACK_COLORS
 
 # Rarity order used by every card/filter (rarer last when sorting options).
 RARITY_ORDER = ("N", "R", "SR", "SSR")
@@ -277,8 +277,8 @@ def student_groups(entries) -> tuple[FilterGroup, ...]:
             options = tuple(
                 FilterOption(
                     value,
-                    colour=constant.ATTACK_COLORS.get(value),
-                    glyph="attack" if value in constant.ATTACK_COLORS else None,
+                    colour=ATTACK_COLORS.get(value),
+                    glyph="attack" if value in ATTACK_COLORS else None,
                 )
                 for value in sorted(values, key=str.casefold)
             )
@@ -286,8 +286,8 @@ def student_groups(entries) -> tuple[FilterGroup, ...]:
             options = tuple(
                 FilterOption(
                     value,
-                    colour=constant.ARMOR_COLORS.get(value),
-                    glyph="defense" if value in constant.ARMOR_COLORS else None,
+                    colour=ARMOR_COLORS.get(value),
+                    glyph="defense" if value in ARMOR_COLORS else None,
                 )
                 for value in sorted(values, key=str.casefold)
             )

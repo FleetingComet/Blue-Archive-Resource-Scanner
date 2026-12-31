@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 from enum import Enum
 
-from src.constant import SCRIPT_SIZE
+from src.constants.coordinates import SCRIPT_SIZE
 from src.core.area import Region, Size
 
 # * Empirically measured cap on the game viewport's aspect ratio (width / height).

@@ -18,7 +18,10 @@ from gui.components.card import (
     Chip,
 )
 from gui.services.student_sort import bond_gear_tier, bond_level, get_stat
-from src.constant import ARMOR_COLORS, ATTACK_COLORS
+from src.constants.combat_colors import (
+    ARMOR_COLORS,
+    ATTACK_COLORS,
+)
 from src.utils.data.stat_normalization import format_skill
 
 # The heart is a darker rose so the white bond level reads inside it; the tag

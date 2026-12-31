@@ -27,8 +27,8 @@ from pathlib import Path
 import cv2
 import pytest
 
-from src.constant import Screen
 from src.core.paths import Path_Config
+from src.enums.screen import Screen
 from src.services.workers import item_ocr_worker, student_ocr_worker
 from src.utils.data.student_skill_helper import map_student_data_to_character
 from src.utils.ocr.text_util import normalize_value

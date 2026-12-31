@@ -4,8 +4,15 @@ from pathlib import Path
 import pytest
 
 from src.core.area import Size
+from src.core.config import Config, GameServer
 from src.core.paths import Path_Config
 from src.locations.space import ScriptSpace
+
+
+@pytest.fixture(autouse=True)
+def default_game_server(monkeypatch):
+    """Keep tests independent of the user's configured game server."""
+    monkeypatch.setattr(Config.settings, "server", GameServer.GLOBAL)
 
 
 @pytest.fixture

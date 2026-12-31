@@ -14,11 +14,9 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 
-from src.constant import MENU_TAB_KEYWORDS, USER_FACING_SCREENS, Screen
 from src.core.paths import Path_Config
-
-# Languages the navigator knows how to read the menu tab in.
-LANGUAGES = sorted(MENU_TAB_KEYWORDS)
+from src.core.screen_graph import USER_FACING_SCREENS
+from src.enums.screen import Screen
 
 # Scan targets the user can pick. Screen.STUDENT rides along with Students and
 # is never listed (or saved) on its own.

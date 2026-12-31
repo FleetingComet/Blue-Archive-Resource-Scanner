@@ -9,7 +9,10 @@ from typing import Any
 
 from rich.console import Console
 
-from src.constant import ARMOR_COLORS, ATTACK_COLORS
+from src.constants.combat_colors import (
+    ARMOR_COLORS,
+    ATTACK_COLORS,
+)
 from src.core.paths import Path_Config
 from src.utils.data.roster import read_scanned_students
 from src.utils.data.stat_normalization import (

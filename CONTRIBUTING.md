@@ -40,11 +40,11 @@ Blue-Archive-Scanner/
 ├── output/ # Scan results & Justin Planner exports
 ├── src/ # The scanner package
 │ ├── core/ # Coordinates, settings, navigation, scan loop, pause switch
+│ ├── constants/ # Static values grouped by purpose
 │ ├── enums/ # Small shared enums
 │ ├── locations/ # Where things are on screen (regions, search patterns)
 │ ├── services/ # One scanner per screen, plus OCR helpers
-│ ├── utils/ # OCR, talking to the device, matching, logging, data helpers
-│ └── constant.py # Which screens exist and what each one does
+│ └── utils/ # OCR, talking to the device, matching, logging, data helpers
 ├── gui/ # Tkinter control panel (window, panels, components, services)
 ├── tests/ # pytest suite
 ├── app.py # Primary entry point: `python -m app` (GUI) / `--tui` (terminal)

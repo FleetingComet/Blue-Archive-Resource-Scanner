@@ -16,7 +16,7 @@ from ttkbootstrap.widgets.scrolled import ScrolledFrame
 
 from gui import folders
 from gui.components.file_selector import DIRECTORY, FileSelector
-from gui.registry import LANGUAGES, SELECTABLE_SCREENS
+from gui.registry import SELECTABLE_SCREENS
 from gui.ui import (
     MUTED,
     PANEL,
@@ -29,7 +29,7 @@ from gui.ui import (
     local_hotkey,
     show_error,
 )
-from src.constant import Screen
+from src.constants.game_language import GLOBAL_LANGUAGE_LABELS, SERVER_LANGUAGE_LABELS
 from src.core.config import (
     AppSettings,
     Config,
@@ -38,6 +38,7 @@ from src.core.config import (
     apply_updates,
 )
 from src.core.paths import Path_Config
+from src.enums.screen import Screen
 from src.utils.cli.config_utils import load_screens_from_config
 from src.utils.hotkeys import HotkeySettings, normalize_hotkey
 
@@ -112,7 +113,7 @@ class SettingsPage(ttk.Frame):
         self.nav = tk.StringVar()
         self.update_data = tk.BooleanVar()
         self.debug = tk.BooleanVar()
-        self.language = tk.StringVar(value=LANGUAGES[0])
+        self.language = tk.StringVar(value=GLOBAL_LANGUAGE_LABELS["en"])
         self.server = tk.StringVar(value=SERVERS[0])
         self.stop_key = tk.StringVar(value=HotkeySettings().stop)
         self.pause_key = tk.StringVar(value=HotkeySettings().pause)
@@ -196,6 +197,7 @@ class SettingsPage(ttk.Frame):
         ):
             var.trace_add("write", self._mark_dirty)
         self.platform.trace_add("write", lambda *_: self._toggle_platform())
+        self.server.trace_add("write", lambda *_: self._toggle_language())
         self.local_dir.trace_add("write", self._images_changed)
         self.reload()
 
@@ -427,16 +429,23 @@ class SettingsPage(ttk.Frame):
         ttk.Label(card, text="Game language").grid(
             row=2, column=0, sticky="w", pady=(10, 0)
         )
-        ttk.Combobox(
+        self._language_choice = ttk.Combobox(
             card,
             textvariable=self.language,
-            values=LANGUAGES,
+            values=tuple(GLOBAL_LANGUAGE_LABELS.values()),
             state="readonly",
-            width=6,
-        ).grid(row=2, column=1, sticky="w", padx=(12, 0), pady=(10, 0))
+            width=26,
+        )
+        self._language_choice.grid(
+            row=2, column=1, sticky="w", padx=(12, 0), pady=(10, 0)
+        )
+        self._automatic_language = ttk.Label(card)
+        self._automatic_language.grid(
+            row=2, column=1, sticky="w", padx=(12, 0), pady=(10, 0)
+        )
         ttk.Label(
             card,
-            text="Used to recognise the menu tab (en / jp / kr / zh).",
+            text="Global supports a language choice. Other servers use their language automatically.",
             style=MUTED,
         ).grid(row=3, column=0, columnspan=2, sticky="w", pady=(2, 0))
         ttk.Label(card, text="Game server").grid(
@@ -454,6 +463,16 @@ class SettingsPage(ttk.Frame):
             text="Which server the connected client belongs to.",
             style=MUTED,
         ).grid(row=5, column=0, columnspan=2, sticky="w", pady=(2, 0))
+
+    def _toggle_language(self) -> None:
+        server = GameServer.parse(self.server.get())
+        if server is GameServer.GLOBAL:
+            self._automatic_language.grid_remove()
+            self._language_choice.grid()
+            return
+        self._language_choice.grid_remove()
+        self._automatic_language.configure(text=SERVER_LANGUAGE_LABELS[server.value])
+        self._automatic_language.grid()
 
     # ------------------------------------------------------------------
     # State
@@ -484,9 +503,7 @@ class SettingsPage(ttk.Frame):
             self.nav.set(str(settings.wait_screen_nav_multiplier))
             self.update_data.set(settings.update_data_on_start)
             self.debug.set(settings.debug)
-            self.language.set(
-                settings.language if settings.language in LANGUAGES else LANGUAGES[0]
-            )
+            self.language.set(GLOBAL_LANGUAGE_LABELS[settings.language])
             self.server.set(
                 settings.server.value
                 if settings.server.value in SERVERS
@@ -587,7 +604,11 @@ class SettingsPage(ttk.Frame):
                 "wait_multiplier": wait,
                 "wait_screen_nav_multiplier": nav,
                 "update_data_on_start": self.update_data.get(),
-                "language": self.language.get(),
+                "language": next(
+                    code
+                    for code, label in GLOBAL_LANGUAGE_LABELS.items()
+                    if label == self.language.get()
+                ),
                 "server": self.server.get(),
                 "debug": self.debug.get(),
                 "local_image_dir": self.local_dir.get().strip(),

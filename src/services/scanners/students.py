@@ -5,8 +5,7 @@ import cv2
 import numpy as np
 from rich.markup import escape
 
-from src.constant import MAX_STUDENT_CAPTURES
-from src.core.config import Config
+from src.constants.scan_limits import MAX_STUDENT_CAPTURES
 from src.core.image import crop_image
 from src.core.paths import Path_Config
 from src.enums.extraction_mode import ExtractionMode

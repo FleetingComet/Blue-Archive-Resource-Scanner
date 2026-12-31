@@ -1,12 +1,13 @@
 import argparse
 import sys
 
-from src.constant import SCREEN_GRAPH, Screen
 from src.core.config import Config
 from src.core.navigator import ScreenNavigator
 from src.core.paths import Path_Config
 from src.core.run_control import run_control
+from src.core.screen_graph import SCREEN_GRAPH
 from src.core.state import ScreenState
+from src.enums.screen import Screen
 from src.locations.space import ScriptSpace
 from src.utils.device.factory import create_device
 from src.utils.device.interfaces import DeviceController

@@ -3,11 +3,11 @@ from functools import partial
 import cv2
 import numpy as np
 
-from src.constant import Screen
 from src.core.area import Region
 from src.core.config import Config
 from src.core.paths import Path_Config
 from src.core.script_transform import ScriptTransform
+from src.enums.screen import Screen
 from src.locations.space import ScriptSpace
 from src.services.ocr_batch import run_ocr
 from src.services.workers import item_ocr_worker

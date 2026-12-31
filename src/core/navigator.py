@@ -1,9 +1,19 @@
 from dataclasses import dataclass
 
-from src.constant import KNOWN_SCREENS, MENU_TAB_KEYWORDS, TEMPLATE_BUTTONS, Screen
+from src.constants.templates import (
+    DIALOG_CLOSE_TEMPLATE,
+    HOME_BUTTON_TEMPLATE,
+    MENU_BUTTON_TEMPLATE,
+    MENU_BUTTON_TEMPLATES,
+    MENU_TAB_OPEN_TEMPLATE,
+    SCREEN_TITLE_TEMPLATES,
+    STUDENTS_LIST_TEMPLATE,
+)
 from src.core.area import Location, Region
 from src.core.config import Config
+from src.core.screen_graph import KNOWN_SCREENS
 from src.enums.extraction_mode import ExtractionMode
+from src.enums.screen import Screen
 from src.locations.space import ScriptSpace
 from src.utils.data.text_matcher import find_closest
 from src.utils.device.interfaces import DeviceController
@@ -85,8 +95,7 @@ class ScreenNavigator:
             image, self.space.locations.EntryPointTitles.PAGE, self.space.transform
         )
         candidates = {
-            screen: f"screens/{screen.value.lower()}.png"
-            for screen in self.KNOWN_SCREENS
+            screen: SCREEN_TITLE_TEMPLATES[screen] for screen in self.KNOWN_SCREENS
         }
         result = templates.best_of(crop, candidates, scale=self.space.transform.scale)
         if result is None:
@@ -112,7 +121,7 @@ class ScreenNavigator:
         """Students list vs student detail, by the list subheader bar."""
         has_list_bar = templates.check(
             image,
-            "screens/students_list.png",
+            STUDENTS_LIST_TEMPLATE,
             scale=self.space.transform.scale,
             threshold=0.8,
         )
@@ -150,7 +159,7 @@ class ScreenNavigator:
         Returns True if the menu button is detected.
         """
         return self._check_asset_in_region(
-            self.space.locations.Home.MENU_REGION, "buttons/menu.png", 0.65
+            self.space.locations.Home.MENU_REGION, MENU_BUTTON_TEMPLATE, 0.65
         )
 
     def at_page(self) -> bool:
@@ -159,7 +168,7 @@ class ScreenNavigator:
         Returns True if the home button is detected.
         """
         return self._check_asset_in_region(
-            self.space.locations.Page.MENU_REGION, "buttons/home.png", 0.8
+            self.space.locations.Page.MENU_REGION, HOME_BUTTON_TEMPLATE, 0.8
         )
 
     def ensure_at_home(self) -> NavigationResult:
@@ -246,14 +255,14 @@ class ScreenNavigator:
 
     def _resolve_tap_point(self, location: str) -> Location | None:
         """Script-space tap point for a named button or template."""
-        if location in TEMPLATE_BUTTONS:
+        if location in MENU_BUTTON_TEMPLATES:
             image = self._get_screenshot()
             if image is None:
                 return None
 
             matched = templates.find(
                 image,
-                TEMPLATE_BUTTONS[location],
+                MENU_BUTTON_TEMPLATES[location],
                 threshold=0.8,
                 scale=self.space.transform.scale,
             )
@@ -294,7 +303,7 @@ class ScreenNavigator:
         text = self._ocr_region(
             image, self.space.locations.EntryPointTitles.MENU_TAB
         ).lower()
-        keywords = MENU_TAB_KEYWORDS.get(Config.settings.language, ())
+        keywords = Config.settings.menu_tab_keywords
         is_open = any(kw in text for kw in keywords)
         logger.debug(f"is_menu_tab_open: OCR fallback text={text!r} -> {is_open}")
         return is_open
@@ -307,7 +316,7 @@ class ScreenNavigator:
         """
         return templates.check(
             image,
-            "menu_tab_open.png",
+            MENU_TAB_OPEN_TEMPLATE,
             scale=self.space.transform.scale,
             threshold=0.8,
         )
@@ -316,7 +325,7 @@ class ScreenNavigator:
         """The dialog close glyph in ``image``, in device pixels."""
         return templates.find(
             image,
-            "dialog_close.png",
+            DIALOG_CLOSE_TEMPLATE,
             scale=self.space.transform.scale,
             threshold=0.8,
         )
